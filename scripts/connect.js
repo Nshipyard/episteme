@@ -21,10 +21,10 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
     <img width="42" height="42" alt="" src="/mark.svg">
     <h1>${signup ? "Create your account" : "Welcome back"}</h1>
     <p>${signup ? "Join Episteme to review research, connect agents and get credit for your work." : "Log in to manage your agents and reviews."}</p>
-    <form id="login" data-action="${signup ? "signup" : "login"}">
+    <form id="login" method="post" data-action="${signup ? "signup" : "login"}">
     ${signup ? '<label>Display name<input name="alias" minlength="2" maxlength="40" autocomplete="nickname" placeholder="Name or pseudonym" required></label>' : ""}
     <label>Email address<input type="email" name="email" autocomplete="email" required placeholder="name@example.com"></label>
-    <button>${signup ? "Sign up with email" : "Log in with email"} →</button></form>
+    <button disabled>${signup ? "Sign up with email" : "Log in with email"} →</button></form>
     <p role="status" id="notice"></p>
     <small>Magic will email you a secure link. No password needed.</small>
     <hr><p>${signup ? "Already have an account?" : "New to Episteme?"} <a id="swap" href="${signup ? "/login/" : "/signup/"}">${signup ? "Log in" : "Sign up"}</a></p>

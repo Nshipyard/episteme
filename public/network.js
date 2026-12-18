@@ -238,6 +238,7 @@ async function start() {
       }
       location.replace(next ? "/connect/" : "/account/");
     });
+    $("login").querySelector("button").disabled = false;
     return;
   }
   if ($("network")) {
