@@ -335,6 +335,7 @@ async function start() {
     const request = JSON.parse(sessionStorage.getItem("approval") || "null");
     const device = request?.until > Date.now() ? request.hash : undefined;
     if (device) {
+      $("guest").hidden = false;
       $("deviceInfo").hidden = false;
       $("copyStart").hidden = true;
       $("deviceId").textContent = device.slice(0, 8);

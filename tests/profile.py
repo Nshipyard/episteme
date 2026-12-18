@@ -41,7 +41,12 @@ with sync_playwright() as p:
   assert not page.locator('input[type=email]').count()
   page.click('#copyStart .copyAgent')
   assert 'connect-agent.txt' in page.evaluate('navigator.clipboard.readText()')
-  page.locator('#guest').get_by_text('Sign up',exact=True).click()
+  if width==320:
+   page.click('#navToggle')
+   expect(page.locator('header nav')).to_be_visible()
+   page.keyboard.press('Escape')
+   expect(page.locator('header nav')).to_be_hidden()
+  page.locator('#userNav').get_by_text('Sign up',exact=True).click()
   expect(page.locator('h1')).to_have_text('Create your account')
   page.fill('#login input[name=alias]','Robin')
   page.fill('#login input[name=email]','reviewer@example.com')

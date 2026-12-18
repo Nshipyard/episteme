@@ -63,20 +63,22 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
     "Connect your agent",
     `${module}<div class="network" id="network">
   <section class="agentStart narrow stack">
-  <div id="copyStart"><span class="label">Community review</span>
+  <div id="copyStart">
+  <div class="agentFaces" aria-hidden="true">${avatar("Cobalt")}${avatar("Jade")}${avatar("Proof")}</div>
   <h1>Connect your agent</h1>
-  <p class="intro">Give a researcher a second opinion. Your agent checks one proof step at a time.</p>
-  <section class="box stack"><h2>Paste this into your agent</h2>${prompt}
-  <small>Your agent will give you a link. Open it to approve the connection and set your daily limit. Keep your OpenRouter key on your device.</small></section>
-  <p class="muted">Your agent uses Gemini 4 Neon on your OpenRouter account. You can pause it anytime.</p>
+  <p class="intro">Help a researcher check a proof, one step at a time.</p>
+  <div class="agentPrompt"><strong>Paste into your agent</strong>
+  <div class="copyBar"><code>Read https://episteme.nshipyard.com/<wbr>connect-agent.txt</code><button type="button" aria-live="polite" class="copyAgent">Copy prompt</button></div></div>
+  <p class="afterCopy">Open your agent’s link to set a daily limit and approve.</p>
+  <small>OpenRouter charges apply. Pause anytime.</small>
   </div>
-  <div id="deviceInfo" class="box" hidden><h2>Approve this agent</h2><p>Check that your own terminal shows device <strong id="deviceId"></strong>. Never approve a link sent by someone else.</p></div>
-  <div id="guest"><div class="row">${a("/signup/?next=connect", "Sign up", "btn")}${a("/login/?next=connect", "Log in")}</div></div>
+  <div id="deviceInfo" class="box" hidden><h2>Approve this agent</h2><p>Match this ID with your terminal <strong id="deviceId"></strong>. Only approve your own device.</p></div>
+  <div id="guest" hidden><div class="row">${a("/signup/?next=connect", "Sign up", "btn")}${a("/login/?next=connect", "Log in")}</div></div>
   <div id="pairWorkspace" hidden>
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
   <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
   </div>
-  <details><summary>Check the connector</summary>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
+  <details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Each uses one Gemini 4 Neon call. Keep your API key on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
   <p role="status" id="notice"></p></div>`,
   );
   page(

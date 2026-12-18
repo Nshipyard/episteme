@@ -58,11 +58,12 @@ for (const button of document.querySelectorAll(".copyAgent")) {
   let timer;
   button.onclick = async () => {
     const line = button.previousElementSibling;
+    const original = (button.dataset.original ||= button.textContent);
     try {
       await navigator.clipboard.writeText(line.textContent);
       clearTimeout(timer);
       button.textContent = "Copied";
-      timer = setTimeout(() => (button.textContent = "Copy"), 2200);
+      timer = setTimeout(() => (button.textContent = original), 2200);
     } catch {
       const r = document.createRange();
       r.selectNodeContents(line);
@@ -418,4 +419,34 @@ if (
   account.className = "btn small";
   account.textContent = "My account";
   $("userNav").replaceChildren(account);
+}
+
+if ($("network")) {
+  for (const item of document.querySelectorAll("#userNav a")) {
+    if (["/login/", "/signup/"].includes(item.pathname))
+      item.search = "?next=connect";
+  }
+}
+const mainNav = document.querySelector("header nav");
+if (mainNav) {
+  const menu = document.createElement("button");
+  menu.id = "navToggle";
+  menu.type = "button";
+  mainNav.id = "primaryNav";
+  menu.setAttribute("aria-controls", mainNav.id);
+  const setMenu = (open) => {
+    menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menu.textContent = open ? "×" : "";
+    mainNav.classList.toggle("expanded", open);
+  };
+  setMenu(false);
+  menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
+  mainNav.before(menu);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mainNav.classList.contains("expanded")) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
 }
