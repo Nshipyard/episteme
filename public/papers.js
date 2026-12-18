@@ -565,7 +565,15 @@ async function render() {
 if ($("builder"))
   builder().catch((e) => ($("paperMessage").textContent = e.message));
 if ($("brief")) {
-  window.onhashchange = () => location.reload();
+  const identity = () =>
+    $("briefData") ? location.pathname : location.hash.split("/")[0];
+  const initial = identity();
+  window.onhashchange = () => {
+    if (initial !== identity()) return location.reload();
+    const target = location.hash.match(/(?:#|\/)(step-\d+)$/);
+    if (target) $(target[1])?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  };
   render().catch((e) =>
     $("brief").replaceChildren(
       el("p", e.message),
