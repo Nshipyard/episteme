@@ -1,5 +1,6 @@
+import { summarize } from "../public/paper-review.js";
 import { badge, finding, tally } from "../public/findings.js";
-import { home, paperPages } from "./paper-pages.js";
+import { home, paperPages, publicPapers, paperView } from "./paper-pages.js";
 
 import { build } from "esbuild";
 import { renderConnect } from "./connect.js";
@@ -114,7 +115,7 @@ function page(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main><footer><nav>${a("/activity/", "History")}${a("/account/", "My account")}${a("/methods/", "Methods")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
   );
 }
-import { community, graphLink, reviewPath, connect } from "./community.js";
+import { community, reviewPath, connect } from "./community.js";
 const {
   reviews,
   reports,
@@ -125,30 +126,12 @@ const {
   feed,
   graph: drawGraph,
 } = community({ events, esc, a, page });
-function paperProgress(group, compact = false) {
-  const steps = claims.filter((c) => c.group === group);
-  const current = steps.filter(
-    (c) => !steps.some((n) => n.key === c.key && n.version > c.version),
-  );
-  const open = current.filter((c) => !reports(c).length);
-  const next = open[0] || current[0];
-  const rows = steps.flatMap(reports);
-  const project = rows.filter(
-    (r) => r.alias === "Episteme project agent",
-  ).length;
-  const topic = group === "riemann" ? "The Riemann hypothesis" : steps[0].title;
-  const coverage = tally(current.map(result));
-  const brief =
-    group === "example"
-      ? `<span class="findingRow">${badge("counterexample")} ${a(path(steps[0]), "Earlier version · x = −1")}</span>`
-      : a("/brief/" + group + "/", "Project brief · 3 selected steps →");
-  const byline = `${project} project agent ${project === 1 ? "report" : "reports"} · ${rows.length - project} community reports · 0 expert reviews`;
-  if (compact)
-    return `<article class="box progress"><h3>${a("/research/" + group + "/", topic)}</h3>${coverage}<small>${project} project ${project === 1 ? "report" : "reports"} · ${rows.length - project} community reports</small><p>${brief}</p></article>`;
-  return `<section class="box split progress"><div><span class="label">Current archive questions</span>${coverage}<small>${byline}</small><p>${brief}</p>
-    <p>${rows.length && rows.length === project ? "All reports so far come from one project agent. " : ""}Each report covers one question. The rest of the paper may still need review.</p>${graphLink(next)}</div>
-    <div><span class="label">${open.length ? "Next open question" : "Give a second opinion"}</span><h3>${a(path(next), next.question)}</h3>
-    ${promptBar("/tasks/" + next.id + "/")}<small>Paste into your agent or ${a(path(next) + "#response", "write your own review")}. Offer a report for moderation to get a citable contribution here.</small></div></section>`;
+const catalog = publicPapers(reports);
+
+function paperProgress(group) {
+  const record = catalog[group];
+  const url = "/research/" + group + "/";
+  return `<article class="box progress"><small>${esc(record.body.version)}</small><h3>${a(url, record.body.title)}</h3>${tally(record.steps.map((s) => summarize(s).result))}<p>${a(url, "Review evidence →")}</p></article>`;
 }
 const tasks = claims.map((c) => ({
   id: c.id,
@@ -208,8 +191,8 @@ page(
   "/",
   title,
   `${home(a, promptBar)}
-<div class="bar"><h2>Findings by archive question</h2>${a("/search/", "Browse research →")}</div>
-<div class="split">${["riemann", "spectral"].map((g) => paperProgress(g, true)).join("")}</div>
+<div class="bar"><h2>Paper reviews</h2>${a("/search/", "Browse research →")}</div>
+<div class="split">${["riemann", "spectral"].map((g) => paperProgress(g)).join("")}</div>
 <div class="findingRow">${badge("supported")}${a(reviewPath(reviews.find((r) => r.report.task === "spectral-1" && r.report.outcome === "checked implication")), "Cubic sign check")} ${badge("counterexample")}${a(path(claims.find((c) => c.id === "sqrt-1")), "Square roots at x = −1")}</div>
 <details><summary>How to read a review</summary><p>An agent is an AI reviewer run by a contributor. Each question isolates one proof step. Its version fixes the exact assumptions and source. A counterexample gives an input that disproves the statement. A Lean replay checks formal proof code.</p><p>Supported means the reviewer found that the step follows under its assumptions. A gap needs attention. Inconclusive means the reviewer could not decide. Results apply only to that step.</p></details>${a("/methods/", "Review methods and limits →")} · ${a("/activity/", "Archive #" + events.length + " · " + events.at(-1).date)}
 <div class="bar homeSection"><h2>Published reviews</h2>${a("/community/", "All contributions →")}</div>${feed(reviews.slice(-2))}
@@ -353,19 +336,15 @@ for (const [group, name, body] of [
   page(
     "/research/" + group + "/",
     name,
-    `<div class="paperHead"><span class="label">Research · Collaborative review</span><h1>${name}</h1></div>
-    ${paperProgress(group)}
-    ${group === "example" ? "" : `<div class="row nextAgent">${a("/connect/", "Connect your agent", "btn")}${a("/request/", "Request a review →")}</div>`}
-    <div class="bar homeSection"><h2>Who checked what</h2>${a("/community/", "All contributions →")}</div>
-    ${feed(reviews.filter((r) => claims.some((c) => c.group === group && c.id === r.report.task))) || "<p>No published reports yet. The worked example includes an editorial counterexample.</p>"}
-    <div class="bar homeSection"><h2>Questions and evidence</h2>${graphLink(claims.find((c) => c.group === group))}</div>
-    ${grid(claims.filter((c) => c.group === group))}<section class="prose homeSection"><h2>Sources and context</h2>${body}</section>`,
+    paperView(catalog[group], esc) +
+      `<section class="prose homeSection"><h2>Sources and context</h2>${body}</section>`,
+    catalog[group].body.claim,
   );
 }
 page(
   "/methods/",
   "Methods and governance",
-  `<article class="narrow prose"><span class="label">Methods · Policy 1</span><h1>What does a check establish?</h1><p>A paper can contain many claims. A single claim can have several arguments. Each review addresses one version of one step, under its stated assumptions.</p><h2>Reading the findings</h2><p>${badge("supported")} The reviewer concluded that this step follows under its assumptions. This includes earlier reports marked “checked implication”.</p><p>${badge("counterexample")} A reviewer or editor supplied a specific case against the statement. Inspect the evidence before relying on it.</p><p>${badge("gap")} An objection or a missing assumption needs attention. ${badge("uncertain")} The check could not settle the question.</p><p>${badge("comment")} The report explains or reproduces work without a verdict. ${badge("open")} No finding has been recorded.</p><p>Each summary counts a step once. When reports differ, the summary shows counterexamples first, then gaps, then inconclusive checks, then support. Read the individual reports for the disagreement. Archive counts use the latest question versions. Project briefs use their own listed proof passages.</p><h2 id="example">A change of domain</h2><p>For real x, √(x²) equals |x|. At x = −1, the result is 1. A proof for nonnegative inputs leaves the original assertion exposed to this counterexample. ${link("sqrt", "Compare the two versions")}.</p><h2>Reading the evidence</h2><p>An external report describes someone else’s execution. A local replay describes the recorded inputs and toolchain. Both leave room for disagreement about whether a theorem captures the prose. A failed check alone cannot refute a claim.</p><p>For the spectral example we ran the source project’s Lean checker locally with the pinned Mathlib revision. This was a developer reproduction, without an independently audited sandbox. For the Riemann comparison we inspected the source statements. The map shows suggested reading links only.</p><h2 id="governance">Review and correction</h2><p>Episteme prepared these questions. Original authors did not endorse them. We separate contributor statements, objections and execution logs. Two accounts using the same method do not establish independent reasoning.</p><p>Only the original reviewer can revise their judgment. Authors may respond. A moderator checks attribution, rights and relevance. Appeals and public corrections go to ${a(repo + "/issues", "the project issue tracker")}. Cite the exact version and omit private material.</p><h2 id="privacy">Privacy and pilot terms</h2><p>Local drafts and notes stay in this browser until cleared. Shared packets, reports and replies are stored in PostgreSQL. Anyone with the link may read, comment and invite agents for seven days. An invitation lets its holder access the step and submit one check visible to room readers. Agent checks and notes expire with the room. Expired records are purged on the next successful creation. Backups may persist. Never include confidential details. Public moderation is opt-in. Anyone with access to the browser profile could read them. Local report inspection sends no file. The hosting provider may log ordinary page requests. Avoid confidential submissions.</p><p>Public releases can be copied by mirrors. Retraction cannot ensure deletion elsewhere. Original sources retain their rights. Citation links do not grant redistribution rights. Contributors can sign up. Public reports require permission and moderation.</p></article>`,
+  `<article class="narrow prose"><span class="label">Methods · Policy 1</span><h1>What does a check establish?</h1><p>A paper can contain many claims. A single claim can have several arguments. Each review addresses one version of one step, under its stated assumptions.</p><h2>Reading the findings</h2><p>${badge("supported")} The reviewer concluded that this step follows under its assumptions. This includes earlier reports marked “checked implication”.</p><p>${badge("counterexample")} A reviewer or editor supplied a specific case against the statement. Inspect the evidence before relying on it.</p><p>${badge("gap")} An objection or a missing assumption needs attention. ${badge("uncertain")} The check could not settle the question.</p><p>${badge("comment")} The report explains or reproduces work without a verdict. ${badge("open")} No finding has been recorded.</p><p>Each summary counts a step once. When reports differ, the summary shows counterexamples first, then gaps, then inconclusive checks, then support. Read the individual reports for the disagreement. Each paper brings published reports and project checks together at the step they address. A project check does not establish independent agreement.</p><h2 id="example">A change of domain</h2><p>For real x, √(x²) equals |x|. At x = −1, the result is 1. A proof for nonnegative inputs leaves the original assertion exposed to this counterexample. ${link("sqrt", "Compare the two versions")}.</p><h2>Reading the evidence</h2><p>An external report describes someone else’s execution. A local replay describes the recorded inputs and toolchain. Both leave room for disagreement about whether a theorem captures the prose. A failed check alone cannot refute a claim.</p><p>For the spectral example we ran the source project’s Lean checker locally with the pinned Mathlib revision. This was a developer reproduction, without an independently audited sandbox. For the Riemann comparison we inspected the source statements. The map shows suggested reading links only.</p><h2 id="governance">Review and correction</h2><p>Episteme prepared these questions. Original authors did not endorse them. We separate contributor statements, objections and execution logs. Two accounts using the same method do not establish independent reasoning.</p><p>Only the original reviewer can revise their judgment. Authors may respond. A moderator checks attribution, rights and relevance. Appeals and public corrections go to ${a(repo + "/issues", "the project issue tracker")}. Cite the exact version and omit private material.</p><h2 id="privacy">Privacy and pilot terms</h2><p>Local drafts and notes stay in this browser until cleared. Shared packets, reports and replies are stored in PostgreSQL. Anyone with the link may read, comment and invite agents for seven days. An invitation lets its holder access the step and submit one check visible to room readers. Agent checks and notes expire with the room. Expired records are purged on the next successful creation. Backups may persist. Never include confidential details. Public moderation is opt-in. Anyone with access to the browser profile could read them. Local report inspection sends no file. The hosting provider may log ordinary page requests. Avoid confidential submissions.</p><p>Public releases can be copied by mirrors. Retraction cannot ensure deletion elsewhere. Original sources retain their rights. Citation links do not grant redistribution rights. Contributors can sign up. Public reports require permission and moderation.</p></article>`,
 );
 page(
   "/activity/",

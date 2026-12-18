@@ -33,57 +33,67 @@ with sync_playwright() as p:
   page.click('#startRequest button')
   expect(page.locator('#paperForm input[name=url]')).to_have_value(body['url'])
   page.goto(url+'/paired/#riemann')
-  expect(page.locator('#paperForm')).to_be_visible()
+  expect(page.locator('.reviewTotals')).to_be_visible()
   page.goto(url+'/request/#'+'a'*64)
   expect(page.locator('input[name=title]')).to_have_value(body['title'])
   with page.expect_popup() as opened: page.click('#previewTop')
   preview=opened.value
-  expect(preview.locator('.focusCard')).to_contain_text(step['question'])
+  expect(preview.locator('.stepIndex')).to_contain_text(step['question'])
   assert 'preview-' in preview.url and 'a'*64 not in preview.url
   preview.close()
   page.check('#permission')
   page.click('#sendPaper')
-  expect(page.locator('.focusCard')).to_contain_text(step['question'])
+  expect(page.locator('.stepIndex')).to_contain_text(step['question'])
   page.get_by_text('Copy request to professor',exact=True).click()
   clip=page.evaluate('navigator.clipboard.readText()')
-  assert step['question'] in clip and '/brief/#'+token in clip
-  assert page.url.endswith('/paper/#mine')
+  assert step['question'] in clip and '/research/#'+token in clip
+  assert page.url.endswith('/research/#'+token)
   assert not page.locator('textarea').count()
-  page.get_by_text('Open mathematician view →').click()
-  expect(page.locator('.focusCard')).to_contain_text(step['question'])
-  assert not page.get_by_text('Copy request to professor').count()
+  page.goto(url+'/paper/#mine')
+  expect(page).to_have_url(url+'/research/#'+token)
+  expect(page.locator('.stepIndex')).to_contain_text(step['question'])
+  page.get_by_text('Copy review link',exact=True).click()
+  assert page.evaluate('navigator.clipboard.readText()')==page.url
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  page.locator('.focusCard a').click()
-  assert page.url.endswith(token)
+  page.locator('.stepIndex a').click()
+  assert page.url.endswith(token+'/step-0')
   assert not page.locator('textarea').count()
   assert not page.get_by_text('Leave a note for the author').count()
   page.get_by_text('Share step',exact=True).click()
   shared=page.evaluate('navigator.clipboard.readText()')
-  assert shared==url+'/brief/#'+token+'/step-0'
+  assert shared==url+'/research/#'+token+'/step-0'
   page.get_by_text('Copy to agent',exact=True).click()
   prompt=page.evaluate('navigator.clipboard.readText()')
   assert step['argument'] in prompt and token not in prompt and 'Add the domain' not in prompt
   page.goto(shared)
   expect(page.locator('#step-0')).to_be_visible()
   for key in ['spectral','riemann']:
-   base=url+'/brief/'+key+'/'
-   page.goto(base)
+   base=url+'/research/'+key+'/'
+   page.goto(url+'/brief/'+key+'/#step-1')
+   expect(page).to_have_url(base+'#step-1')
+   expect(page.locator('#step-1 h2')).to_be_in_viewport()
+   page.get_by_text('Copy review link',exact=True).click()
+   assert page.evaluate('navigator.clipboard.readText()')==base
+   n=4 if key=='spectral' else 5
    expect(page.locator('.passage math').first).to_be_attached()
+   page.locator('.publishedCheck summary').first.click()
+   expect(page.locator('.publishedCheck .reasoning').first).to_be_visible()
+   page.locator('.publishedCheck summary').first.click()
    expect(page.locator('.checkRow summary .finding')).to_have_count(4)
-   expect(page.locator('.briefHeader .f-open')).to_have_text('1 awaiting review')
-   expect(page.locator('.briefGrid aside .finding')).to_have_count(3)
+   expect(page.locator('.metric strong')).to_have_text(['2','0',str(n-2)])
+   expect(page.locator('.stepIndex .finding')).to_have_count(n)
    expect(page.locator('.checkRow')).to_have_count(4)
-   expect(page.locator('.evidenceBlock')).to_have_count(3)
+   expect(page.locator('.evidenceBlock')).to_have_count(n)
    assert page.locator('.checkRow[open]').count()==0
    assert page.locator('.checkRow').first.bounding_box()['height']<=50
    page.locator('.checkRow>summary').nth(1).click()
-   expect(page.locator('.reasoning math').first).to_be_attached()
+   expect(page.locator('.checkRow .reasoning math').first).to_be_attached()
    page.evaluate('document.fonts.ready')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    page.get_by_text('Copy to agent',exact=True).first.click()
    prompt=page.evaluate('navigator.clipboard.readText()')
    assert 'Proof passage' in prompt and 'Cobalt' not in prompt and 'Jade' not in prompt
-   page.get_by_text('Share step',exact=True).nth(1).click()
+   page.locator('#step-1').get_by_text('Share step',exact=True).click()
    shared=page.evaluate('navigator.clipboard.readText()')
    assert shared==base+'#step-1'
    page.goto(shared)

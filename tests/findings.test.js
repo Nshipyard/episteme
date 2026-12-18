@@ -31,3 +31,23 @@ test("Count one result per step and surface contrary evidence in either order", 
   assert.match(html, /1 counterexample/);
   assert.match(html, /1 awaiting review/);
 });
+
+import { combinePaper, summarize } from "../public/paper-review.js";
+test("Combine only identical proof maps and keep disagreements visible without changing public records", () => {
+  const step = { checks: [], recorded: [{ result: { outcome: "supported" } }] };
+  const paper = { group: "demo", fingerprint: "original", steps: [step] };
+  const live = {
+    fingerprint: "original",
+    steps: [{ checks: [{ result: { outcome: "counterexample" } }] }],
+  };
+  const revised = { ...live, fingerprint: "revised" };
+  assert.equal(combinePaper(revised, paper), revised);
+  const result = summarize(combinePaper(live, paper).steps[0]);
+  assert.equal(result.result, "counterexample");
+  assert.equal(result.mixed, true);
+  assert.equal(summarize(step).result, "supported");
+  assert.equal(
+    summarize({ checks: [], project: [{ result: { outcome: "gap" } }] }).result,
+    "gap",
+  );
+});

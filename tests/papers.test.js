@@ -63,6 +63,24 @@ test(
       });
       return run("pair", {}, { code });
     }
+    const full = await run("requestPaper", owner, {
+      ...req,
+      body: briefs.spectral,
+    });
+    assert.equal(full.group, "spectral");
+    assert.equal(
+      (await run("readPaper", {}, { token: full.reader })).group,
+      "spectral",
+    );
+    assert.equal(
+      (await run("readPaper", {}, { token: reader })).group,
+      undefined,
+    );
+    assert.equal(
+      (await run("myPapers", owner)).papers.find((x) => x.id === full.id).group,
+      "spectral",
+    );
+    await run("withdrawPaper", owner, { id: full.id });
     const q = body.steps[0].question;
     for (const auth of [
       await pair(owner, "Author"),

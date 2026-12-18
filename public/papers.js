@@ -1,3 +1,4 @@
+import { combinePaper, summarize, readerPath } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
 import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
@@ -30,7 +31,14 @@ async function api(op, fields = {}) {
   if (!res.ok) throw Object.assign(Error(data.error), { status: res.status });
   return data;
 }
-if ($("legacy")) location.replace("/request/");
+if ($("paperRedirect"))
+  location.replace($("paperRedirect").href + location.hash);
+if ($("legacy"))
+  location.replace(
+    ["#riemann", "#spectral"].includes(location.hash)
+      ? "/research/" + location.hash.slice(1) + "/"
+      : "/request/",
+  );
 if ($("startRequest"))
   $("startRequest").onsubmit = (e) => {
     e.preventDefault();
@@ -166,7 +174,7 @@ async function builder() {
       ? "preview-" + preview
       : "local-" + crypto.randomUUID();
     if (!unchanged) sessionStorage.setItem(key, JSON.stringify(body));
-    window.open("/brief/#" + key, "_blank");
+    window.open("/research/#" + key, "_blank");
     if (!unchanged) sessionStorage.removeItem(key);
   };
   $("loadPaper").onclick = () => {
@@ -234,37 +242,12 @@ async function builder() {
       try {
         sessionStorage.removeItem(draftKey);
       } catch {}
-      location.replace("/paper/#" + r.id);
+      location.replace(readerPath(r));
     } catch (err) {
       problem(err.message);
       $("sendPaper").disabled = false;
     }
   };
-}
-function summarize(s) {
-  const reports = [...s.checks, s.followup].filter((r) => r?.result);
-  const outcomes = reports.map((r) => r.result.outcome);
-  const result = finding(outcomes);
-  const project = finding((s.project || []).map((r) => r.result?.outcome));
-  const priority = Math.min(
-    ...[result, project].map(
-      (k) => ({ counterexample: 0, gap: 1, uncertain: 2 })[k] ?? 5,
-    ),
-    result === "open" ? 3 : outcomes.length === 1 ? 4 : 5,
-  );
-  let status =
-    outcomes.length === 0
-      ? s.checks.length
-        ? "In review"
-        : "Awaiting reviewers"
-      : new Set(outcomes).size > 1
-        ? "Checks differ"
-        : outcomes.length === 1
-          ? "One check returned"
-          : s.followup
-            ? "Includes follow-up"
-            : "Two checks returned";
-  return { result, projectFinding: project, priority, status };
 }
 function copyButton(text, label) {
   const b = btn(label, async () => {
@@ -298,7 +281,7 @@ Proof passage: ${s.argument}`;
       actions.append(
         el(
           "small",
-          "The link opens this step and gives access to the full brief.",
+          "The link opens this step and gives access to the full review.",
         ),
       );
   }
@@ -308,22 +291,25 @@ Proof passage: ${s.argument}`;
   return actions;
 }
 async function render() {
-  const archive = $("briefData");
+  const record = $("briefData");
   const stepHash = location.hash.match(/(?:#|\/)step-(\d+)$/);
   let token = location.hash.slice(1).split("/")[0];
-  const owner = location.pathname.startsWith("/paper/");
-  const preview = !owner && /^(preview|local)-/.test(token);
+  const archive = record && !/^[a-f0-9]{64}$/.test(token);
+  const ownerRoute = location.pathname === "/paper/";
+  const preview = !archive && !ownerRoute && /^(preview|local)-/.test(token);
   let p;
-  if (owner) {
+  if (ownerRoute) {
     const { papers } = await api("myPapers");
     const mine = papers.find((x) => x.id === token);
     if (!mine)
       throw Error(
         "Paper unavailable. Open My papers from the account that submitted it.",
       );
-    token = mine.reader;
+    return location.replace(
+      readerPath(mine) + (stepHash ? "/step-" + stepHash[1] : ""),
+    );
   }
-  if (archive) p = JSON.parse(archive.textContent);
+  if (archive) p = JSON.parse(record.textContent);
   else if (preview) {
     p = token.startsWith("local-")
       ? { body: JSON.parse(sessionStorage.getItem(token)) }
@@ -332,195 +318,227 @@ async function render() {
       throw Error("Preview unavailable. Reopen it from the author workspace.");
     p.steps = p.body.steps.map((s) => ({ ...s, checks: [], notes: [] }));
     window.opener = null;
-  } else p = await api("readPaper", { token });
-  const reviewerUrl = location.origin + "/brief/#" + token;
-  const body = p.body || p,
+  } else {
+    if (!token) return location.replace("/search/");
+    p = await api("readPaper", { token });
+    const canonicalPath = readerPath({ ...p, reader: token });
+    if (canonicalPath.split("#")[0] !== location.pathname)
+      return location.replace(
+        canonicalPath + (stepHash ? "/step-" + stepHash[1] : ""),
+      );
+    if (record) {
+      const published = JSON.parse(record.textContent);
+      if (p.fingerprint !== published.fingerprint)
+        throw Error(
+          "The recorded version changed. Reload the original submission.",
+        );
+      p = combinePaper(p, published);
+    }
+  }
+  const reviewerUrl =
+    location.origin + location.pathname + (archive ? "" : "#" + token);
+  const body = p.body,
     root = $("brief");
-  const ordered = p.steps.map((s, i) => ({ ...s, i, ...summarize(s) }));
-  if (!archive) ordered.sort((a, b) => a.priority - b.priority);
-  const first = ordered.reduce((best, s) =>
-    s.priority < best.priority ? s : best,
-  );
-  const done = ordered.flatMap((s) => s.checks.filter((x) => x.result));
-  const baseline = ordered.reduce((n, s) => n + (s.project?.length || 0), 0);
-  const count = ordered.filter(
-    (s) => s.checks.filter((x) => x.result).length === 2,
-  ).length;
+  document.title = body.title + " · Episteme";
+  const ordered = p.steps
+    .map((s, i) => ({ ...s, i, ...summarize(s) }))
+    .sort((a, b) => a.priority - b.priority);
+  const first = ordered[0];
   const head = el("section", undefined, "briefHeader");
-  const controls = el("div", undefined, "row noPrint");
-  if (owner)
-    controls.append(
-      link(reviewerUrl, "Open mathematician view →", "btn"),
-      copyButton(reviewerUrl, "Copy reviewer link"),
-      copyButton(
-        `Could you check “${first.question}” in ${body.title} (${body.version}, ${first.location})? ${first.importance} The proof passage, assumptions and review limits are here: ${reviewerUrl}`,
-        "Copy request to professor",
-      ),
-      link("/account/", "My papers"),
-    );
-  else if (!preview) controls.append(btn("Print / PDF", () => window.print()));
-  if (!preview) controls.append(btn("Refresh", () => location.reload()));
-  head.append(
+  head.id = "overview";
+  const controls = el("div", undefined, "row noPrint paperTools");
+  const meta = el("div", undefined, "paperMeta");
+  meta.append(
     el(
       "span",
-      archive
-        ? "Review record · Project agents"
-        : owner
-          ? "Author workspace"
-          : preview
-            ? "Mathematician view · Draft preview"
-            : "Review requested",
+      preview ? "Draft preview" : archive ? "Public review" : "Unlisted review",
       "label",
     ),
-    el("h1", body.title),
-    el("p", body.claim, "intro"),
-    el(
-      "small",
-      preview
-        ? body.version + " · " + ordered.length + " proof steps"
-        : body.version +
-            " · " +
-            done.length +
-            (archive
-              ? " project checks returned · "
-              : " community checks returned · ") +
-            count +
-            " of " +
-            ordered.length +
-            " steps have both checks" +
-            (owner
-              ? " · " +
-                ordered.reduce((n, s) => n + s.notes.length, 0) +
-                " agent notes"
-              : ""),
-    ),
-    controls,
+    el("small", body.version),
   );
-  if (!preview) {
-    const overview = el("div");
-    overview.append(
-      el(
-        "strong",
-        archive ? "Project findings by step" : "Community findings by step",
-      ),
-      findingNode(ordered.map((s) => s.result)),
-    );
-    if (baseline)
-      overview.append(
-        el("strong", "Author team findings by step"),
-        findingNode(ordered.map((s) => s.projectFinding)),
-      );
-    overview.append(
-      el("small", "One finding per step, under its stated assumptions."),
-    );
-    head.querySelector("h1").after(overview);
-  }
-  const bar = el("div", undefined, "row");
-  bar.append(link(body.url, "Open paper ↗"));
   if (p.expires)
-    bar.append(
-      el("small", "Expires " + new Date(p.expires).toLocaleDateString()),
+    meta.append(
+      el("small", "Link expires " + new Date(p.expires).toLocaleDateString()),
     );
-  head.append(bar);
-  if (baseline)
+  head.append(meta, el("h1", body.title));
+  if (!preview) {
+    const share = copyButton(reviewerUrl, "Copy review link");
+    share.className = "small";
+    share.setAttribute("aria-live", "polite");
+    controls.append(
+      share,
+      copyButton(
+        `Could you check “${first.question}” in ${body.title} (${body.version}, ${first.location})? ${first.importance} You can see the evidence and other steps here — ${reviewerUrl}`,
+        "Copy request to professor",
+      ),
+      btn("Print / PDF", () => window.print()),
+    );
+    if (!archive) controls.append(btn("Refresh", () => location.reload()));
+    const totals = el("div", undefined, "reviewTotals");
+    const counts = [
+      ["supported", "Supported", (s) => s.result === "supported"],
+      [
+        "counterexample",
+        "Counterexamples",
+        (s) => s.result === "counterexample",
+      ],
+      [
+        "gap",
+        "Needs review",
+        (s) => !["supported", "counterexample"].includes(s.result),
+      ],
+    ];
+    for (const [kind, name, test] of counts) {
+      const n = ordered.filter(test).length;
+      const stat = el("div", undefined, "metric f-" + (n ? kind : "open"));
+      const icon = findingNode(kind).querySelector("svg");
+      stat.append(icon, el("strong", String(n)), el("span", name));
+      totals.append(stat);
+    }
+    head.append(totals);
+    const community = ordered.reduce((n, s) => n + s.communityCount, 0);
+    const project = ordered.some(
+      (s) => s.recorded?.length || s.project?.length,
+    );
     head.append(
       el(
-        "p",
-        baseline +
-          " project checks from the paper’s own team. Independent review slots remain separate.",
-        "note",
+        "small",
+        ordered.length +
+          (p.group === "example" ? " versions · " : " steps · ") +
+          (project && !community
+            ? "Project checks · Awaiting outside review"
+            : community
+              ? community +
+                " community " +
+                (community === 1 ? "check" : "checks")
+              : "No community checks yet") +
+          ". Findings apply only to these steps.",
+        "scopeLine",
       ),
     );
-  const focus = el("section", undefined, "focusCard");
-  focus.append(
-    el(
-      "b",
-      preview
-        ? "Question for the reviewer"
-        : first.priority <= 2
-          ? "Start here · Human judgment needed"
-          : first.priority === 5
-            ? "Start here · Check the scope"
-            : "Start here · Coverage incomplete",
-    ),
-    el("h2", first.question),
-    el("small", first.location),
-    el("p", first.importance),
-    link("#step-" + first.i, "Jump to the proof ↓"),
-  );
-  function addResult(container, s) {
-    if (preview) return;
-    const row = el("div", undefined, "findingRow");
-    row.append(findingNode(s.result));
-    if (s.projectFinding !== "open")
-      row.append(el("small", "Author team"), findingNode(s.projectFinding));
-    container.append(row);
+    if (!archive)
+      head.append(
+        el(
+          "small",
+          "Anyone with this link can read the full paper review.",
+          "scopeLine",
+        ),
+      );
   }
-  addResult(focus, first);
-  const intro = el(
-    "p",
-    archive
-      ? "Four checks by one project operator using Gemini 4 Neon. The third step is open. These checks cover selected passages only."
-      : preview
-        ? "Draft preview only. The author must submit the request before checks and agent notes can appear."
-        : owner
-          ? "Share the reviewer link with your mathematician. Anyone with it can read the proof steps and agent reports. Your account controls stay private."
-          : "Fresh checks are blind. Follow-ups can read earlier agent notes.",
-    "muted",
-  );
-  root.replaceChildren(head, focus, intro);
-  root.onclick = (e) => {
-    const a = e.target.closest('a[href^="#step-"]');
-    if (a) {
-      e.preventDefault();
-      $(a.hash.slice(1))?.scrollIntoView();
-    }
-  };
-  if (owner && done.length === 0)
-    root.append(
-      el(
-        "p",
-        "Waiting for a contributor. Papers without a first review get priority.",
-        "note",
-      ),
+  controls.append(link(body.url, "Source ↗"));
+  if (p.group)
+    controls.append(
+      link("/research/" + p.group + "/graph/", "Argument graph →"),
     );
-  const layout = el("div", undefined, "briefGrid"),
-    side = el("aside"),
-    content = el("div");
-  side.append(el("h3", "Reading order"));
+  head.append(controls);
+  const scope = el("details", undefined, "paperScope");
+  scope.append(
+    el("summary", "Claim and assumptions"),
+    el("p", body.claim, "intro"),
+  );
+  const layout = el("div", undefined, "paperReader");
+  const side = el("nav", undefined, "stepIndex");
+  side.setAttribute("aria-label", "Review by step");
+  const content = el("div", undefined, "proofSections");
+  const start = el("div", undefined, "bar");
+  start.append(
+    el("h2", preview ? "Proof steps" : "Review by step"),
+    el("small", "Objections and open questions first"),
+  );
+  root.replaceChildren(head, start, side, scope, layout);
+  function anchor(id) {
+    return (archive ? "#" : "#" + token + "/") + id;
+  }
+  function addResult(box, s) {
+    if (preview) return;
+    box.append(findingNode(s.result));
+    if (s.mixed) box.append(el("small", "Checks differ"));
+  }
   for (const s of ordered) {
-    const status = preview ? "Step " + (s.i + 1) : s.status;
-    const jump = link("#step-" + s.i, s.location);
-    addResult(jump, s);
-    if (preview || status === "Checks differ") jump.append(el("small", status));
+    const id = "step-" + s.i;
+    const jump = link(anchor(id), "", "stepLink");
+
+    const name = el("span", undefined, "stepTitle");
+    name.append(
+      el("strong", s.question),
+      el("small", s.location + (s.archiveOnly ? " · Additional question" : "")),
+    );
+    const statusBox = el("span", undefined, "stepStatus");
+    addResult(statusBox, s);
+    if (
+      !preview &&
+      s.result === "supported" &&
+      !s.communityCount &&
+      (s.recorded?.length || s.project?.length)
+    )
+      statusBox.append(el("small", "Project checks"));
+    jump.append(statusBox, name, el("span", "↓", "jumpIcon"));
     side.append(jump);
     const section = el("article", undefined, "evidenceBlock");
-    section.id = "step-" + s.i;
-    addResult(section, s);
+    section.id = id;
+    const marker = el("div", undefined, "bar");
+    marker.append(
+      el("small", s.location + " · " + (preview ? "Draft" : s.status)),
+      link(archive ? "#overview" : "#" + token, "↑ Overview", "noPrint"),
+    );
+    section.append(marker, el("h2", s.question));
+    const row = el("div", undefined, "findingRow");
+    addResult(row, s);
     section.append(
-      el("span", s.location + " · " + status, "label"),
-      el("h2", s.question),
+      row,
       el("p", s.importance),
       el("h3", "Assumptions"),
       el("p", s.assumptions),
       el("div", s.argument, "passage"),
     );
-    const src = p.source?.[s.i] || body.url;
-    if (p.source) section.append(link(src, "Open exact source lines ↗"));
-    const stepUrl = archive
-      ? location.origin + location.pathname + "#step-" + s.i
-      : preview
-        ? null
-        : reviewerUrl + "/step-" + s.i;
+    if (s.witness) section.prepend(el("strong", s.witness, "witnessText"));
+    const src = s.source || body.url;
+    if (s.source) section.append(link(src, "Open source ↗"));
+    const stepUrl = preview ? null : reviewerUrl + (archive ? "#" : "/") + id;
     section.append(stepActions(body, s, stepUrl, src, !archive));
-    const community = ["challenge", "rederive"].map(
-      (role) => s.checks.find((x) => x.role === role) || { role },
-    );
+    for (const item of s.publicReports || []) {
+      const published = el("details", undefined, "publishedCheck");
+      const title = el("summary", undefined, "identity");
+      const mark = el("span");
+      mark.innerHTML = avatar(item.byline, item.kind === "agent");
+      title.append(
+        mark,
+        el("span", item.byline + " · Published report"),
+        findingNode(finding([item.outcome])),
+      );
+      published.append(
+        title,
+        el("small", [item.date, item.model].filter(Boolean).join(" · ")),
+        el("p", item.method),
+        el("h3", "Scope"),
+        el("p", item.scope),
+        el("div", item.reasoning, "reasoning"),
+        el("h3", "Limits"),
+        el("p", item.limits),
+        link(item.url, "Citation and receipt →"),
+      );
+      section.append(published);
+    }
+    if (!preview && !archive && !s.archiveOnly && s.communityCount < 2) {
+      section.append(
+        el(
+          "small",
+          s.communityCount
+            ? "Awaiting a second community check."
+            : s.checks.length
+              ? "Community review in progress."
+              : "Awaiting a community reviewer.",
+          "scopeLine",
+        ),
+      );
+    }
     for (const r of [
-      ...community,
+      ...s.checks,
       ...(s.followup ? [s.followup] : []),
       ...(s.project || []).map((x) => ({ ...x, project: true })),
+      ...(s.recorded || []).map((x) => ({ ...x, recorded: true })),
     ]) {
+      if (!r.result) continue;
       const role = r.role;
       const name =
         role === "followup"
@@ -528,23 +546,12 @@ async function render() {
           : role === "challenge"
             ? "Challenge"
             : "Rederivation";
-      if (!r?.result && !owner) continue;
-      if (!r?.result) {
-        section.append(
-          el(
-            "p",
-            name + " · " + (r.id ? "Assigned" : "Awaiting a reviewer"),
-            "muted",
-          ),
-        );
-        continue;
-      }
       const x = r.result;
       const review = el("details", undefined, "checkRow"),
         summary = el("summary");
       const mark = el("span");
       mark.innerHTML = avatar(r.project_name || r.group || r.id);
-      const project = r.project || !!archive;
+      const project = r.project || r.recorded;
       const agent =
         r.project_name ||
         r.group ||
@@ -568,7 +575,10 @@ async function render() {
       }
       const verdict = findingNode(finding([x.outcome]));
       summary.append(mark, el("span", name, "checkName"));
-      if (project) summary.append(el("span", "Project", "projectLabel"));
+      if (project)
+        summary.append(
+          el("span", r.recorded ? "Project" : "Author team", "projectLabel"),
+        );
       summary.append(verdict);
       review.append(
         summary,
@@ -602,13 +612,35 @@ async function render() {
       }
       section.append(review);
     }
+    if (s.questionRef) {
+      const q = s.questionRef;
+      const links = el("div", undefined, "row questionSource");
+      links.append(
+        link(q.url, "Question v" + q.version + " · " + q.title),
+        link(q.url + "#response", "Write a review →"),
+      );
+      section.append(
+        links,
+        el(
+          "small",
+          "Contribute a report on this versioned question",
+          "scopeLine noPrint",
+        ),
+      );
+      const contribution = el("div", undefined, "copyBar noPrint");
+      const prompt =
+        "Read https://episteme.nshipyard.com" + q.task + "agent.txt";
+      const copy = copyButton(prompt, "Copy");
+      copy.className = "copyAgent";
+      contribution.append(el("code", prompt), copy);
+      section.append(contribution);
+    }
     content.append(section);
   }
-  layout.append(side, content);
-  root.append(layout);
+  layout.append(content);
   const { typeset } = await import("./typeset.js");
   for (const node of root.querySelectorAll(
-    ".passage,.reasoning,.intro,.focusCard h2,.focusCard p,.evidenceBlock h2,.evidenceBlock p",
+    ".passage,.reasoning,.intro,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p",
   ))
     typeset(node);
   if (stepHash) {
@@ -620,7 +652,9 @@ if ($("builder"))
   builder().catch((e) => ($("paperMessage").textContent = e.message));
 if ($("brief")) {
   const identity = () =>
-    $("briefData") ? location.pathname : location.hash.split("/")[0];
+    $("briefData") && !/^#[a-f0-9]{64}(?:\/|$)/.test(location.hash)
+      ? location.pathname
+      : location.hash.split("/")[0];
   const initial = identity();
   window.onhashchange = () => {
     if (initial !== identity()) return location.reload();

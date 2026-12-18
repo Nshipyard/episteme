@@ -1256,3 +1256,63 @@ header nav { gap:24px }
 @media(max-width:600px){.identity .finding{margin-left:0}.identity{gap:8px}}
 #mathPreview{background:var(--panel);padding:12px;overflow:auto;margin:8px 0}
 .progress p:last-child{margin-bottom:0}
+
+/* One paper reader for published and link-only reviews. */
+.brief{max-width:980px;margin:0 auto}
+.briefHeader{max-width:none}
+.paperMeta,.paperTools,.metric,.reviewTotals,.questionSource{display:flex;align-items:center}
+.paperMeta{gap:6px 16px;flex-wrap:wrap}
+.briefHeader h1{max-width:32ch;font-size:clamp(30px,4.5vw,49px);line-height:1.1}
+.reviewTotals{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:18px 0}
+.metric{justify-content:center;gap:10px;flex:1;padding:0 8px;font-weight:550;font-size:15px}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric strong{font-size:28px;line-height:1.3;font-weight:620}
+.metric svg{width:24px;height:24px;color:var(--tone)}
+.scopeLine{display:block;margin:6px 0;font-size:14px;color:var(--faint)}
+.briefHeader .paperTools{gap:10px 16px;margin:20px 0 34px;font-size:14px}
+.paperTools .small{font-size:14px}
+.stepIndex{display:block;border-block:1px solid var(--line)}
+.stepIndex a.stepLink{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 12px;color:var(--ink);font:500 16px/1.4 Inter}
+.stepLink+.stepLink{border-top:1px solid var(--line)}
+.stepIndex a.stepLink:hover,.stepIndex a.stepLink:focus-visible{background:var(--panel);text-decoration:none}
+.stepTitle strong{font-weight:580;color:var(--link)}
+.stepTitle small,.stepStatus small{display:block;margin-top:4px;font-size:13px;color:var(--faint)}
+.stepStatus small{margin-left:6px}
+.jumpIcon{color:var(--link);font-size:20px}
+.paperScope{margin:20px 0}
+.paperScope p.intro{font-size:17px}
+.proofSections{max-width:850px;margin:0 auto}
+.proofSections .evidenceBlock{padding-block:28px 50px}
+.proofSections .evidenceBlock:target{border-color:var(--link)}
+.evidenceBlock>.bar{margin:0 0 12px;font-size:14px}
+.questionSource{font-size:14px;gap:12px;margin:14px 0;justify-content:space-between}
+.publishedCheck{border-top:1px solid var(--line);padding:12px 0;gap:8px}
+.publishedCheck svg.avatar{width:26px;height:26px}
+@media(max-width:700px){
+ .reviewTotals{padding:12px 0;align-items:stretch}
+ .metric{display:grid;grid-template-columns:auto auto;align-content:start;justify-items:center;gap:4px 6px;font-size:12px;text-align:center;line-height:1.28;padding:0 3px}
+ .metric svg{width:18px;height:18px;justify-self:end}
+ .metric strong{font-size:22px;justify-self:start}
+ .metric span{grid-column:1/-1}
+ .stepIndex a.stepLink{grid-template-columns:1fr auto;gap:6px 12px;padding:14px 2px}
+ .stepTitle{grid-area:2/1/3/3}
+ .stepStatus{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+ .stepStatus small{margin:0}
+ .briefHeader .paperTools{gap:9px 12px;margin:14px 0 25px}
+ .briefHeader .paperTools button{font-size:13px;padding:10px 11px}
+ .briefHeader h1{margin-bottom:14px}
+ .briefHeader h1+div{margin:14px 0}
+ .scopeLine{font-size:13px}
+ .brief>.bar{gap:2px}
+ .brief>.bar h2{margin:0}
+ .brief>.bar small{margin-bottom:10px}
+}
+@media print{.brief .stepIndex a[href^="https"]::after{content:none}.paperScope,.reviewTotals{break-inside:avoid}.brief .paperTools{display:none!important}}
+.witnessText{color:var(--ink);display:block;margin-bottom:14px}
+@media(max-width:390px){.metric:nth-child(2){flex:1.32}.metric span{font-size:11px;overflow-wrap:normal}}
+.publishedCheck summary{font-size:14px}
+.publishedCheck summary:after{content:"+";font-size:20px}
+.publishedCheck[open] summary:after{content:"−"}
+.publishedCheck[open] summary{margin-bottom:12px}
+.questionSource+.scopeLine{font-size:13px}
+.proofSections .copyBar{margin-top:6px}

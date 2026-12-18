@@ -78,7 +78,7 @@ try {
   fs.mkdirSync(".private", { recursive: true });
   fs.writeFileSync(
     ".private/" + key + "-project.url",
-    "https://episteme.nshipyard.com/brief/#" + paper.reader,
+    "https://episteme.nshipyard.com/research/" + key + "/#" + paper.reader,
     { mode: 0o600 },
   );
   try {

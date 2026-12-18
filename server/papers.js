@@ -1,6 +1,14 @@
+import { briefs } from "../data/briefs.js";
 import { hash, canonical } from "./archive.js";
 import { randomBytes } from "node:crypto";
 import Ajv from "ajv";
+const published = new Map(
+  Object.entries(briefs).map(([key, body]) => [hash(canonical(body)), key]),
+);
+const withRoute = ({ fingerprint, ...paper }) => ({
+  ...paper,
+  group: published.get(fingerprint),
+});
 const str = (maxLength) => ({
   type: "string",
   minLength: 1,
@@ -148,6 +156,7 @@ export async function paperOp(b, one, many, ip) {
   const { id, ...out } = paper;
   return {
     ...out,
+    group: published.get(paper.fingerprint),
     steps: paper.body.steps.map((step, i) => ({
       ...step,
       checks: checks
@@ -173,10 +182,12 @@ export async function paperOp(b, one, many, ip) {
 export async function manage(b, me, one, many) {
   if (b.op === "myPapers") {
     return {
-      papers: await many(
-        `SELECT p.id,p.body->>'title' title,p.reader,p.expires,jsonb_array_length(p.body->'steps') steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role<>'followup') checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
-        me.id,
-      ),
+      papers: (
+        await many(
+          `SELECT p.id,p.fingerprint,p.body->>'title' title,p.reader,p.expires,jsonb_array_length(p.body->'steps') steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role<>'followup') checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
+          me.id,
+        )
+      ).map(withRoute),
     };
   }
   await many("SELECT pg_advisory_xact_lock(807319)");
@@ -219,7 +230,7 @@ export async function manage(b, me, one, many) {
   if (prior) {
     if (token(b.token))
       await many("DELETE FROM paper_drafts WHERE token=$1", hash(b.token));
-    return prior;
+    return withRoute({ ...prior, fingerprint });
   }
   fail(
     (await one("SELECT count(*)::int n FROM papers WHERE owner=$1", me.id)).n <
@@ -238,13 +249,15 @@ export async function manage(b, me, one, many) {
       "This draft is no longer available.",
     );
   }
-  return one(
-    "INSERT INTO papers(owner,team,body,fingerprint,reader) VALUES($1,$2,$3,$4,$5) RETURNING id,reader,expires",
-    me.id,
-    team,
-    b.body,
-    fingerprint,
-    secret(),
+  return withRoute(
+    await one(
+      "INSERT INTO papers(owner,team,body,fingerprint,reader) VALUES($1,$2,$3,$4,$5) RETURNING id,reader,expires,fingerprint",
+      me.id,
+      team,
+      b.body,
+      fingerprint,
+      secret(),
+    ),
   );
 }
 export async function paperTasks(a, many) {

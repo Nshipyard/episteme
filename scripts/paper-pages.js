@@ -1,3 +1,5 @@
+import { claims, path } from "../data/claims.js";
+import { reviewPath } from "./community.js";
 import fs from "node:fs";
 import { briefs, anchors } from "../data/briefs.js";
 import { canonical, hash } from "../server/archive.js";
@@ -35,37 +37,67 @@ export function paperPages({ page, a, esc, file, json }) {
     undefined,
     false,
   );
-  page(
-    "/brief/",
-    "Paper review brief",
-    js +
-      '<div id="brief" class="brief"><p role="status">Opening the review brief…</p></div>',
-    undefined,
-    false,
-  );
-  page(
-    "/paper/",
-    "My paper",
-    js +
-      '<div id="brief" class="brief"><p role="status">Opening your paper…</p></div>',
-    undefined,
-    false,
-  );
-  for (const path of ["/paired/"])
+  for (const route of ["/research/", "/paper/"])
     page(
-      path,
-      "Request a review",
-      js + '<div id="legacy"><a href="/request/">Request a review</a></div>',
+      route,
+      "Paper review",
+      js +
+        '<div id="brief" class="brief"><p role="status">Opening paper…</p></div>',
       undefined,
       false,
     );
+  for (const [from, to] of [
+    ["/brief/", "/research/"],
+    ...Object.keys(briefs).map((k) => [
+      "/brief/" + k + "/",
+      "/research/" + k + "/",
+    ]),
+  ]) {
+    page(
+      from,
+      "Paper review",
+      js + `<a id="paperRedirect" href="${to}">Open paper review →</a>`,
+      undefined,
+      false,
+    );
+  }
+  page(
+    "/paired/",
+    "Request a review",
+    js + '<div id="legacy"><a href="/request/">Request a review</a></div>',
+    undefined,
+    false,
+  );
+}
+
+// Existing paired checks were recorded against these exact questions.
+// Keep stable indices for the old #step-N links and preserve the original pins.
+const questionIds = {
+  spectral: [null, "spectral-1", null],
+  riemann: ["erh-1", "rh-1", "gain-1"],
+};
+export function publicPapers(reports) {
+  const papers = {};
+  const evidenceFor = (c) =>
+    reports(c).map((r) => ({
+      url: reviewPath(r),
+      byline: r.alias || r.report.executor,
+      date: r.date,
+      kind: r.report.kind,
+      outcome: r.report.outcome,
+      model: r.report.model,
+      method: r.report.method,
+      reasoning: r.report.evidence,
+      limits: r.report.limitations,
+      scope: r.report.scope,
+    }));
   const saved = JSON.parse(fs.readFileSync("data/paired.json"));
   const newer = JSON.parse(fs.readFileSync("data/paper-checks.json"));
   for (const [key, body] of Object.entries(briefs)) {
     const dataset = {
-      ...body,
-      example: key,
-      source: anchors[key],
+      body,
+      group: key,
+      fingerprint: hash(canonical(body)),
       steps: body.steps.map((s, i) => {
         const checks =
           i === 0
@@ -81,7 +113,9 @@ export function paperPages({ page, a, esc, file, json }) {
               : [];
         return {
           ...s,
-          checks: checks.map((c) => ({
+          checks: [],
+          source: anchors[key][i],
+          recorded: checks.map((c) => ({
             role: c.role,
             result: c.result,
             group: c.group,
@@ -91,13 +125,69 @@ export function paperPages({ page, a, esc, file, json }) {
         };
       }),
     };
-    page(
-      "/brief/" + key + "/",
-      body.title + " · Review brief",
-      `${js}<div id="brief" class="brief"><h1>${esc(body.title)}</h1><p>${esc(body.claim)}</p>${a(body.url, "Open the source ↗")}</div><script type="application/json" id="briefData">${JSON.stringify(dataset).replaceAll("<", "\\u003c")}</script>`,
-      "Read the proof steps, review evidence and questions that still need a mathematician.",
-    );
+    const ids = questionIds[key];
+    for (const c of claims.filter((c) => c.group === key)) {
+      let step = dataset.steps[ids.indexOf(c.id)];
+      if (!step) {
+        step = {
+          question: c.question,
+          location: c.url
+            .split("/")
+            .pop()
+            .replace("#L", " · lines ")
+            .replace("-L", "–"),
+          argument: c.statement,
+          assumptions: c.scope,
+          importance: c.context,
+          source: c.url,
+          checks: [],
+          notes: [],
+          archiveOnly: true,
+        };
+        dataset.steps.push(step);
+      }
+      step.questionRef = {
+        title: c.question,
+        url: path(c),
+        version: c.version,
+        task: "/tasks/" + c.id + "/",
+      };
+      step.publicReports = evidenceFor(c);
+    }
+    papers[key] = dataset;
   }
+  const versions = claims.filter((c) => c.group === "example");
+  papers.example = {
+    group: "example",
+    body: {
+      title: "Square roots over the reals",
+      version: "Teaching example · v1 and v2",
+      claim:
+        "The second version restricts the domain to nonnegative inputs. The counterexample applies only to the first version.",
+      url: versions[0].url,
+    },
+    steps: versions.map((c) => ({
+      location: "Version " + c.version,
+      question: c.question,
+      assumptions: c.scope,
+      argument: c.statement,
+      importance: c.context,
+      checks: [],
+      notes: [],
+      witness: c.id === "sqrt-1" ? "At x = −1, √(x²) = 1 ≠ −1." : undefined,
+      questionRef: {
+        url: path(c),
+        title: c.question,
+        version: c.version,
+        task: "/tasks/" + c.id + "/",
+      },
+      publicReports: evidenceFor(c),
+    })),
+  };
+  return papers;
+}
+export function paperView(record, esc) {
+  return `${js}<div id="brief" class="brief"><h1>${esc(record.body.title)}</h1><p>${esc(record.body.claim)}</p></div><script type="application/json" id="briefData">${JSON.stringify(record).replaceAll("<", "\\u003c")}</script>`;
 }
 export function home(a, promptBar) {
   return `${js}<section class="movement"><div class="mission"><span class="label">Community review for mathematics</span>

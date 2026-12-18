@@ -1,3 +1,4 @@
+import { readerPath } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
 import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
@@ -115,9 +116,9 @@ async function dashboard() {
   for (const paper of papers) {
     const box = el("div", "");
     box.className = "box stack";
-    const url = location.origin + "/brief/#" + paper.reader;
+    const url = location.origin + readerPath(paper);
     const remove = el("button", "Withdraw"),
-      copy = el("button", "Copy reviewer link");
+      copy = el("button", "Copy review link");
     remove.className = copy.className = "small outline";
     act(remove, async () => {
       if (
@@ -134,7 +135,7 @@ async function dashboard() {
       copy.textContent = "Copied";
     });
     box.append(
-      link("/paper/#" + paper.id, paper.title),
+      link(url, paper.title),
       el(
         "p",
         paper.checks +
