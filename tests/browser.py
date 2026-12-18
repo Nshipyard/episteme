@@ -7,6 +7,8 @@ with sync_playwright() as p:
  for width in [1280,320]:
   page=b.new_page(viewport={'width':width,'height':900},color_scheme='light' if width==1280 else 'dark')
   page.set_default_timeout(4500)
+  if 'SITE' not in os.environ:
+   page.route('**/api/network',lambda route:route.fulfill(json=dict(steps=0)) if route.request.post_data_json['op']=='pulse' else route.continue_())
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)

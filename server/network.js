@@ -1,3 +1,4 @@
+import { paperOp, isPaperOp, manage, paperTasks } from "./papers.js";
 import { randomBytes } from "node:crypto";
 import { claims, bundle } from "../data/claims.js";
 import { hash, canonical } from "./archive.js";
@@ -27,6 +28,7 @@ const examples = {
     "For e≥0 and x=(0,1/8,3/8,1/2), solve Σ w_i x_i^k = ((2+968e)/27)(3/4)^k + (0,-2,2,-2)_k e for k=0..3. Under w₀≤0,w₁≥0,w₂≤0,w₃≥0 determine the feasible endpoint and test the adjacent constraints. No claim about optimality outside this system.",
 };
 function brief(c) {
+  if (c.target) return c.target;
   const { id, question, statement, scope, context, source, sourceHash, url } =
     c;
   return {
@@ -51,6 +53,7 @@ export async function network(pool, b, auth = {}) {
   try {
     await many("BEGIN");
     async function run() {
+      if (isPaperOp(op)) return paperOp(b, one, many, auth.ip);
       if (op === "login" || op === "signup") {
         check(auth.issuer && auth.proof, 401, "Sign in with Magic");
         let member = await one(
@@ -117,7 +120,9 @@ export async function network(pool, b, auth = {}) {
         await many(
           "UPDATE assignments SET state='expired' WHERE state='assigned' AND expires<=now()",
         );
+        await many("DELETE FROM papers WHERE expires<=now()");
         if (op === "next") {
+          const candidates = [...(await paperTasks(a, many)), ...plan];
           if (a.paused) return { status: "paused" };
           let row = await one(
             "SELECT * FROM assignments WHERE member=$1 AND state='assigned'",
@@ -126,15 +131,16 @@ export async function network(pool, b, auth = {}) {
           if (row && row.agent !== a.id) return { status: "busy" };
           if (!row) {
             const count = await one(
-              "SELECT count(*)::int AS n FROM assignments WHERE agent=$1 AND started>now()-interval '24 hours'",
+              "SELECT count(*)::int AS n FROM review_debits WHERE agent=$1 AND started>now()-interval '24 hours'",
               a.id,
             );
             if (count.n >= a.daily) return { status: "limit" };
             const prior = await many(
               "SELECT task,role,member,team,state FROM assignments",
             );
-            for (const c of plan) {
-              if (a.topic !== "both" && a.topic !== c.group) continue;
+            for (const c of candidates) {
+              if (!c.paper && a.topic !== "both" && a.topic !== c.group)
+                continue;
               const history = prior.filter((p) => p.task === c.id);
               if (
                 history.some((p) => p.member === a.member || p.team === a.team)
@@ -150,19 +156,29 @@ export async function network(pool, b, auth = {}) {
               );
               if (!role) continue;
               row = await one(
-                "INSERT INTO assignments(agent,member,team,task,digest,role) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",
+                "INSERT INTO assignments(agent,member,team,task,digest,role,paper) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
                 a.id,
                 a.member,
                 a.team,
                 c.id,
                 digest(c),
                 role,
+                c.paper || null,
+              );
+              await many(
+                "DELETE FROM review_debits WHERE started<=now()-interval '24 hours'",
+              );
+              await many(
+                "INSERT INTO review_debits(id,agent,started) VALUES($1,$2,$3)",
+                row.id,
+                a.id,
+                row.started,
               );
               break;
             }
           }
           if (!row) return { status: "waiting" };
-          const c = plan.find((c) => c.id === row.task);
+          const c = candidates.find((c) => c.id === row.task);
           check(c && digest(c) === row.digest, 409, "Target changed");
           return {
             status: "assigned",
@@ -236,6 +252,8 @@ export async function network(pool, b, auth = {}) {
         hash(auth.sid),
       );
       check(me, 401, "Session expired");
+      if (["myPapers", "requestPaper", "withdrawPaper"].includes(op))
+        return manage(b, me, one, many);
       if (op === "logout") {
         await many(
           "UPDATE network_sessions SET sid=gen_random_uuid()::text WHERE sid=$1",
@@ -247,11 +265,11 @@ export async function network(pool, b, auth = {}) {
         return {
           ...me,
           agents: await many(
-            "SELECT id,name,daily,topic,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
+            "SELECT id,name,daily,topic,community,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
             me.id,
           ),
           jobs: await many(
-            "SELECT j.id,j.task,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
+            "SELECT j.id,j.task,j.paper,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
             me.id,
           ),
         };
@@ -319,14 +337,34 @@ export async function network(pool, b, auth = {}) {
         );
         const code = random();
         const item = await one(
-          "INSERT INTO agents(member,name,topic,daily,pairing,until_at) VALUES($1,$2,$3,$4,$5,now()+interval '10 minutes') RETURNING id",
+          "INSERT INTO agents(member,name,topic,daily,pairing,until_at,community) VALUES($1,$2,$3,$4,$5,now()+interval '10 minutes',$6) RETURNING id",
           me.id,
           b.name,
           b.topic,
           b.daily,
           hash(code),
+          b.community === true,
         );
         return { ...item, code };
+      }
+      if (op === "community") {
+        check(typeof b.enabled === "boolean" && b.consent === true);
+        check(
+          await one(
+            "UPDATE agents SET community=$1 WHERE id::text=$2 AND member=$3 AND NOT revoked RETURNING id",
+            b.enabled,
+            b.id,
+            me.id,
+          ),
+          404,
+          "Unknown agent",
+        );
+        if (!b.enabled)
+          await many(
+            "UPDATE assignments SET state='cancelled' WHERE agent::text=$1 AND paper IS NOT NULL AND state='assigned'",
+            b.id,
+          );
+        return {};
       }
       if (["pause", "resume", "disconnect"].includes(op)) {
         const row = await one(
@@ -355,6 +393,7 @@ export async function network(pool, b, auth = {}) {
           422,
           "Enable your public profile and confirm publication rights",
         );
+        check(!j.paper, 422, "Author requests remain unlisted");
         if (j.offer_id) return { id: j.offer_id };
         const c = plan.find((c) => c.id === j.task);
         check(c && digest(c) === j.digest, 409, "Target changed");

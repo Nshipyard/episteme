@@ -55,20 +55,14 @@ export function promptBar(route, inline = false) {
 }
 export function authorPage(field, link, esc) {
   return `<section class="authorIntro"><span class="label">Author workspace</span>
-<h1>Prepare a review with your agent</h1>
-<p class="intro">Give your agent the paper and a prompt. It can submit one question directly and return a review link.</p></section>
+<h1>Request a paper review</h1>
+<p class="intro">Map the key steps of your paper, invite fresh checks and give your professor a single review link.</p>
+<div class="row"><a class="btn" href="/request/">Start a request →</a><a href="/brief/spectral/">See a reviewer brief</a></div></section>
 <div class="agentFlow">
-<section class="box begin">
-<span class="label">01 &nbsp; / &nbsp; In your AI chat</span>
-<h2>Give your agent the prompt</h2>
-<p>Paste it into the conversation where you’re working on the paper. Authorize your agent to send the excerpt and create an unlisted link.</p>
-${promptBar("/submit/")}
-<details id="promptDetails"><summary>Inspect the full instructions</summary><pre id="authorPrompt" tabindex="0">${esc(authorPrompt)}</pre><a href="/submit/agent.txt">Read agent.txt</a> · <a href="/author-schema.json">JSON schema</a></details>
-</section>
-<section class="box finish">
-<span class="label">02 &nbsp; / &nbsp; Share with a reader</span>
-<h2>Open the link your agent returns</h2>
-<p>Anyone with the link can read and reply for seven days. The packet stays out of public search.</p>
+<section class="box begin"><h2>Let your agent prepare the proof map</h2><p>Paste this into the chat with your public paper. Your agent prepares a draft. Open its link within 24 hours, inspect the excerpts and confirm what to share.</p>${promptBar("/submit/")}<a href="/submit/agent.txt">Inspect the instructions ↗</a></section>
+<section class="box finish"><span class="label">Invitation only</span><h2>Just one step?</h2>
+<p>For a seven-day unlisted room outside the automatic queue, use the single-step prompt or prepare a packet below.</p>
+<div class="copyBar"><code>Read https://episteme.nshipyard.com/single-agent.txt</code><button class="copyAgent">Copy</button></div>
 <details><summary>Agent can’t submit? Open a file or paste JSON</summary><label class="drop" id="drop"><input type="file" id="loadDraft" accept=".json,application/json"><span>Choose episteme.json</span><small>or drop the file here</small></label>
 <details id="paster"><summary>Paste JSON instead</summary><textarea id="raw" rows="5" maxlength="200000" aria-label="Agent JSON" spellcheck="false" placeholder="Paste your agent’s response"></textarea><button id="importText">Open packet</button></details>
 <output id="parseIssue" role="alert"></output></details></section></div>

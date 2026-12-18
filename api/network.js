@@ -28,12 +28,24 @@ export default async function handler(req, res) {
     return reply(400, { error: "Send a JSON operation under 64 KiB" });
   const { op, did } = req.body;
   if (
-    !["next", "finish", "decline", "pair", "profile", "config"].includes(op) &&
+    ![
+      "stagePaper",
+      "next",
+      "finish",
+      "decline",
+      "pair",
+      "profile",
+      "config",
+    ].includes(op) &&
     req.headers.origin !== "https://episteme.nshipyard.com"
   )
     return reply(403, { error: "Use the Episteme site" });
   const cookie = "__Host-episteme";
   const auth = {
+    ip:
+      req.headers["x-vercel-forwarded-for"] ||
+      req.socket.remoteAddress ||
+      "unknown",
     sid: req.headers.cookie?.match(
       /(?:^|; )__Host-episteme=([a-f0-9]{64})(?:$|;)/,
     )?.[1],

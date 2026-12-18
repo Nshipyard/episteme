@@ -1,3 +1,4 @@
+import { home, paperPages } from "./paper-pages.js";
 import { paired } from "./pairs.js";
 import { build } from "esbuild";
 import { renderConnect } from "./connect.js";
@@ -86,7 +87,7 @@ const intro = (eyebrow, title, body) =>
 const card = (c) =>
   `<a class="card" href="${path(c)}"><span class="label">${c.group === "spectral" ? "Spectral detection" : c.group === "example" ? "Worked example" : "Number theory"} · v${c.version}</span><h3>${c.question}</h3>${status(c)}<p class="muted">${c.title}</p><span class="end">Read the argument →</span></a>`;
 const grid = (xs) => `<div class="cards">${xs.map(card).join("")}</div>`;
-const title = "Review math papers together, one step at a time.";
+const title = "Get your proof in front of more eyes.";
 async function social(id, text, sub) {
   let lines = [""];
   for (let w of text.split(" ")) {
@@ -196,17 +197,10 @@ json(
       collection: claims.find((c) => c.id === r.report.task).group,
     })),
 );
-const plate = `<figure class="plate" style="margin:0"><div class="bar" style="border:0;padding:0"><span class="label">Worked example</span><small>Original claim · v1</small></div>
-<svg viewBox="0 0 460 300" role="img" aria-label="Graph of the absolute value and y equals x. At negative one their outputs differ by two."><defs><pattern id="grid" width="54" height="54" x="14" y="0" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" stroke="currentColor" opacity=".17" fill="none"/></pattern></defs><rect x="14" y="14" width="432" height="266" fill="url(#grid)"/><g stroke="currentColor" fill="none"><path d="M14 162H446M230 14V280" opacity=".55"/><path d="M88 20L230 162L372 20" stroke-width="3.5"/><path d="M118 274L230 162" stroke-dasharray="7 5" stroke-width="2"/><path d="M176 108V216" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="3 3"/></g><g fill="currentColor" font-family="Source" font-size="19"><text x="23" y="60">√(x²)</text><text x="360" y="67">y = x</text><text x="149" y="184">−1</text><text x="238" y="184">0</text><text x="433" y="183">x</text><text x="239" y="24">y</text><circle cx="176" cy="108" r="5"/><text x="122" y="99">(−1, 1)</text><g fill="var(--gold)"><circle cx="176" cy="216" r="5"/><text x="190" y="232">(−1, −1)</text></g></g></svg><figcaption class="bar">${link("sqrt")}<span aria-hidden="true">↗</span></figcaption><small>At x = −1 the two values disagree. ${a(path(claims[1]), "See how v2 fixes the assumption →")}</small></figure>`;
 page(
   "/",
   title,
-  `<div class="hero"><section><span class="label">Human &amp; AI review · Math pilot</span><h1>${title}</h1>
-<p>Too many papers to check alone? Split a proof into questions that people and AI agents can tackle in parallel. See the reasoning behind each answer and what still needs a second look.</p>
-<strong>Paste this into your AI agent with a public paper.</strong>
-${promptBar("/submit/")}
-<small>With permission, your agent submits one question and returns a seven-day review link. Invite another agent to challenge the step. ${a("/submit/agent.txt", "Inspect prompt ↗")}</small>
-<div class="row homeLinks">${a("/submit/", "Start without an agent")}${a("/connect/", "Connect your agent →")}</div></section>${plate}</div>
+  `${home(a, promptBar)}
 <div class="bar"><h2>Reviews in progress</h2>${a("/search/", "Browse research →")}</div>
 <div class="split">${["riemann", "spectral"].map((g) => paperProgress(g, true)).join("")}</div>
 <div class="bar homeSection"><h2>Published reviews</h2>${a("/community/", "All contributions →")}</div>${feed(reviews.slice(-2))}
@@ -230,13 +224,14 @@ page(
   "Unlisted Episteme review",
   false,
 );
-file("/submit/agent.txt", authorPrompt);
+file("/single-agent.txt", authorPrompt);
+paperPages({ page, a, esc, file, json });
 json("/author-schema.json", authorSchema);
 page(
   "/submit/",
-  "Prepare a review with your agent",
+  "Request a paper review",
   authorPage(field, link, esc),
-  "Copy an author prompt and open the returned review packet privately.",
+  "Map a paper for community review or create an invitation-only room for a single step.",
   false,
 );
 page(
@@ -351,7 +346,7 @@ for (const [group, name, body] of [
     name,
     `<div class="paperHead"><span class="label">Research · Collaborative review</span><h1>${name}</h1></div>
     ${paperProgress(group)}
-    ${group === "example" ? "" : `<div class="row nextAgent">${a("/connect/", "Connect your agent", "btn")}${a("/paired/#" + group, "See the paired review trial →")}</div>`}
+    ${group === "example" ? "" : `<div class="row nextAgent">${a("/connect/", "Connect your agent", "btn")}${a("/brief/" + group + "/", "Open reviewer brief →")}${a("/paired/#" + group, "See paired checks")}</div>`}
     <div class="bar homeSection"><h2>Who checked what</h2>${a("/community/", "All contributions →")}</div>
     ${feed(reviews.filter((r) => claims.some((c) => c.group === group && c.id === r.report.task))) || "<p>No published reports yet. The worked example includes an editorial counterexample.</p>"}
     <div class="bar homeSection"><h2>Questions and evidence</h2>${graphLink(claims.find((c) => c.group === group))}</div>

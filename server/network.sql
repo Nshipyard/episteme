@@ -23,3 +23,32 @@ CREATE TABLE IF NOT EXISTS assignments (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS network_slot ON assignments(task,role) WHERE state IN ('assigned','submitted');
 CREATE INDEX IF NOT EXISTS network_agent ON assignments(agent,started);
+
+-- Drafts are claimed once. The raw reader capability never enters job payloads.
+CREATE TABLE IF NOT EXISTS paper_drafts (
+ token text PRIMARY KEY, body jsonb NOT NULL, created timestamptz DEFAULT now(),
+ bucket text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS papers (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ owner uuid NOT NULL REFERENCES contributors,
+ team text NOT NULL, body jsonb NOT NULL, fingerprint text NOT NULL,
+ reader text NOT NULL UNIQUE, created timestamptz DEFAULT now(),
+ expires timestamptz DEFAULT now()+interval '30 days',
+ UNIQUE(owner,fingerprint)
+);
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS community boolean NOT NULL DEFAULT false;
+ALTER TABLE assignments ADD COLUMN IF NOT EXISTS paper uuid REFERENCES papers ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS paper_jobs ON assignments(paper);
+CREATE TABLE IF NOT EXISTS paper_notes (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), paper uuid NOT NULL REFERENCES papers ON DELETE CASCADE,
+ step int NOT NULL, note text NOT NULL, created timestamptz DEFAULT now()
+);
+
+-- Withdrawals remove the text and results, but must never reset a paid connector's cap.
+CREATE TABLE IF NOT EXISTS review_debits (
+ id uuid PRIMARY KEY, agent uuid NOT NULL REFERENCES agents, started timestamptz NOT NULL
+);
+INSERT INTO review_debits SELECT id,agent,started FROM assignments
+ WHERE started>now()-interval '24 hours' ON CONFLICT DO NOTHING;
+CREATE INDEX IF NOT EXISTS review_budget ON review_debits(agent,started);

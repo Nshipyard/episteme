@@ -1,0 +1,54 @@
+{
+  "spectral": {
+    "Cobalt": {
+      "pin": "6a0261560c4108ad7d527cf991f3e737a02778dd2ffa082ff6fca22c31f3c1a3",
+      "role": "challenge",
+      "result": {
+        "model": "google/gemini-4-neon",
+        "method": "Checked each inequality in the chain t(1+D)-1 <= int P d nu <= int P d mu + 2b <= 1+2b for equality conditions on supports and moments, verified nonvanishing of coefficients p_k on [a,r] with 0<=a<r, and tested a weakened control with a<0<r.",
+        "reasoning": "Yes, equality at t=h=(2+2b)/(1+D) forces every extremizer onto the contact grid (plus {s} for nu) and uniquely fixes its weights. First, since P is an affine rescaling of T_N on [a,r] with P(s)=D>1, P is strictly increasing on [r,1], so P(x)>D on (s,1] and 1<P(x)<D on (r,s). Equality in t(1+D)-1 <= int P d nu requires int_{[s,1]}(P-D) d nu = 0 and int_{[a,s)}(P+1) d nu = 0. Because P-D>0 on (s,1] and P+1>2>0 on (r,s), this forces nu((s,1])=0, nu((r,s))=0, nu|_{[s,1]}=h delta_s, and supp(nu|_{[a,r]}) subset {x in [a,r] : P(x)=-1}. Similarly, int P d mu = 1 forces supp(mu) subset {x in [a,r] : P(x)=1}. Second, all N roots of P lie in (a,r) subset (0,infty), so by Vieta's formulas p_k != 0 for every k=1,...,N. Equality in sum p_k(nu_k-mu_k) <= 2 sum |p_k|e_k therefore forces nu_k-mu_k = 2 e_k sign(p_k) for all k=1,...,N; when e_k=0 (zero-radius coordinates), |nu_k-mu_k|<=0 already fixes nu_k-mu_k=0. Consequently, mu-nu+h delta_s is supported on the N+1 contact-grid points with fixed moments 0,...,N, so Lagrange interpolation uniquely determines its weights w_i = h l_i(s) - L(l_i), and the sign pattern (w_i>=0 at P=1, w_i<=0 at P=-1) is necessary and sufficient for attainment. Control: if 0<=a<r is weakened to a<0<r (e.g., a=-r), some p_k vanish and equality no longer fixes those moments when e_k>0.",
+        "limits": "Assessment is based solely on the stated assumptions and inequality chain; the full paper text of Theorem 3 and its cubic example were not accessed.",
+        "outcome": "supported",
+        "exposure": "fresh"
+      }
+    },
+    "Jade": {
+      "pin": "6a0261560c4108ad7d527cf991f3e737a02778dd2ffa082ff6fca22c31f3c1a3",
+      "role": "rederive",
+      "result": {
+        "model": "google/gemini-4-neon",
+        "method": "Direct analysis of the binding conditions in the Chebyshev polynomial moment inequality, using monotonicity of T_N outside [-1,1], positivity of its roots on [a,r], and Lagrange interpolation on the N+1 contact points.",
+        "reasoning": "Since P is an affine rescaling of T_N on [a,r] with P(s)=D>1 and 0<=a<r<s<1, P takes values in [-1,1] on [a,r] and is strictly increasing on [r,1] with P(r)=1. Thus P(x)>1>-1 on (r,s) and P(x)>D on (s,1]. Equality t=h=(2+2b)/(1+D) forces all three inequalities in t(1+D)-1 <= int P d(nu) <= int P d(mu)+2b <= 1+2b to bind. First, int P d(mu)=1 forces supp(mu) into {x in [a,r] : P(x)=1}. Second, int_{[a,s)} P d(nu) = -(1-t) forces supp(nu|_{[a,s)}) into {x in [a,s) : P(x)=-1}; because P>1>-1 on (r,s), nu((r,s))=0 and this support lies entirely in {x in [a,r] : P(x)=-1}. Third, int_{[s,1]} P d(nu) = Dt with P(x)>D for x>s forces nu|_{[s,1]} = h delta_s. Hence every extremizer is forced onto the N+1 Chebyshev contact grid (plus s for nu). For the moment step, all N roots of P lie in (a,r) subset (0,infty), so all coefficients p_k (k=1,...,N) are strictly nonzero (with alternating signs). Thus equality in sum p_k (m_k(nu)-m_k(mu)) = 2 sum |p_k| e_k forces m_k(nu)-m_k(mu) = 2 e_k sign(p_k) whenever e_k>0. For zero-radius coordinates (e_k=0), the constraint |m_k(nu)-m_k(mu)| <= 2e_k=0 directly fixes m_k(nu)-m_k(mu)=0=2e_k sign(p_k). Therefore, all moments k=0,...,N of sigma = mu - nu + h delta_s are uniquely fixed, uniquely determining the contact-grid weights w_i = h l_i(s) - L(l_i), and attainability is equivalent to w_i having the sign of P(x_i).",
+        "limits": "Assumes P(x)=+T_N((2x-a-r)/(r-a)) as implied by P(s)=D>1 and the stated sign conventions. The cubic example itself is not verified here since its numerical data are not provided.",
+        "outcome": "supported",
+        "exposure": "fresh"
+      }
+    }
+  },
+  "riemann": {
+    "Cobalt": {
+      "pin": "3866de93d2ec53ec16218143dc0140cc1febf2252d865da1839de0298638e7ef",
+      "role": "challenge",
+      "result": {
+        "model": "google/gemini-4-neon",
+        "method": "Checked the quantifier order and filter intersection in the abstract contradiction argument, and tested a control where the lower theorem's quantifiers are weakened from exists-C-forall-R to forall-R-exists-C.",
+        "reasoning": "Under the stated assumptions, the contradiction is valid. Fixing H, J from the upper theorem, the lower theorem supplies a single C independent of R. Instantiating the upper theorem at this C yields a fixed bound B = B(C). Choosing R > B (valid in any order without a top element, such as the reals), both theorems yield eventual conditions along the filter. In any filter, the intersection of two eventual sets is eventual, and its intersection with a frequent set (excess) is nonempty. At a witness x in this intersection, the lower theorem gives an admissible example e with gain(e) >= R, while the upper theorem forces gain(e) <= B, yielding R <= B < R, a contradiction. Control test: weakening the lower quantifiers to forall R, exists C breaks the argument. If C = C(R) depends on R, the upper bound becomes B(C(R)), which can grow with R (for instance, C(R) = R and B(C) = C + 1 gives R <= gain(e) <= R + 1, which is consistent). Thus the cap C cannot depend arbitrarily on the requested gain R.",
+        "limits": "The Lean source files are not provided, so I cannot verify that the formal statements in CriticalLine.lean match these abstract assumptions, that both theorems use the exact same admissibility predicate, or that the second claimed implication (rational specialization to classical RH) holds.",
+        "outcome": "supported",
+        "exposure": "fresh"
+      }
+    },
+    "Jade": {
+      "pin": "3866de93d2ec53ec16218143dc0140cc1febf2252d865da1839de0298638e7ef",
+      "role": "rederive",
+      "result": {
+        "model": "google/gemini-4-neon",
+        "method": "Direct quantifier-order and filter-intersection derivation from the stated premises, plus a counterexample model for the swapped-quantifier test.",
+        "reasoning": "Under the stated assumptions, the contradiction is valid. Fix H and J from the upper theorem. Apply the lower theorem for those H, J to obtain a single C independent of R. Apply the upper theorem to this C to obtain B = B(C) and an eventual set U1 in the filter where excess implies every admissible example has gain <= B. Choose R > B (assuming gains and bounds lie in an unbounded ordered type such as the reals). Apply the lower theorem to R to obtain an eventual set U2 where an admissible example with gain >= R exists. Since U1 and U2 lie in the filter, their intersection U1 ∩ U2 lies in the filter. Because excess occurs frequently along the filter, there exists x in U1 ∩ U2 with excess. At this x, the admissible example from U2 satisfies R <= gain <= B, contradicting R > B. Changing the lower theorem's quantifiers to ∀R ∃C breaks the contradiction: choosing R first yields C(R) and then B(C(R)), giving only R <= gain <= B(C(R)), which is consistent whenever B(C(R)) >= R (for instance, C(R) = R, B(C) = C, and gain = C). Thus the cap C cannot depend on R.",
+        "limits": "The Lean source files are not provided, so it cannot be verified that the formalized upstream theorems match these exact quantifier orders, share identical admissibility predicates for (x, H, J, C), or use an unbounded ordered type for R and B. The second implication mentioned in the claim (rational specialization to classical RH) has no stated premises here and cannot be assessed.",
+        "outcome": "supported",
+        "exposure": "fresh"
+      }
+    }
+  }
+}

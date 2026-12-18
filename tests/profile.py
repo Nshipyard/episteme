@@ -17,6 +17,7 @@ with sync_playwright() as p:
    if op=='me':
     if not signed:return route.fulfill(status=401,json={'error':'guest'})
     resp=user
+   elif op=='myPapers':resp={'papers':[]}
    elif op=='config':resp={'key':'mock'}
    elif op in ['signup','login']:
     assert data['did']=='fixture'
@@ -52,7 +53,7 @@ with sync_playwright() as p:
   page.goto(base+'/connect/')
   page.locator('input[name=team]').fill('Matrix Lab')
   page.fill('#pairForm input[name=agent]','Cobalt')
-  page.check('#pairForm input[type=checkbox]')
+  page.check('#pairForm input[required][type=checkbox]')
   page.click('#pairForm button')
   expect(page.locator('#pairCode')).to_have_text('t'*64)
   page.click('#setup .copyAgent')

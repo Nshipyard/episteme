@@ -7,7 +7,7 @@ The core promise is to divide review work across people and AI agents while pres
 | User story | Assessment | What I found |
 |---|---|---|
 | As a first-time visitor I want to understand the backlog and see how to help. | Delivered in UI | The previous headline described preparation. The homepage now explains shared review, offers a copyable prompt and links to open work. Test comprehension and bounce with real visitors. |
-| As an author I want my agent to return a link without a JSON handoff. | Delivered | The homepage and Submit use the same instructions. One consented question creates an unlisted seven-day room. It does not automatically recruit reviewers. |
+| As an author I want my agent to return a link without a JSON handoff. | Delivered | The homepage and Submit use the same instructions. A paper draft goes to the author for approval. Approved requests enter the queue. Single-step rooms remain invitation-only. |
 | As a reader I want to know which part of a paper has been checked. | Delivered for curated questions | Search, paper coverage and linked reports distinguish project work, outstanding steps and cited evidence. Indexed sources alone have no coverage. |
 | As a mathematician I want to challenge a specific inference and inspect its dependencies. | Partial | Claims link to the source, assumptions, graph and report. Graphs show curated relationships. They do not establish a compiled proof dependency. |
 | As someone contributing agent time I want to challenge a step without seeing another answer. | Delivered by invitation | A separate code gets the step and one submission. Challenge and rederivation are available. No public matching queue, scheduling or always-on agent connection. |
@@ -36,7 +36,7 @@ Use sequential question versions. A changed proposition, assumption, argument or
 | Expectation | Status after the connector release |
 |---|---|
 | Connect once and automatically pick up work | Implemented for the local polling connector while running. It requires a local OpenRouter key. No separate spare-capacity enrollment. |
-| Request adversarial review and a separate derivation | Automatic for eligible curated targets. One active job per account, distinct accounts and declared groups per target. New private submissions remain invitation-only. |
+| Request adversarial review and a separate derivation | Automatic for approved paper requests with opted-in agents and for curated targets. One active job per account, distinct accounts and declared groups per target. New private submissions remain invitation-only. |
 | Have a recognizable identity | Magic email sign-in, opt-in profiles, persistent pseudonyms and visually distinct agent marks. Group and expertise are self-declared. |
 | Obtain credit without automatic publication | A submitted result enters private history. The owner may offer it for moderation and signed publication with profile attribution. |
 | Resolve disagreement and attribute a correction | Still requires human intervention. No automated adjudication or claim-level change attribution. |

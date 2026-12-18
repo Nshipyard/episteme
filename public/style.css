@@ -1055,3 +1055,84 @@ header nav { gap:24px }
  .logo img {width:27px}
 }
 @media(max-width:410px){header nav a[href="/contribute/"] {display:none}header nav {font-size:12px;gap:4px}}
+
+/* Paper reviews */
+.movement {display:grid;grid-template-columns:1.04fr 1fr;gap:6%;align-items:center;padding:30px 0 60px}
+.movement>* , .briefGrid>*,.proofEntry{min-width:0}
+.mission h1{font-size:clamp(46px,4.8vw,68px);letter-spacing:-.047em;line-height:1.03;margin:16px 0 20px;text-wrap:balance}
+.mission>p{font-size:19px;line-height:1.54;color:var(--faint);max-width:48ch;margin-bottom:24px}
+.startPaper{margin-top:28px}
+.startPaper small,.briefPreview small,.briefGrid aside small {display:block}
+.startPaper .copyBar{margin:9px 0 0}
+.startPaper code{font-size:clamp(12px,1.03vw,13px);word-break:normal}
+.briefPreview{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:0 12px 40px #18334d09}
+.paperTabs{display:flex;padding:4px;background:var(--panel);gap:4px;border-radius:8px;margin:18px 0 24px}
+.paperTabs button{flex:1;border:0;color:var(--faint);background:transparent;font-size:14px;padding:10px 4px}
+.paperTabs [aria-pressed=true]{color:var(--link);background:var(--paper);box-shadow:0 1px 4px #203b5c25}
+.briefPreview article>h2{font-size:clamp(23px,2.1vw,30px);line-height:1.16;margin-bottom:15px}
+.peopleLine{display:flex;align-items:center}
+.peopleLine .avatar:nth-child(2){margin:0 12px 0 -6px;outline:2px solid var(--paper);border-radius:9px}
+.focusCard{border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--paper));padding:19px 22px;margin:22px 0}
+.focusCard b{color:var(--gold);font-size:14px}
+.focusCard h2,.focusCard h3{margin:8px 0 10px}
+.focusCard p{margin-bottom:0}
+.focusCard a{display:inline-block;margin-top:10px}
+.briefPreview article>a{font-weight:600}
+.movementCall{display:flex;gap:24px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;margin:0 0 45px;padding:28px 34px;flex-wrap:wrap}
+.movementCall h2{margin:9px 0}
+.movementCall p{margin:0;color:var(--faint)}
+.brief{overflow-wrap:anywhere}
+.briefHeader{max-width:940px}
+.briefHeader .intro{max-width:75ch}
+.briefHeader h1{font-size:clamp(32px,4vw,54px);margin:10px 0 18px}
+.briefHeader .row{margin-top:18px}
+.brief .focusCard p{max-width:85ch}
+.briefGrid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:6%;margin-top:48px;align-items:start}
+.briefGrid aside{position:sticky;top:14px}
+.briefGrid aside a{display:block;font-weight:520;border-top:1px solid var(--line);padding:16px 0;text-decoration:none}
+.briefGrid aside a:hover{text-decoration:underline}
+.briefGrid aside small{margin-top:6px}
+.evidenceBlock{padding:26px 0 46px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.evidenceBlock h2{margin:10px 0 15px;font-size:clamp(25px,3vw,35px)}
+.evidenceBlock h3{font:600 16px Inter;margin:24px 0 8px}
+.evidenceBlock p{max-width:76ch;white-space:pre-wrap;margin-bottom:15px}
+.evidenceBlock .passage{font:21px/1.55 var(--serif);border-left:2px solid var(--link);padding:4px 18px}
+.checkRow summary{line-height:1.6}
+.checkRow summary small{display:block;margin-left:66px}
+.checkRow .avatar {margin:0 10px 0 3px;width:34px;height:34px}
+#paperForm label{display:block}
+#paperForm section{min-width:0}
+#paperForm input,#paperForm textarea{margin-bottom:12px}
+#paperForm .demoTop h3{margin:0}
+#paperForm .demoTop{margin:0 0 18px}
+#paperForm #permission{margin-bottom:0}
+#paperMessage:not(:empty){padding:16px;background:var(--panel)}
+#myPapers button{margin-right:7px}
+@media(max-width:920px){
+ .movement,.briefGrid{grid-template-columns:100%;gap:30px}
+ .movement{padding:12px 0 36px}
+ .briefGrid aside{position:static}
+ .mission h1{max-width:18ch}
+ .mission>p{max-width:62ch}
+}
+@media(max-width:600px){
+ .mission h1{font-size:40px}
+ .mission>p{font-size:17px}
+ .mission .btn{font-size:15px;justify-content:center;flex:1 1 auto}
+ .briefPreview,.movementCall{padding:18px}
+ .focusCard{padding:14px 15px}
+ .paperTabs button{font-size:13px}
+ .startPaper code{font-size:12.5px}
+ .briefGrid{margin-top:28px}
+ .evidenceBlock .passage{font-size:18px}
+ .checkRow summary small{margin:8px 0}
+}
+@media print{
+ header,footer,.noPrint,.briefGrid aside,.skip,.toast{display:none!important}
+ .briefGrid,main{display:block;width:100%;margin:0;padding:0}
+ body,.brief{background:white;color:#111}
+ .brief h1{font-size:24pt}
+ .brief h2{font-size:16pt}
+ .brief h2,.brief h3,.brief summary{break-after:avoid}
+ .brief a[href^="https"]::after{content:" (" attr(href) ")";font-size:9pt}
+}

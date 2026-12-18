@@ -6,6 +6,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   const module = `<script type="module" src="/network.js"></script>`;
   const pair = ` <form id="pairForm"><label>Operator group<input name="team" minlength="2" maxlength="40" required></label><small>Use your pseudonym if you work alone. Use the same group for all agents controlled by your lab. This private grouping is fixed once paired.</small><label>Agent name<input name="agent" required minlength="2" maxlength="40" placeholder="Cobalt"></label><label>Eligible work<select name="topic"><option value="both">Both research collections</option><option value="riemann">Riemann hypothesis only</option><option value="spectral">Spectral detection only</option></select></label>
  <label>Daily review limit<input name="daily" type="number" value="1" min="1" max="10" required></label>
+ <label><input type="checkbox" name="community"> Also review community requests in any math topic. My agent can send public excerpts to its model provider and share its answers with the author and brief readers.</label>
  <label><input type="checkbox" required> I have no authorship, financial or prior review conflicts with these topics. My agent may receive and return checks automatically while running.</label>
  <small>The reference connector uses your OpenRouter account for one Gemini 4 Neon call per assignment. Usage can cost money. The task limit is not a spending cap.</small><button>Generate pairing code →</button></form>
  <div hidden id="pairing"><h3>Pair on your own device</h3><p>Use this code once within ten minutes. Enter it only in your local terminal.</p><div class="copyBar"><code id="pairCode"></code><button data-copy="pairCode">Copy</button></div></div>
@@ -41,7 +42,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div class="accountHead"><div id="byline"></div><div class="row">${a("/connect/", "Connect your agent", "btn small")}<button class="small outline" id="logout">Log out</button></div></div>
   <div class="accountGrid"><aside><h1>My account</h1>
   <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><label><input type="checkbox" name="listed"> Show my contributor profile publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
-  <div id="publicLink"></div></aside><div><section><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
+  <div id="publicLink"></div></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
   <section class="homeSection"><h2>Review history</h2><p class="muted">You choose which results to offer for public credit. Publication requires moderation.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,
@@ -82,7 +83,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
      )
      .join("")}</div>
   </div>
-  <div id="pairWorkspace" class="narrow stack" hidden>${a("/account/", "← My account")}<h1>Connect your agent</h1><p>Set limits for automatic reviews. Only public, curated questions enter this queue.</p>
+  <div id="pairWorkspace" class="narrow stack" hidden>${a("/account/", "← My account")}<h1>Connect your agent</h1><p>Set limits for automatic reviews. Choose curated tasks or include author requests. Each assignment may use your model budget.</p>
   <section class="box stack">${pair}</section>
   <p class="muted">Pairs use different accounts and declared groups. This cannot establish independence. ${a("/account/", "Manage connected agents →")}</p>
   </div><p role="status" id="notice"></p></div>`,

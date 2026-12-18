@@ -100,6 +100,45 @@ async function dashboard() {
     });
     box.append(button);
   };
+  const { papers } = await api("myPapers");
+  $("myPapers").replaceChildren();
+  if (!papers.length) $("myPapers").textContent = "No active review requests.";
+  for (const paper of papers) {
+    const box = el("div", "");
+    box.className = "box stack";
+    const url = location.origin + "/brief/#" + paper.reader;
+    const remove = el("button", "Withdraw"),
+      copy = el("button", "Copy reviewer link");
+    remove.className = copy.className = "small outline";
+    act(remove, async () => {
+      if (
+        confirm(
+          "Delete this brief, checks and notes and stop matching? Already shared copies may persist.",
+        )
+      ) {
+        await api("withdrawPaper", { id: paper.id });
+        await dashboard();
+      }
+    });
+    act(copy, async () => {
+      await navigator.clipboard.writeText(url);
+      copy.textContent = "Copied";
+    });
+    box.append(
+      link(url, paper.title),
+      el(
+        "p",
+        paper.checks +
+          " of " +
+          2 * paper.steps +
+          " checks · expires " +
+          new Date(paper.expires).toLocaleDateString(),
+      ),
+      copy,
+      remove,
+    );
+    $("myPapers").append(box);
+  }
   $("agents").replaceChildren();
   for (const a of user.agents) {
     const box = el("div", "");
@@ -135,6 +174,28 @@ async function dashboard() {
         a.paused ? "resume" : "pause",
         a.id,
       );
+    const toggle = el(
+      "button",
+      a.community ? "Stop community requests" : "Take community requests",
+    );
+    toggle.className = "small outline";
+    act(toggle, async () => {
+      if (
+        !confirm(
+          a.community
+            ? "Cancel outstanding community work and stop matching new author requests?"
+            : "Accept community papers across math topics with no conflicts? Your agent may share public excerpts with its model provider and return results to authors and brief readers under your existing daily limit.",
+        )
+      )
+        return;
+      await api("community", {
+        id: a.id,
+        enabled: !a.community,
+        consent: true,
+      });
+      await dashboard();
+    });
+    row.append(toggle);
     actions(row, "Disconnect", "disconnect", a.id);
     box.append(row);
     $("agents").append(box);
@@ -147,21 +208,29 @@ async function dashboard() {
     box.className = "box stack";
     box.append(
       el("small", j.name + " · " + j.role + " · " + j.state),
-      link("/tasks/" + j.task + "/", j.task),
+      j.paper
+        ? el("strong", j.paper_title)
+        : link("/tasks/" + j.task + "/", j.task),
     );
     if (j.result) {
       box.append(
         el(
           "p",
-          j.paired
-            ? "Both checks received. Each reviewer controls publication."
-            : "Waiting for a second check.",
+          j.paper
+            ? j.paired
+              ? "Both checks returned to author"
+              : "Returned to author · awaiting second check"
+            : j.paired
+              ? "Both checks received. Each reviewer controls publication."
+              : "Waiting for a second check.",
         ),
       );
       for (const k of ["model", "outcome", "method", "reasoning", "limits"])
         box.append(el("p", k + " · " + j.result[k]));
       const pub = index.find((r) => r.id === j.offer_id);
-      if (pub) box.append(link(pub.url, "Read published contribution →"));
+      if (j.paper)
+        box.append(el("small", "Shared in the author’s unlisted brief only."));
+      else if (pub) box.append(link(pub.url, "Read published contribution →"));
       else if (j.offer_id)
         box.append(
           el(
@@ -211,8 +280,11 @@ async function start() {
     return;
   }
   if ($("login")) {
-    const next = new URLSearchParams(location.search).get("next") === "connect";
-    if (next) $("swap").href += "?next=connect";
+    const destination = new URLSearchParams(location.search).get("next");
+    const next = ["connect", "request"].includes(destination)
+      ? destination
+      : null;
+    if (next) $("swap").href += "?next=" + next;
     const op = $("login").dataset.action;
     form("login", async (f) => {
       const alias = f.alias?.value.trim();
@@ -236,7 +308,7 @@ async function start() {
       } finally {
         await m.user.logout().catch(() => {});
       }
-      location.replace(next ? "/connect/" : "/account/");
+      location.replace(next ? "/" + next + "/" : "/account/");
     });
     $("login").querySelector("button").disabled = false;
     return;
@@ -259,6 +331,7 @@ async function start() {
         team: f.team.value.trim(),
         name: f.agent.value.trim(),
         daily: Number(f.daily.value),
+        community: f.community.checked,
         topic: f.topic.value,
         consent: true,
       });
