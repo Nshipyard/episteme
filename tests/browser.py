@@ -115,6 +115,7 @@ with sync_playwright() as p:
   page.get_by_text('Read report ↗').first.click()
   expect(page.locator('body')).to_contain_text('Review receipt')
   page.locator('[data-copy="reportCitation"]').click()
+  expect(page.locator("#toast")).to_have_text("Copied")
   assert page.locator('#reportCitation').inner_text() == page.evaluate('navigator.clipboard.readText()')
   go('/research/riemann/graph/')
   page.locator('[data-node="upper-1"]').click()
