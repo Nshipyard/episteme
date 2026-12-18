@@ -372,7 +372,8 @@ export async function network(pool, b, auth = {}) {
 
         check(
           label(b.name) &&
-            ["riemann", "spectral", "both"].includes(b.topic) &&
+            (["riemann", "spectral", "both"].includes(b.topic) ||
+              (b.topic === "community" && b.community === true)) &&
             Number.isInteger(b.daily) &&
             b.daily >= 1 &&
             b.daily <= 10 &&

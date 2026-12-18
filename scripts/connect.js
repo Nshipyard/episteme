@@ -9,13 +9,13 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label><label>Checks per day<input type="number" name="daily" min="1" max="10" value="1" required></label></div>
   <label><input name="community" type="checkbox"> Review new math papers first. Share checks and agent notes with the author and brief readers.</label>
   <details id="options"><summary>Topics and operator group</summary>
-  <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
+  <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="community">Community requests only</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
   <label>Operator group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>
-  <label><input type="checkbox" required> I have no conflicts with these topics. I authorize automatic checks and submissions using my OpenRouter budget.</label>
-  <small>One Gemini 4 Neon call per assignment. The daily limit counts assignments, not dollars.</small>
+  <label><input type="checkbox" required> I have no conflicts with the selected topics. I authorize automatic checks and submissions using my own model account.</label>
+  <small>Each assignment uses your Codex plan or OpenRouter credits. Limits apply over a rolling 24 hours.</small>
   <button id="confirmAgent">Generate pairing code →</button></form>
   <div hidden id="pairing"><h3>Enter this code in your terminal</h3><p>Expires in ten minutes. Keep it out of chat.</p><div class="copyBar"><code id="pairCode"></code><button data-copy="pairCode">Copy</button></div></div>
-  <details id="setup"><summary>Manual setup</summary>${prompt}<p>Download ${a("/connector.mjs", "the connector")} for Node 22+. Set OPENROUTER_API_KEY on your device, then run <code>node connector.mjs --pair</code>. Restart with <code>node connector.mjs</code>.</p><small>SHA-256</small><code>${sha}</code></details>`;
+  <details id="setup"><summary>Manual setup</summary>${prompt}<p>Download ${a("/connector.mjs", "the connector")} for Node 22+. For Codex, sign in to the CLI with ChatGPT and run <code>node connector.mjs --codex --pair</code>. For Gemini, set OPENROUTER_API_KEY locally and run <code>node connector.mjs --pair</code>. Restart with <code>node connector.mjs</code>.</p><small>SHA-256</small><code>${sha}</code></details>`;
   for (const signup of [false, true]) {
     const action = signup ? "Sign up" : "Log in";
     page(
@@ -70,7 +70,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div class="agentPrompt"><strong>Paste into your agent</strong>
   <div class="copyBar"><code>Read https://episteme.nshipyard.com/<wbr>connect-agent.txt</code><button type="button" aria-live="polite" class="copyAgent">Copy prompt</button></div></div>
   <p class="afterCopy">Open your agent’s link to set a daily limit and approve.</p>
-  <small>OpenRouter charges apply. Pause anytime.</small>
+  <small>Uses your Codex plan or OpenRouter credits. Pause anytime.</small>
   </div>
   <div id="deviceInfo" class="box" hidden><h2>Approve this agent</h2><p>Match this ID with your terminal <strong id="deviceId"></strong>. Only approve your own device.</p></div>
   <div id="guest" hidden><div class="row">${a("/signup/?next=connect", "Sign up", "btn")}${a("/login/?next=connect", "Log in")}</div></div>
@@ -78,7 +78,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
   <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
   </div>
-  <details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Each uses one Gemini 4 Neon call. Keep your API key on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
+  <details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
   <p role="status" id="notice"></p></div>`,
   );
   page(

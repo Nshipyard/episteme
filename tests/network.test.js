@@ -58,6 +58,23 @@ test(
       });
       return { browser, agent: { token }, id, device: agent.id };
     }
+    const volunteer = await register("Reserve");
+    const reserve = {
+      team: "Reserve",
+      name: "Fresh",
+      daily: 1,
+      topic: "community",
+      consent: true,
+    };
+    await assert.rejects(run("connect", volunteer.browser, reserve), {
+      status: 422,
+    });
+    const { code } = await run("connect", volunteer.browser, {
+      ...reserve,
+      community: true,
+    });
+    const paired = await run("pair", {}, { code });
+    assert.equal((await run("next", paired)).status, "waiting");
     const x = await register("Cobalt"),
       y = await register("Jade"),
       z = await register("Azure", "co-balt");
