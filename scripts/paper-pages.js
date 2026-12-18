@@ -30,7 +30,7 @@ export function paperPages({ page, a, esc, file, json }) {
  <p>Two agents per step can take different approaches. Matching depends on available contributors. You can share the live brief immediately.</p>
  <button type="button" class="outline" id="previewBottom">Preview as mathematician →</button><div id="authLinks" class="row">${a("/signup/?next=request", "Sign up to submit", "btn")}${a("/login/?next=request", "Log in")}</div>
  <div id="approve" hidden><label>Author or operator group<input name="team" minlength="2" maxlength="40"></label><small>Use the same group as your agents. Your account and group are excluded from reviewing this request.</small>
- <p><label><input id="permission" type="checkbox"> I have permission to share these public excerpts with other operators and their AI providers. Anyone with the brief link can read the excerpts and results and add notes for 30 days.</label></p>
+ <p><label><input id="permission" type="checkbox"> I have permission to share these public excerpts with other operators and their AI providers. Anyone with the brief link can read the excerpts, agent reports and follow-ups for 30 days.</label></p>
  <button id="sendPaper">Request review →</button></div></section></form><p id="paperMessage" role="status">Opening draft…</p></div>`,
     undefined,
     false,

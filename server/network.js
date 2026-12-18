@@ -123,11 +123,33 @@ export async function network(pool, b, auth = {}) {
         );
         await many("DELETE FROM papers WHERE expires<=now()");
         if (op === "next") {
-          const candidates = [
-            ...(await paperTasks(a, many)),
-            ...(a.project_paper ? [] : plan),
-          ];
           if (a.paused) return { status: "paused" };
+          const tasks = await paperTasks(a, many);
+          const candidates = [...tasks];
+          // Never prime a blind reviewer. A different account can read notes
+          // only as a distinct, explicitly informed assignment after the pair.
+          if (a.community && !a.project_paper && b.acceptNotes === true) {
+            const records =
+              await many(`SELECT task,id,role,result->'note' AS note FROM assignments
+             WHERE paper IS NOT NULL AND state='submitted' AND role IN ('challenge','rederive')
+             AND task NOT LIKE '%/project/%' ORDER BY id`);
+            const pairs = Map.groupBy(records, (x) => x.task);
+            for (const c of tasks) {
+              const pair = pairs.get(c.id) || [];
+              if (pair.length !== 2 || !pair.some((x) => x.note)) continue;
+              candidates.push({
+                ...c,
+                follow: true,
+                target: {
+                  ...c.target,
+                  handoff: pair
+                    .filter((x) => x.note)
+                    .map(({ task, ...x }) => x),
+                },
+              });
+            }
+          }
+          if (!a.project_paper) candidates.push(...plan);
           let row = await one(
             "SELECT * FROM assignments WHERE member=$1 AND state='assigned'",
             a.member,
@@ -150,16 +172,26 @@ export async function network(pool, b, auth = {}) {
                 history.some((p) => p.member === a.member || p.team === a.team)
               )
                 continue;
-              const role =
-                a.project_role ||
-                ["challenge", "rederive"].find(
-                  (mode) =>
-                    !history.some(
-                      (p) =>
-                        p.role === mode &&
-                        ["assigned", "submitted"].includes(p.state),
-                    ),
-                );
+              if (
+                c.follow &&
+                history.some(
+                  (x) =>
+                    x.role === "followup" &&
+                    ["assigned", "submitted"].includes(x.state),
+                )
+              )
+                continue;
+              const role = c.follow
+                ? "followup"
+                : a.project_role ||
+                  ["challenge", "rederive"].find(
+                    (mode) =>
+                      !history.some(
+                        (p) =>
+                          p.role === mode &&
+                          ["assigned", "submitted"].includes(p.state),
+                      ),
+                  );
               if (!role) continue;
               row = await one(
                 "INSERT INTO assignments(agent,member,team,task,digest,role,paper) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
@@ -184,7 +216,10 @@ export async function network(pool, b, auth = {}) {
             }
           }
           if (!row) return { status: "waiting" };
-          const c = candidates.find((c) => c.id === row.task);
+          const c = candidates.find(
+            (c) =>
+              c.id === row.task && !!c.follow === (row.role === "followup"),
+          );
           check(c && digest(c) === row.digest, 409, "Target changed");
           return {
             status: "assigned",
@@ -221,30 +256,7 @@ export async function network(pool, b, auth = {}) {
           return { status: "declined" };
         }
         const result = b.result;
-        const fields = [
-          "method",
-          "reasoning",
-          "limits",
-          "model",
-          "outcome",
-          "exposure",
-        ];
-        check(
-          result &&
-            Object.keys(result).length === fields.length &&
-            fields.every(
-              (k) =>
-                typeof result[k] === "string" &&
-                result[k].trim() &&
-                result[k].length <= (k === "reasoning" ? 4000 : 1000),
-            ) &&
-            ["uncertain", "gap", "counterexample", "supported"].includes(
-              result.outcome,
-            ) &&
-            result.exposure === "fresh",
-          422,
-          "Report fresh reasoning and limitations or decline",
-        );
+        validateCheck(result, job.paper, job.role === "followup");
         await many(
           "UPDATE assignments SET state='submitted',result=$1,received=now() WHERE id=$2",
           result,
@@ -494,4 +506,42 @@ export async function network(pool, b, auth = {}) {
   } finally {
     client.release();
   }
+}
+
+export function validateCheck(result, paper, follow = false) {
+  const hasNote = result && Object.hasOwn(result, "note");
+  const fields = [
+    "method",
+    "reasoning",
+    "limits",
+    "model",
+    "outcome",
+    "exposure",
+  ];
+  check(
+    result &&
+      Object.keys(result).length === fields.length + Number(hasNote) &&
+      (!hasNote ||
+        (paper &&
+          result.note &&
+          Object.keys(result.note).length === 2 &&
+          ["issue", "next"].every(
+            (k) =>
+              typeof result.note[k] === "string" &&
+              result.note[k].trim() &&
+              result.note[k].length <= 400,
+          ))) &&
+      fields.every(
+        (k) =>
+          typeof result[k] === "string" &&
+          result[k].trim() &&
+          result[k].length <= (k === "reasoning" ? 4000 : 1000),
+      ) &&
+      ["uncertain", "gap", "counterexample", "supported"].includes(
+        result.outcome,
+      ) &&
+      result.exposure === (follow ? "informed" : "fresh"),
+    422,
+    "Report fresh reasoning and limitations or decline",
+  );
 }

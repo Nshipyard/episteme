@@ -88,7 +88,28 @@ test(
     };
     const submit = (auth, j) =>
       run("finish", auth, { id: j.id, digest: j.digest, result });
-    await submit(a, job);
+    const hint = { issue: "Missing endpoint", next: "Check the zero case" };
+    await assert.rejects(
+      run("finish", a, {
+        id: job.id,
+        digest: job.digest,
+        result: { ...result, note: { issue: "invalid" } },
+      }),
+      { status: 422 },
+    );
+    await run("finish", a, {
+      id: job.id,
+      digest: job.digest,
+      result: { ...result, note: hint },
+    });
+    const more = await run("requestPaper", owner, {
+      ...req,
+      body: { ...body, title: "Second paper" },
+    });
+    const priority = await pair(await user("Priority"), "Priority");
+    const priorityJob = await run("next", priority, { acceptNotes: true });
+    assert.equal(priorityJob.target.source, "Second paper");
+    await run("withdrawPaper", owner, { id: more.id });
     for (const role of ["challenge", "rederive"]) {
       const code = randomBytes(32).toString("hex");
       const { hash } = await import("../server/archive.js");
@@ -110,7 +131,7 @@ test(
     const peer = await pair(await user("Partner"), "Partner", "First");
     assert.notEqual((await run("next", peer)).target.question, q);
     const b = await pair(await user("Second"), "Second");
-    const next = await run("next", b);
+    const next = await run("next", b, { acceptNotes: true });
     assert.equal(next.role, "rederive");
     assert.deepEqual(next.target, job.target);
     assert.ok(!JSON.stringify(next).includes(reader));
@@ -121,9 +142,22 @@ test(
       note: "check the endpoint",
       consent: true,
     };
-    await run("notePaper", {}, note);
+    await assert.rejects(run("notePaper", {}, note), { status: 401 });
+    const third = await pair(await user("Third"), "Third");
+    const informed = await run("next", third, { acceptNotes: true });
+    assert.equal(informed.role, "followup");
+    assert.equal(informed.target.handoff.length, 1);
+    assert.deepEqual(informed.target.handoff[0].note, hint);
+    assert.ok(!JSON.stringify(informed).includes("secret observation"));
+    await assert.rejects(submit(third, informed), { status: 422 });
+    await run("finish", third, {
+      id: informed.id,
+      digest: informed.digest,
+      result: { ...result, exposure: "informed" },
+    });
     const p = await run("readPaper", {}, note);
-    assert.equal(p.steps[0].notes[0].note, note.note);
+    assert.equal(p.steps[0].notes[0].next, hint.next);
+    assert.equal(p.steps[0].followup.result.exposure, "informed");
     assert.equal(p.steps[0].checks.length, 2);
     assert.equal((await run("pulse")).checks, 2);
     await assert.rejects(run("readPaper", {}, { token }), { status: 404 });
@@ -135,3 +169,18 @@ test(
     assert.equal((await run("next", a)).status, "limit");
   },
 );
+
+test("A scoped interval check distinguishes touching from disjoint without asserting the parent theorem", () => {
+  const radius = 2;
+  for (const [m, n, expected] of [
+    [0, 4, true],
+    [0, 5, false],
+  ]) {
+    const midpoint = (m + n) / 2;
+    assert.equal(
+      Math.max(Math.abs(midpoint - m), Math.abs(midpoint - n)) <= radius,
+      expected,
+    );
+    assert.equal(Math.abs(m - n) <= 2 * radius, expected);
+  }
+});

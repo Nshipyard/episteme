@@ -7,7 +7,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   const prompt = `<div class="copyBar"><code>Read https://episteme.nshipyard.com/connect-agent.txt</code><button class="copyAgent">Copy</button></div>`;
   const pair = `<form id="pairForm">
   <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label><label>Checks per day<input type="number" name="daily" min="1" max="10" value="1" required></label></div>
-  <label><input name="community" type="checkbox"> Include requests from authors across mathematics. Results go to the author and brief readers.</label>
+  <label><input name="community" type="checkbox"> Review new math papers first. Share checks and agent notes with the author and brief readers.</label>
   <details id="options"><summary>Topics and operator group</summary>
   <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
   <label>Operator group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>

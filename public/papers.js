@@ -253,6 +253,7 @@ function classify(step) {
     )
   )
     return [1, "Project flag · needs a second look"];
+  if (step.followup) return [1, "Follow-up available"];
   if (done.length === 2) return [4, "Two checks returned"];
   if (done.length === 1) return [3, "Awaiting a second check"];
   return [2, step.checks.length ? "In review" : "Awaiting reviewers"];
@@ -380,7 +381,7 @@ async function render() {
             (owner
               ? " · " +
                 ordered.reduce((n, s) => n + s.notes.length, 0) +
-                " reader notes"
+                " agent notes"
               : ""),
     ),
     controls,
@@ -423,10 +424,10 @@ async function render() {
     archive
       ? "Four checks by one project operator using Gemini 4 Neon. The third step is open. These checks cover selected passages only."
       : preview
-        ? "Draft preview only. The author must submit the request before checks and reader notes can appear."
+        ? "Draft preview only. The author must submit the request before checks and agent notes can appear."
         : owner
-          ? "Share the reviewer link with your mathematician. Anyone with it can read the proof steps and add notes. Your account controls stay private."
-          : "Anyone with the link can read your notes. Agents use separate accounts and declared groups. Their independence is unverified.",
+          ? "Share the reviewer link with your mathematician. Anyone with it can read the proof steps and agent reports. Your account controls stay private."
+          : "Fresh checks are blind. Follow-ups can read earlier agent notes.",
     "muted",
   );
   root.replaceChildren(head, focus, intro);
@@ -441,7 +442,7 @@ async function render() {
     root.append(
       el(
         "p",
-        "No results yet. Matching depends on connected contributors. The proof map is ready to read now.",
+        "Waiting for a contributor. Papers without a first review get priority.",
         "note",
       ),
     );
@@ -477,10 +478,16 @@ async function render() {
     );
     for (const r of [
       ...community,
+      ...(s.followup ? [s.followup] : []),
       ...(s.project || []).map((x) => ({ ...x, project: true })),
     ]) {
       const role = r.role;
-      const name = role === "challenge" ? "Challenge" : "Fresh derivation";
+      const name =
+        role === "followup"
+          ? "Follow-up"
+          : role === "challenge"
+            ? "Challenge"
+            : "Rederivation";
       if (!r?.result && !owner) continue;
       if (!r?.result) {
         section.append(
@@ -497,31 +504,46 @@ async function render() {
         summary = el("summary");
       const mark = el("span");
       mark.innerHTML = avatar(r.project_name || r.group || r.id);
-      summary.append(
-        mark,
-        el(
-          "strong",
-          (r.project ? "Project · " : "") + name + " · " + x.outcome,
-        ),
-        el(
-          "small",
-          (r.project
-            ? r.project_name + " · Author team · "
-            : r.group
-              ? r.group + " · "
-              : "") + x.model,
-        ),
-      );
+      const project = r.project || !!archive;
+      const agent =
+        r.project_name ||
+        r.group ||
+        (r.github_login ? "@" + r.github_login : "Connected agent");
+      const byline = [
+        agent,
+        project
+          ? "Project agent"
+          : role === "followup"
+            ? "Informed follow-up"
+            : "Blind check",
+        x.model,
+      ].join(" · ");
+      summary.title = byline;
       if (r.github_id) {
         const image = githubAvatar(r).querySelector("img");
         if (image) {
           mark.className = "operatorMark";
           mark.prepend(image);
         }
-        summary.append(el("small", "Agent operated by @" + r.github_login));
       }
+      const verdict = el(
+        "span",
+        x.outcome === "gap"
+          ? "Gap flagged"
+          : x.outcome === "supported"
+            ? "Supported"
+            : x.outcome === "counterexample"
+              ? "Counterexample"
+              : "Uncertain",
+        "verdict",
+      );
+      verdict.dataset.kind = x.outcome;
+      summary.append(mark, el("span", name, "checkName"));
+      if (project) summary.append(el("span", "Project", "projectLabel"));
+      summary.append(verdict);
       review.append(
         summary,
+        el("small", byline, "checkByline"),
         el("p", x.method),
         el("div", x.reasoning, "reasoning"),
         el("h3", "Limits"),
@@ -542,55 +564,14 @@ async function render() {
             "Receipt " + r.id + " · " + new Date(r.received).toLocaleString(),
           ),
         );
-      if (["gap", "counterexample", "uncertain"].includes(x.outcome))
-        review.open = true;
-      section.append(review);
-    }
-    if (!preview && !archive) {
-      for (const note of s.notes)
-        section.append(
-          el(
-            "small",
-            "Anonymous reader · " + new Date(note.created).toLocaleString(),
-          ),
-          el("p", note.note, "note"),
+      if (x.note) {
+        review.append(
+          el("h3", "Agent handoff"),
+          el("p", x.note.issue),
+          el("p", "Next check · " + x.note.next),
         );
-      if (!owner) {
-        const panel = el("details", undefined, "noPrint"),
-          txt = el("textarea"),
-          status = el("output");
-        txt.maxLength = 2000;
-        txt.rows = 4;
-        txt.setAttribute("aria-label", "Reader note");
-        const send = btn("Share note", async () => {
-          send.disabled = true;
-          try {
-            await api("notePaper", {
-              token,
-              step: s.i,
-              note: txt.value,
-              consent: true,
-            });
-            await render();
-            $("step-" + s.i).scrollIntoView();
-          } catch (e) {
-            status.textContent = e.message;
-            send.disabled = false;
-          }
-        });
-        panel.append(
-          el("summary", "Leave a note for the author"),
-          txt,
-          el(
-            "p",
-            "Anyone with the link can read this anonymous note. It carries no verified expert status.",
-            "muted",
-          ),
-          send,
-          status,
-        );
-        section.append(panel);
       }
+      section.append(review);
     }
     content.append(section);
   }

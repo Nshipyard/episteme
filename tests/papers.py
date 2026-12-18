@@ -16,8 +16,7 @@ def network(route):
  if op=='requestPaper':
   assert data['consent'] and data['body']==body and data['team']=='author'
   return route.fulfill(json=dict(id='mine',reader=token))
- if op=='notePaper': notes.append(dict(created='2026-12-18',note=data['note']))
- assert op in ['readPaper','notePaper'] and data['token']==token
+ assert op=='readPaper' and data['token']==token
  route.fulfill(json=dict(body=body,expires='2027-01-01',steps=[dict(step,checks=[],notes=notes)]))
 with sync_playwright() as p:
  browser=p.chromium.launch(channel='chrome')
@@ -56,12 +55,8 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.locator('.focusCard a').click()
   assert page.url.endswith(token)
-  page.get_by_text('Leave a note for the author').click()
-  page.get_by_label('Reader note').fill('Add the domain')
-  page.get_by_text('Share note',exact=True).click()
-  expect(page.get_by_text('Add the domain',exact=True)).to_be_visible()
-  page.reload()
-  expect(page.get_by_text('Add the domain',exact=True)).to_be_visible()
+  assert not page.locator('textarea').count()
+  assert not page.get_by_text('Leave a note for the author').count()
   page.get_by_text('Share step',exact=True).click()
   shared=page.evaluate('navigator.clipboard.readText()')
   assert shared==url+'/brief/#'+token+'/step-0'
@@ -76,6 +71,8 @@ with sync_playwright() as p:
    expect(page.locator('.passage math').first).to_be_attached()
    expect(page.locator('.checkRow')).to_have_count(4)
    expect(page.locator('.evidenceBlock')).to_have_count(3)
+   assert page.locator('.checkRow[open]').count()==0
+   assert page.locator('.checkRow').first.bounding_box()['height']<=50
    page.locator('.checkRow>summary').nth(1).click()
    expect(page.locator('.reasoning math').first).to_be_attached()
    page.evaluate('document.fonts.ready')

@@ -239,6 +239,12 @@ async function dashboard() {
         if (k !== "model" && k !== "outcome") typeset(row);
         box.append(row);
       }
+      if (j.result.note)
+        box.append(
+          el("small", "Agent handoff"),
+          el("p", j.result.note.issue),
+          el("p", "Next check · " + j.result.note.next),
+        );
       const pub = index.find((r) => r.id === j.offer_id);
       if (j.paper)
         box.append(el("small", "Shared in the author’s unlisted brief only."));
