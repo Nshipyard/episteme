@@ -33,6 +33,21 @@ with sync_playwright() as p:
   page.click('#preview')
   with page.expect_download() as d:page.click('#export')
   assert json.load(open(d.value.path()))['status']=='No review yet'
+  operations=[]
+  def intake(route):
+   operations.append(route.request.post_data_json['op'])
+   route.fulfill(json={'status':'Unlisted','expires':'2026-12-25','url':url+'/review/#test'})
+  page.route('**/api/intake',intake)
+  page.check('#linkConsent')
+  page.click('#sharePacket')
+  expect(page.locator('#linkResult a')).to_be_visible()
+  page.fill('#question','Edited question')
+  assert not page.is_checked('#linkConsent') and not page.locator('#linkResult a').count()
+  page.once('dialog',lambda dialog:dialog.accept())
+  page.click('#linkResult button.plain')
+  expect(page.locator('#linkResult')).to_contain_text('Link removed')
+  assert operations==['create','remove']
+  page.unroute('**/api/intake')
   page.click('#author button[type=reset]')
   page.get_by_text('Agent can’t submit?',exact=False).click()
   page.set_input_files('#loadDraft',d.value.path())

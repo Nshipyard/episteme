@@ -34,10 +34,10 @@ export function wireShare(kind, get) {
     if ($("offer")) $("offer").checked = false;
     const out = $("linkResult"),
       remove = out.querySelector("button.plain");
-    out.replaceChildren();
+    // A blur change can fire between pointerdown and click. Keep the target mounted.
+    for (const child of [...out.childNodes]) if (child !== remove) child.remove();
     if (remove) {
       remove.textContent = "Remove previous link";
-      out.append(remove);
     }
   };
   for (const form of [$("author"), $("reply"), $("file")])
