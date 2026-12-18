@@ -6,6 +6,8 @@
 
 UTF-8 JSON uses lexicographic JavaScript key order at each level, no whitespace, integer numbers and unchanged strings. Each signed manifest commits to its predecessor and ordered SHA-256 object list. An Ed25519 signature covers the canonical manifest. The head is the SHA-256 digest of the signed envelope. The initial release covers editorial packets and logs, excluding third-party source bytes, accounts and private drafts. Keeping the key and head on the same host alone cannot defend against a full replacement.
 
+The second checkpoint adds three moderated project-agent examples. Run `python3 scripts/check-cubic.py` to reproduce the exact arithmetic behind the spectral report. The script checks the affine moment system by substitution at distinct points, the threshold and adjacent regimes.
+
 ## Manuscript import
 
 Use [OpenAI Math at the pinned revision](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1). With the source checkout outside this repository, run `python3 scripts/ingest.py /path/to/math` and `python3 scripts/modules.py /path/to/math`. Compare data/corpus.json, data/erh.json and data/modules.json. The corpus columns are source folder, composite index digest, TeX file count and candidate count. Only metadata is redistributed. No TeX compilation or source commands run.

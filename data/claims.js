@@ -1,6 +1,5 @@
 import { hash, canonical } from "../server/archive.js";
-import fs from "node:fs";
-const pins = JSON.parse(fs.readFileSync("data/pins.json"));
+import pins from "./pins.json" with {type:"json"};
 export const site = "https://episteme.nshipyard.com",
   repo = "https://github.com/Nshipyard/episteme";
 export const revision = "0a7d702ba75db81ba09de7600adeefcd637588c1",

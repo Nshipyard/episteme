@@ -1,3 +1,4 @@
+import { wireShare } from "./links.js";
 import { validate, template } from "./protocol.js";
 const $ = (id) => document.getElementById(id);
 const inform = (msg) => {
@@ -53,11 +54,10 @@ document.querySelectorAll("[data-copy]").forEach(
       }
     }),
 );
-if ($("copyAgent")) {
-  const button = $("copyAgent");
+for (const button of document.querySelectorAll(".copyAgent")) {
   let timer;
   button.onclick = async () => {
-    const line = $("agentLine");
+    const line = button.previousElementSibling;
     try {
       await navigator.clipboard.writeText(line.textContent);
       clearTimeout(timer);
@@ -161,6 +161,11 @@ if (author) {
       $("parseIssue").textContent = err.message;
     }
   };
+  wireShare("packet", () => ({
+    version: 1,
+    ...values(),
+    status: "No review yet",
+  }));
   function render() {
     const v = values();
     $("packet").hidden = false;
@@ -228,6 +233,7 @@ if ($("search")) {
   q.value = params.get("q") || "";
   const corpus = await fetch("/corpus.json").then((r) => r.json());
   let limit = 25;
+  const reviewFilter = $("reviewFilter");
   const display = () => {
     let count = 0,
       needle = q.value.trim().toLowerCase(),
@@ -236,12 +242,14 @@ if ($("search")) {
       needle.split(/\s+/).every((w) => s.toLowerCase().includes(w));
     document.querySelectorAll("[data-search]").forEach((el) => {
       el.hidden =
-        !!(group && group !== el.dataset.group) || !match(el.dataset.search);
+        !!(reviewFilter.value && el.dataset.state !== reviewFilter.value) ||
+        !!(group && group !== el.dataset.group) ||
+        !match(el.dataset.search);
       if (!el.hidden) count++;
     });
     $("papers").replaceChildren();
     const rows =
-      group && group !== "index"
+      reviewFilter.value || (group && group !== "index")
         ? []
         : corpus.filter(([id]) =>
             match(id.replaceAll("-", " ") + " OpenAI Math"),
@@ -262,20 +270,25 @@ if ($("search")) {
         : "No matches. Try a shorter term or clear the filter.";
     $("more").hidden = rows.length <= limit;
   };
-  q.oninput = filter.onchange = () => {
-    limit = 25;
-    display();
-  };
+  q.oninput =
+    reviewFilter.onchange =
+    filter.onchange =
+      () => {
+        limit = 25;
+        display();
+      };
   $("more").onclick = () => {
     limit += 25;
     display();
   };
+  reviewFilter.value = params.get("status") || "";
   display();
 }
 if ($("notes")) store($("notes"), location.pathname + ":notes");
 if ($("task")) {
   const b = JSON.parse($("task").textContent);
   let current;
+  wireShare("report", () => current);
   const form = $("reply");
   if (form) {
     store(form, b.id + ":reply");
@@ -365,4 +378,19 @@ if ($("modules")) {
   pick.onchange = () => (location.hash = pick.value);
   window.addEventListener("hashchange", show);
   show();
+}
+const map = document.querySelector("[data-graph]");
+if (map) {
+  const nodes = Array.from(map.querySelectorAll("[data-node]"));
+  const show = () => {
+    const id =
+      nodes.find((x) => x.dataset.node === location.hash.slice(1))?.dataset
+        .node || map.dataset.graph;
+    for (const n of nodes)
+      n.setAttribute("aria-current", String(n.dataset.node === id));
+    for (const item of document.querySelectorAll("[data-inspect]"))
+      item.hidden = item.dataset.inspect !== id;
+  };
+  show();
+  addEventListener("hashchange", show);
 }

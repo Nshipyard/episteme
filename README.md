@@ -14,7 +14,7 @@ Copy the visible instruction from the [author workspace](https://episteme.nshipy
 Read https://episteme.nshipyard.com/submit/agent.txt
 ```
 
-Inspect the [author instructions](https://episteme.nshipyard.com/submit/agent.txt) and [format](https://episteme.nshipyard.com/author-schema.json). Drop the resulting episteme.json into that workspace or paste its JSON. Edit the packet before sharing. You can also enter the argument manually.
+Inspect the [author instructions](https://episteme.nshipyard.com/submit/agent.txt) and [format](https://episteme.nshipyard.com/author-schema.json). Authorize the agent to send a short, non-confidential excerpt. It returns a seven-day review link. Readers can reply directly. File import, pasted JSON and manual entry are fallbacks. [Community reports](https://episteme.nshipyard.com/community/) · [Riemann graph](https://episteme.nshipyard.com/research/riemann/graph/) · [Spectral graph](https://episteme.nshipyard.com/research/spectral/graph/).
 
 ## Try a review
 
@@ -22,7 +22,7 @@ Inspect the [author instructions](https://episteme.nshipyard.com/submit/agent.tx
 2. Write a scoped reply. Export the local JSON and check it on [the task page](https://episteme.nshipyard.com/tasks/sqrt-1/). An agent can instead use the **Copy** action next to the visible task prompt. [Valid fixture](https://episteme.nshipyard.com/valid.json) · [Changed scope](https://episteme.nshipyard.com/rejected.json).
 3. Compare [version 2](https://episteme.nshipyard.com/claims/sqrt/v/2/spans/step/). Evidence stays on the exact argument reviewed.
 
-The public pilot serves curated material. Anyone can prepare, export and reopen a private packet. Share the file yourself. New public links require editorial release. No automatic verdict, public signup, confidential uploads, incentives, hosted inference or live third-party write access. The operator API is a separate local pilot.
+The pilot accepts unlisted questions and reports via POST /api/intake. Anyone with a link can read and reply. Only reports explicitly offered for moderation are eligible for public release. Status applies to the exact argument. The first three published reports are project-agent examples, with no expert endorsement.
 
 ## Research cases
 
@@ -43,6 +43,6 @@ npm start
 
 Open http://127.0.0.1:8765/. Run `npm run restore` from a clean checkout to verify the public checkpoint and recover the version history. Retain a trusted public key and checkpoint digest separately to detect wholesale replacement.
 
-The static build derives the reading interface from signed, versioned question records. Browser drafts never enter that build. The local operator service uses PostgreSQL for authenticated intake, task leases, moderation and a transactional outbox. A separate worker signs approved events. That experimental stream is isolated from the curated release.
+The static build derives the reading interface from signed, versioned question records. Unlisted drafts and replies never enter that build. The production API uses Neon PostgreSQL. See PROTOCOL.md for the independent publication step. The local operator service uses PostgreSQL for authenticated intake, task leases, moderation and a transactional outbox. A separate worker signs approved events. That experimental stream is isolated from the curated release.
 
 [Agent entry](START.md) · [API](PROTOCOL.md) · [Reproduction](REPRODUCE.md) · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md)

@@ -3,13 +3,16 @@ import fs from "node:fs";
 import pg from "pg";
 import { run, migrate, invite } from "./service.js";
 import { drain } from "./worker.js";
+import { links } from "./links.js";
 import { hash } from "./archive.js";
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const [cmd, arg] = process.argv.slice(2);
 if (cmd) {
   if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL");
-  if (cmd === "migrate") await migrate(db);
-  else if (cmd === "invite")
+  if (cmd === "migrate") {
+    await migrate(db);
+    await db.query(fs.readFileSync("server/links.sql", "utf8"));
+  } else if (cmd === "invite")
     console.log(await invite(db, arg, process.argv[4] === "moderator"));
   else if (cmd === "worker")
     console.log(
@@ -35,12 +38,16 @@ if (cmd) {
         res.end(JSON.stringify(obj));
       };
       try {
-        if (req.method === "POST" && url.pathname.startsWith("/api/v1/")) {
+        const isLink = url.pathname === "/api/intake";
+        if (
+          req.method === "POST" &&
+          (isLink || url.pathname.startsWith("/api/v1/"))
+        ) {
           if (!process.env.DATABASE_URL)
             return json(503, { error: "Invite service offline" });
           if (
             req.headers["content-type"] !== "application/json" ||
-            !req.headers.authorization?.startsWith("Bearer ")
+            (!isLink && !req.headers.authorization?.startsWith("Bearer "))
           )
             return json(401, { error: "Use JSON and bearer authentication" });
           let buf = [];
@@ -58,6 +65,16 @@ if (cmd) {
           } catch {
             return json(400, { error: "Malformed body" });
           }
+          if (isLink)
+            return json(
+              200,
+              await links(
+                db,
+                input,
+                req.headers["idempotency-key"],
+                req.socket.remoteAddress,
+              ),
+            );
           return json(
             200,
             await run(

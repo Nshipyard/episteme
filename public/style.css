@@ -718,7 +718,7 @@ blockquote {
   overflow-wrap: anywhere;
   user-select: all;
 }
-#copyAgent {
+.copyAgent {
   background: #b43815;
   color: white;
   border-color: #b43815;
@@ -727,7 +727,7 @@ blockquote {
   min-width: 88px;
   font: 500 16px Inter;
 }
-#copyAgent:hover {
+.copyAgent:hover {
   box-shadow: none;
   background: #962d0f;
 }
@@ -780,7 +780,7 @@ blockquote {
   .copyBar code {
     font-size: 13px;
   }
-  #copyAgent {
+  .copyAgent {
     min-width: 66px;
     padding: 12px 8px;
     font-size: 14px;
@@ -797,5 +797,166 @@ blockquote {
     background: #262522;
     border-color: #64594e;
     color: #fffaf2;
+  }
+}
+.graphLink,
+.reviewState {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 550 14px Inter;
+}
+.reviewState {
+  color: var(--faint);
+}
+.reviewState:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.reviewState.agent,
+.reviewState.witness {
+  color: var(--link);
+}
+.agent:before,
+.witness:before {
+  background: var(--link);
+}
+.evidenceRow {
+  margin: 14px 0 20px;
+  font: 14px Inter;
+}
+.contribution,
+.workItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 26px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+}
+.contribution h3,
+.workItem h3 {
+  margin: 8px 0;
+}
+.contribution p {
+  margin: 0;
+}
+.workItem {
+  grid-template-columns: 1fr minmax(0, 1.12fr);
+}
+.workItem .copyBar {
+  margin: 0;
+}
+.map {
+  background: var(--panel);
+  color: var(--link);
+  padding: 15px;
+  border-radius: 10px;
+}
+.map svg {
+  display: block;
+  width: 100%;
+}
+.map rect {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 2px;
+}
+.map a:hover rect,
+.map a:focus rect,
+.map [aria-current="true"] rect {
+  stroke: var(--link);
+  stroke-width: 3px;
+}
+.map text {
+  font: 550 18px Inter;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.map .graphMeta {
+  font: 14px Inter;
+  fill: var(--link);
+}
+.map a {
+  text-decoration: none;
+}
+[data-inspect] {
+  margin-bottom: 16px;
+}
+#linkView p {
+  white-space: pre-wrap;
+}
+#linkResult a,
+#linkResult button {
+  display: block;
+  margin: 12px 0;
+}
+#linkBox {
+  margin: 18px 0;
+}
+.rail .copyBar {
+  flex-wrap: wrap;
+  padding: 10px;
+}
+.rail .copyBar code {
+  flex-basis: 170px;
+  font-size: 13px;
+}
+@media (max-width: 860px) {
+  .workItem,
+  .contribution {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .map {
+    padding: 5px;
+  }
+  .map details {
+    padding: 16px;
+  }
+  .map text {
+    font-size: 19px;
+  }
+  .map .graphMeta {
+    font-size: 17px;
+  }
+}
+.narrow {
+  overflow-wrap: anywhere;
+}
+.copyBar code {
+  word-break: break-all;
+}
+.workItem .copyBar code {
+  font-size: 13.5px;
+}
+.map + aside > .box {
+  margin-bottom: 16px;
+}
+.map + aside .row {
+  margin-bottom: 16px;
+}
+@media (max-width: 640px) {
+  header nav {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .map svg {
+    min-width: 440px;
+  }
+  .map {
+    overflow-x: auto;
+  }
+  .map details {
+    position: sticky;
+    left: 0;
+  }
+  .map .graphMeta {
+    font-size: 16px;
   }
 }
