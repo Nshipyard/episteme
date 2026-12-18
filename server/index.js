@@ -1,0 +1,113 @@
+import http from "node:http";
+import fs from "node:fs";
+import pg from "pg";
+import { run, migrate, invite } from "./service.js";
+import { drain } from "./worker.js";
+import { hash } from "./archive.js";
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const [cmd, arg] = process.argv.slice(2);
+if (cmd) {
+  if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL");
+  if (cmd === "migrate") await migrate(db);
+  else if (cmd === "invite")
+    console.log(await invite(db, arg, process.argv[4] === "moderator"));
+  else if (cmd === "worker")
+    console.log(
+      await drain(
+        db,
+        process.env.ARCHIVE_DIR,
+        fs.readFileSync(process.env.SIGNING_KEY),
+        fs.readFileSync(process.env.ROOT_KEY),
+      ),
+    );
+  else throw Error("Unknown command");
+  await db.end();
+} else
+  http
+    .createServer(async (req, res) => {
+      const url = new URL(req.url, "http://localhost");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      const json = (code, obj) => {
+        res.writeHead(code, {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        });
+        res.end(JSON.stringify(obj));
+      };
+      try {
+        if (req.method === "POST" && url.pathname.startsWith("/api/v1/")) {
+          if (!process.env.DATABASE_URL)
+            return json(503, { error: "Invite service offline" });
+          if (
+            req.headers["content-type"] !== "application/json" ||
+            !req.headers.authorization?.startsWith("Bearer ")
+          )
+            return json(401, { error: "Use JSON and bearer authentication" });
+          let buf = [];
+          let size = 0;
+          for await (const chunk of req) {
+            if ((size += chunk.length) > 65536)
+              return json(413, { error: "64 KiB limit" });
+            buf.push(chunk);
+          }
+          let input;
+          try {
+            input = JSON.parse(Buffer.concat(buf));
+            if (!input || Array.isArray(input) || typeof input !== "object")
+              throw Error();
+          } catch {
+            return json(400, { error: "Malformed body" });
+          }
+          return json(
+            200,
+            await run(
+              db,
+              req.headers.authorization.slice(7),
+              url.pathname.slice(8),
+              input,
+              req.headers["idempotency-key"] || "",
+              Number(process.env.QUEUE_LIMIT ?? 12),
+            ),
+          );
+        }
+        if (!["GET", "HEAD"].includes(req.method))
+          return json(405, { error: "Read only" });
+        let p = "dist" + url.pathname;
+        if (
+          fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() &&
+          !p.endsWith("/")
+        ) {
+          res.writeHead(308, {
+            Location: "/" + url.pathname.replace(/^\/+/, "") + "/" + url.search,
+          });
+          return res.end();
+        }
+        if (p.endsWith("/")) p += "index.html";
+        if (!fs.statSync(p, { throwIfNoEntry: false })?.isFile()) {
+          res.writeHead(404, { "Content-Type": "text/html" });
+          return res.end(fs.readFileSync("dist/404.html"));
+        }
+        const mime = {
+          html: "text/html; charset=utf-8",
+          js: "text/javascript",
+          json: "application/json",
+          css: "text/css",
+          svg: "image/svg+xml",
+          woff2: "font/woff2",
+          xml: "application/xml",
+          png: "image/png",
+        };
+        const bytes = fs.readFileSync(p);
+        res.writeHead(200, {
+          "Content-Type": mime[p.split(".").pop()] || "text/plain",
+          ETag: '"' + hash(bytes) + '"',
+        });
+        res.end(bytes);
+      } catch (e) {
+        if (e.status === 429) res.setHeader("Retry-After", "300");
+        json(e.status || 500, {
+          error: e.status ? e.message : "Service error",
+        });
+      }
+    })
+    .listen(Number(process.env.PORT || 8765), "127.0.0.1");

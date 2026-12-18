@@ -1,0 +1,551 @@
+{
+ "id": "The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026",
+ "files": [
+  {
+   "path": "build/main.tex",
+   "digest": "7231eac3da04b6f8792231b635667fc9b011441e90845778a89990e4068f2916",
+   "blocks": [
+    {
+     "kind": "theorem",
+     "label": "r:main",
+     "line": 104,
+     "end": 107,
+     "hash": "6d7c32438549749c1361008202402b624454af13d54aa45fc730ed1903bcb3b4"
+    },
+    {
+     "kind": "corollary",
+     "label": "r:divisors",
+     "line": 113,
+     "end": 117,
+     "hash": "2e883e6fa0be7e22df01d14546070ed54a208171bcd940b65d545e8ea116faf3"
+    },
+    {
+     "kind": "theorem",
+     "label": "a:oneinterval",
+     "line": 1584,
+     "end": 1608,
+     "hash": "dd32b19407c18407833f164fdbbc9b1165869d6d550c258eb6c6bcf266737c90"
+    },
+    {
+     "kind": "definition",
+     "label": "a:regular",
+     "line": 1619,
+     "end": 1649,
+     "hash": "84913144fd7072e5de59d8e036dbcdb3667a2fd66224998c512a9c1e48a4b6c2"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:target",
+     "line": 1686,
+     "end": 1702,
+     "hash": "aabc9ceb73ace2d747688b4e40a1f5b55f75010586acf5d67586f72d54165063"
+    },
+    {
+     "kind": "proposition",
+     "label": "a:orders",
+     "line": 1728,
+     "end": 1749,
+     "hash": "5ec33425325b43b48bc85b93cdb2b8980b942894491fe373cea6440e1be66d2a"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:weighted",
+     "line": 1884,
+     "end": 1903,
+     "hash": "dd0aeff9bf0c9d7271e8c53dcf8c1c8e29f65c7387f000a5a9da93f9a4cbafd7"
+    },
+    {
+     "kind": "definition",
+     "label": null,
+     "line": 2216,
+     "end": 2228,
+     "hash": "89ffe3e17a7d6dfe674c64515ce226824ed2a5874cbe16a911fe7b08919c5723"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:input",
+     "line": 2361,
+     "end": 2381,
+     "hash": "27d4b8cba355f08cbd66ed31796a9c8a7a7f0a89a3e32302976fa3e71d5fe3dc"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:residue",
+     "line": 2488,
+     "end": 2502,
+     "hash": "3b4435555ad905d4215ddaf40c220ca3938fcea021d36c6cf78c67610dc50d8e"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:jointplacement",
+     "line": 2555,
+     "end": 2559,
+     "hash": "dbdaedfcc90c1923f20e192d32d56b842dbc294f24cc341b15709fbca2c9dc6e"
+    },
+    {
+     "kind": "definition",
+     "label": "r:axioms",
+     "line": 2820,
+     "end": 2856,
+     "hash": "1bc9dc63f880efce7779a5ad7836b74ae034c8999c582ad9558ac6bc69b68a94"
+    },
+    {
+     "kind": "definition",
+     "label": "r:admissible",
+     "line": 2903,
+     "end": 2932,
+     "hash": "7322eb9a7b2dd1622b3b25aeaaf66b35c8a71b146faee6522f3cfd97784fc1d9"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:bound",
+     "line": 2977,
+     "end": 2986,
+     "hash": "38500c44cd49ff4a2f68e33e579e0a856cf9f71e300b37118799bb226668c732"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:construction",
+     "line": 2988,
+     "end": 3000,
+     "hash": "a3bbebde742b407493b9ad0c1745e420d75ed5b104c4f3ecc9fc95c83b4c95a5"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:reveal",
+     "line": 3109,
+     "end": 3117,
+     "hash": "c7bbf091ff11654137ba7ff6cccb9f642c7bfbfd992ae0a93ae080fe89d17190"
+    },
+    {
+     "kind": "definition",
+     "label": "t:finiteread",
+     "line": 3200,
+     "end": 3219,
+     "hash": "79b44ed5286b75e6958d8d183a2ee944fed6e124a10ef4b55754942f35752d97"
+    },
+    {
+     "kind": "theorem",
+     "label": "t:read",
+     "line": 3250,
+     "end": 3268,
+     "hash": "934df12b0d6ba08cef4b2c9bfa1b992ab65e3c039e2c993a70b26b088f693246"
+    },
+    {
+     "kind": "corollary",
+     "label": "t:diagonalread",
+     "line": 3380,
+     "end": 3388,
+     "hash": "f80b17e89deed2b0a1ea90a244d2f9caeedabb225ffcb52e0a0784695b812adc"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:marginal",
+     "line": 3411,
+     "end": 3421,
+     "hash": "b3eb9b1cd7668fef6b63be006ddcfee614da11e9985ecb981e8d40be4518b64d"
+    },
+    {
+     "kind": "theorem",
+     "label": "t:knowledge",
+     "line": 3510,
+     "end": 3529,
+     "hash": "2ba1e23c6c1a1e7a7c9636b48cad4ae27c6de74ecdd4df82fc2f4e01adc2b602"
+    },
+    {
+     "kind": "definition",
+     "label": null,
+     "line": 3677,
+     "end": 3687,
+     "hash": "34bad483be844d0010aa8e36253d0e547317e6d1d3c092764ec11f7e74d24060"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:sectorcomparison",
+     "line": 3727,
+     "end": 3738,
+     "hash": "327701e404a151a287b3d5be86bc7ea138ba7a108364fa6b3a420f23d703a6cc"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:taps",
+     "line": 3817,
+     "end": 3834,
+     "hash": "74fbbb2a8a1124a628d938b76051446f2603c198a984dbbf439e535b90612b0b"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:increment",
+     "line": 3926,
+     "end": 3932,
+     "hash": "2ee8594ac0a1ba7d12efa166f457481719dc4126e5f99824f64f0025c80531c3"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:rescale",
+     "line": 4044,
+     "end": 4056,
+     "hash": "6a53c9fe332421547253e54416051b49fff8a2aa83014e8ddc501af968036a02"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:bose",
+     "line": 4104,
+     "end": 4113,
+     "hash": "fb24b6e79232575e92679b1fb86795e72d6ecda07986e22d871aed5d3420c533"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:extrusion",
+     "line": 4147,
+     "end": 4151,
+     "hash": "41f03e988e17a27c763667a2a85fefb5f405f4bb25753bcb2ee9ee8ee83aaf57"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:scalarpressure",
+     "line": 4184,
+     "end": 4186,
+     "hash": "8ace881801d5cfecbfdb9795548b65ae29ae091d74b8ece87b14b4f8bebce6c9"
+    },
+    {
+     "kind": "definition",
+     "label": null,
+     "line": 4322,
+     "end": 4336,
+     "hash": "8b87fcb4124dcdb4aef65936b5fddbfdfadeaba0fec6ff854a30d4c708f55cf7"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:masks",
+     "line": 4372,
+     "end": 4382,
+     "hash": "bbea025131251d0fa25eb38219cbdfcc79dceadc239092f01152a99ec179cc59"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:frobread",
+     "line": 4532,
+     "end": 4543,
+     "hash": "4a2bf10e85dc8ff28ff51f78a49aec060da8bbd9dcadcdf06c6c6f4c5db2091f"
+    },
+    {
+     "kind": "definition",
+     "label": "t:probe-def",
+     "line": 4607,
+     "end": 4640,
+     "hash": "1a971bdf99f9ce35885bf8b9dcfa58693e4afa64f62d70473c65a2a6bb9d2386"
+    },
+    {
+     "kind": "theorem",
+     "label": "t:prules",
+     "line": 4648,
+     "end": 4678,
+     "hash": "edb5f8f1045f56665b41afd1e5370b10765818bf67b4659294d134d64f2cbdfd"
+    },
+    {
+     "kind": "corollary",
+     "label": "t:shellcopies",
+     "line": 4684,
+     "end": 4696,
+     "hash": "b7e6576c901f897ac98cff4583c4cff52d2b9a5a981017d34d083017a65d1930"
+    },
+    {
+     "kind": "definition",
+     "label": "r:tagrules",
+     "line": 5030,
+     "end": 5052,
+     "hash": "92295d26ab2a12de913dd50c45bb8859dd160c0f3d620567279dee8cc1e05fac"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:tagpressure",
+     "line": 5084,
+     "end": 5103,
+     "hash": "c1675f330a097a1216e791d21b0880df75b0cf20934502c96bcd70eb9ebe656f"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:pairrows",
+     "line": 5328,
+     "end": 5338,
+     "hash": "069fe4a25370210fdc7b7de1b6dc93aba496e1b88e5913ce7f71bdcb5bf88aa2"
+    },
+    {
+     "kind": "corollary",
+     "label": "r:tagenvelope",
+     "line": 5446,
+     "end": 5463,
+     "hash": "265f39c65a77fea597f8dad62392c34ac031138dd02c949b974ba31eaa423c79"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:interface",
+     "line": 5532,
+     "end": 5547,
+     "hash": "f75eda0329913a0c0484575a753e10482ad7bb2a48ce3f65bc1b8540f7405606"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:cutmask",
+     "line": 5607,
+     "end": 5620,
+     "hash": "3131be89c0f5c92c2186dc669f2a5ecc82e0e9d39e2df8c3478190eefdc8d7c4"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:sectorbounds",
+     "line": 5902,
+     "end": 5917,
+     "hash": "3a533c48c4187c375c067890b3a8a33af30215dd5dcfbe91b39f5e6505937e4d"
+    },
+    {
+     "kind": "theorem",
+     "label": "r:activation",
+     "line": 6041,
+     "end": 6051,
+     "hash": "eb071d168be0fead3f1f585b1ec61d7b8b6092792cba21ea4eef07c0674a264a"
+    },
+    {
+     "kind": "corollary",
+     "label": "r:surplus",
+     "line": 6172,
+     "end": 6191,
+     "hash": "079c496c6867b2b0a3e8d88cedfde9bfe0401950fff4db7934871e2308627477"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:lowarch",
+     "line": 6311,
+     "end": 6316,
+     "hash": "98ad5f2a861cda5a128371ebbb71c37c740854088690aa71dee6d7045f620c51"
+    },
+    {
+     "kind": "lemma",
+     "label": "r:eligible",
+     "line": 6348,
+     "end": 6354,
+     "hash": "b38f9e7aeb6fc42bb706840d1dfe11f646c104b8818baeb4c8a76ef6fafb1d0d"
+    },
+    {
+     "kind": "corollary",
+     "label": "r:deeper",
+     "line": 6701,
+     "end": 6715,
+     "hash": "50373742af5bfac33384e2bd3be2b58412f90f773716b7f04b97459d5adc9881"
+    },
+    {
+     "kind": "definition",
+     "label": "a:full",
+     "line": 7084,
+     "end": 7115,
+     "hash": "5cdd61e0d05c850863f9ea1ae84abee8687f3d9112ff2dc1ff20daf6bfbefeb8"
+    },
+    {
+     "kind": "theorem",
+     "label": "a:digit",
+     "line": 7123,
+     "end": 7128,
+     "hash": "96f799b812e4bb63310c8c8ae0b08bc64bc10f9fd7151759ce0f0d0d51c6f2d4"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:admitassembly",
+     "line": 7224,
+     "end": 7227,
+     "hash": "304dabe9317235a20152392e8b7972743ade16094008518214462dcbacae2c99"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:triangular",
+     "line": 7258,
+     "end": 7268,
+     "hash": "72002222ed7bc37166f7345a0c34af55ae416df943c855e5a7582d6c35302b1c"
+    },
+    {
+     "kind": "proposition",
+     "label": "a:estimate",
+     "line": 7302,
+     "end": 7312,
+     "hash": "94062ad8a5e33becfb1c1791a17a0b92c6ef192265cefa048a6fb5513de5a47a"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:split",
+     "line": 7590,
+     "end": 7606,
+     "hash": "66ddf182d9660cc81b5dcaf386e808f7aec171ff0b3726da08216438eef3606f"
+    },
+    {
+     "kind": "corollary",
+     "label": "a:fan",
+     "line": 7666,
+     "end": 7681,
+     "hash": "8af5df8a49de4e714d7efa134ecdb149ffa12230b9f6aec2e323b019e8456ad1"
+    },
+    {
+     "kind": "definition",
+     "label": "a:seed",
+     "line": 7799,
+     "end": 7838,
+     "hash": "a53e9382374d205f9706df667add64355b2360a0b6a5a8867f722a7779616418"
+    },
+    {
+     "kind": "theorem",
+     "label": "t:mirrorbound",
+     "line": 7866,
+     "end": 7891,
+     "hash": "680ba330ef3d76db2a35c020b29b6a9da83f234e913dffec1433c0a17d8538cf"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:flat",
+     "line": 8024,
+     "end": 8029,
+     "hash": "c95b6d734b77bdf8764de43e262450f7f08d56ec0e97db3a2311b9e488f4d4f8"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:fit",
+     "line": 8091,
+     "end": 8106,
+     "hash": "f6d79c2803e1e07c3fc83a8c5c7f0c2aae800617d1c5af79133db72075f015c2"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:capacity",
+     "line": 8162,
+     "end": 8174,
+     "hash": "c55c751783e5ae228e89936e8d01c8a8d5169b629b40ece83c626c1d6b23aaed"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:twist",
+     "line": 8314,
+     "end": 8322,
+     "hash": "0537c9a0dc1e8a166b482b461f956d3d7721e757ed2a59ddc5723343bbb0930d"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:wire",
+     "line": 8381,
+     "end": 8384,
+     "hash": "31faf7b8aaa662d608b8b450417338ee3957c45b7865b41d8405199b65b66adc"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:unfold",
+     "line": 8457,
+     "end": 8463,
+     "hash": "7b0a2e9899a9f6afe57caebd1c2de373f73be65c1411c510aeaceed5e67f9507"
+    },
+    {
+     "kind": "corollary",
+     "label": "t:reflected",
+     "line": 8522,
+     "end": 8530,
+     "hash": "67fef9bbf4e6607ba06027978e176bb38233ddcb904ee3a200c6d8dfeb5ad701"
+    },
+    {
+     "kind": "theorem",
+     "label": "t:pulse",
+     "line": 8644,
+     "end": 8652,
+     "hash": "3d20f21494256c47c8027fb1a7b94e8e52f352210c89104364d885063c6d08eb"
+    },
+    {
+     "kind": "definition",
+     "label": "t:retention",
+     "line": 8913,
+     "end": 8922,
+     "hash": "23b2ae8831f11f3a9090ced04f531ee21939790bed5efbbd1f0bb9a9355e94c6"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:prop",
+     "line": 9237,
+     "end": 9240,
+     "hash": "594e0562a71dcb0cdc9a37f12cb571c088b93dc845b5cdda3df0e4a1b0412e2d"
+    },
+    {
+     "kind": "lemma",
+     "label": "t:transfer",
+     "line": 9390,
+     "end": 9398,
+     "hash": "01fb8b6ad06506423b404449e614abdd128f687cdc6d708269cb071bb4e4f972"
+    },
+    {
+     "kind": "proposition",
+     "label": "t:jointcone",
+     "line": 9538,
+     "end": 9555,
+     "hash": "83e64eed900a08fcc39d04e20a18344cb25adbca63de461662f99b5e014ae9d6"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:factor",
+     "line": 10142,
+     "end": 10154,
+     "hash": "fcf65c04f469a5692eda6fc810f8a46f1e86219df6634240ab6937745c993cf5"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:cancel",
+     "line": 10198,
+     "end": 10206,
+     "hash": "17ebc4b436ca2966e1b316921e06ecc142d56502c3007cc587cf4b070a060dd9"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:bit",
+     "line": 10280,
+     "end": 10294,
+     "hash": "521f35a93fa2e72e9ac43b1bf623fa6d87868d2d92d076844c01f8c4bd6f2edb"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:wcircuit",
+     "line": 10354,
+     "end": 10365,
+     "hash": "be918183e33f1b3ae23a27ae0999c5d02ea4635abe87a9cf716fae449a832494"
+    },
+    {
+     "kind": "theorem",
+     "label": "a:upgrade",
+     "line": 10436,
+     "end": 10442,
+     "hash": "8c92ce0117c088e3f04f7df51ab81a326d2fc0fbe4864afcd72d5cf5c5a90c9e"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:programcompare",
+     "line": 10980,
+     "end": 10989,
+     "hash": "ac2a8a171250770d056588219ee45d8d50c0c4b3daa4be7e2875a984f0525238"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:keeptag",
+     "line": 11128,
+     "end": 11131,
+     "hash": "d944f712d13560fb715fef93de86117c95e13c1829886a0bf6b47cd59a6a57e8"
+    },
+    {
+     "kind": "lemma",
+     "label": "a:padslow",
+     "line": 11348,
+     "end": 11351,
+     "hash": "4b65c307be5e5081f17f9ac24f89b6ed752571f22f9e7abd1a59afca3094871a"
+    },
+    {
+     "kind": "corollary",
+     "label": "cor:short",
+     "line": 11501,
+     "end": 11522,
+     "hash": "1572522991eff459b66b409c82de5da3bbdd978610acb51b2ffb26fc45aa4a11"
+    }
+   ]
+  }
+ ],
+ "digest": "159d7e5adc0db54b7ad73d68201ac05294d8a408134f6c1acc5ffb528e918b28"
+}

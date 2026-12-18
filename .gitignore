@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.key
+*.pem
+.private/
+__pycache__/
+.DS_Store
+restored.json
+.vercel
+!data/root.pem

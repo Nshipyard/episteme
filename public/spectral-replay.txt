@@ -1,0 +1,34 @@
+Checking detection Detection
+Checking detection Matching
+Checking detection Laws
+Checking detection Extrema
+Checking detection Sharp
+Checking detection Contract
+Checking detection Stability
+Checking detection Visibility
+Checking detection Bodies
+Checking detection Boxes
+Checking detection Laplace
+Checking detection Dyadic
+Checking detection Gapless
+Checking detection Endpoints
+Checking detection Gaussian
+Checking detection Stretched
+Checking detection Interior
+Checking detection ContinuousTests
+Checking detection Examples
+Checking detection Cubic
+Checking detection Contact
+Checking detection Sampling
+Checking detection Future
+Checking detection Observation
+Checking detection NodeRows
+Checking detection LeftNode
+Checking detection Converse
+Checking detection Equality
+Checking detection Boundary
+Checking detection Announcement
+Checking detection Witness
+Checking detection Attainment
+Checked 126 public theorem dependencies together
+Matched detection.json

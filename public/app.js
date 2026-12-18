@@ -1,0 +1,290 @@
+import { validate, template } from "./protocol.js";
+const $ = (id) => document.getElementById(id);
+const inform = (msg) => {
+  $("toast").textContent = msg;
+  setTimeout(() => ($("toast").textContent = ""), 3000);
+};
+function store(form, key) {
+  key = "episteme:" + key;
+  try {
+    for (const [k, v] of Object.entries(
+      JSON.parse(localStorage.getItem(key) || "{}"),
+    ))
+      if (form.elements.namedItem(k)) form.elements.namedItem(k).value = v;
+  } catch {}
+  form.oninput = () => {
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify(Object.fromEntries(new FormData(form))),
+      );
+    } catch {
+      inform("Storage unavailable. Export before leaving.");
+    }
+  };
+  form.onreset = () => {
+    localStorage.removeItem(key);
+    if ($("packet")) $("packet").hidden = true;
+  };
+}
+function download(name, obj) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }),
+  );
+  a.download = name + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+document.querySelectorAll("[data-copy]").forEach(
+  (el) =>
+    (el.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(
+          el.dataset.copy === "module"
+            ? location.href
+            : el.dataset.copy === "url"
+              ? location.origin + location.pathname
+              : $(el.dataset.copy).innerText,
+        );
+        inform("Copied");
+      } catch {
+        inform("Select the text and copy manually.");
+      }
+    }),
+);
+const author = $("author");
+if (author) {
+  store(author, "draft");
+  author.onsubmit = (e) => e.preventDefault();
+  $("loadDraft").onchange = async (e) => {
+    try {
+      const f = e.target.files[0];
+      if (!f || f.size > 200000) throw Error();
+      const v = JSON.parse(await f.text());
+      const keys = Object.keys(values());
+      if (
+        v.version !== 1 ||
+        keys.some(
+          (k) => typeof v[k] !== "string" || v[k].length > $(k).maxLength,
+        )
+      )
+        throw Error();
+      if (
+        Object.values(values()).some(Boolean) &&
+        !confirm("Replace the local draft?")
+      )
+        return;
+      for (const k of keys) $(k).value = v[k];
+      author.dispatchEvent(new Event("input"));
+      render();
+      $("packet").focus();
+    } catch {
+      inform("Choose an exported Episteme packet.");
+    }
+  };
+  const values = () => Object.fromEntries(new FormData(author));
+  function render() {
+    const v = values();
+    $("packet").hidden = false;
+    $("previewTitle").textContent = v.question || "What needs checking?";
+    $("previewScope").textContent = v.assumptions || "Assumptions unspecified";
+    $("previewBody").textContent = [v.argument, v.step, v.conclusion, v.source]
+      .filter(Boolean)
+      .join("\n\n");
+    const missing = [
+      "argument",
+      "step",
+      "conclusion",
+      "assumptions",
+      "question",
+    ].filter((k) => !v[k].trim());
+    $("missing").textContent = missing.length
+      ? "Still needed — " + missing.join(", ")
+      : "Ready for a private first read.";
+  }
+  author.addEventListener("input", () => {
+    if (!$("packet").hidden) render();
+  });
+  $("preview").onclick = () => {
+    render();
+    $("packet").focus();
+  };
+  $("export").onclick = () =>
+    download("episteme-private", {
+      version: 1,
+      ...values(),
+      status: "No review yet",
+    });
+  $("selectStep").onclick = () => {
+    const a = $("argument"),
+      s = a.value.slice(a.selectionStart, a.selectionEnd);
+    if (!s) return inform("Select text in the argument first.");
+    $("step").value = s;
+    author.dispatchEvent(new Event("input"));
+    $("step").focus();
+  };
+  $("sample").onclick = () => {
+    if (
+      Object.values(values()).some(Boolean) &&
+      !confirm("Replace this local draft with the example?")
+    )
+      return;
+    Object.entries({
+      argument:
+        "Let x be real. Cancel the radical with the square to get √(x²) = x.",
+      assumptions: "x is real",
+      step: "Cancel the radical with the square.",
+      conclusion: "√(x²) = x",
+      question: "Does this step require x ≥ 0?",
+      source: "",
+    }).forEach(([k, v]) => ($(k).value = v));
+    author.dispatchEvent(new Event("input"));
+    render();
+  };
+}
+if ($("search")) {
+  const q = $("search"),
+    filter = $("filter"),
+    params = new URLSearchParams(location.search);
+  q.value = params.get("q") || "";
+  const corpus = await fetch("/corpus.json").then((r) => r.json());
+  let limit = 25;
+  const display = () => {
+    let count = 0,
+      needle = q.value.trim().toLowerCase(),
+      group = filter.value;
+    const match = (s) =>
+      needle.split(/\s+/).every((w) => s.toLowerCase().includes(w));
+    document.querySelectorAll("[data-search]").forEach((el) => {
+      el.hidden =
+        !!(group && group !== el.dataset.group) || !match(el.dataset.search);
+      if (!el.hidden) count++;
+    });
+    $("papers").replaceChildren();
+    const rows =
+      group && group !== "index"
+        ? []
+        : corpus.filter(([id]) =>
+            match(id.replaceAll("-", " ") + " OpenAI Math"),
+          );
+    for (const [id, , files, n] of rows.slice(0, limit)) {
+      let a = document.createElement("a");
+      a.className = "result";
+      a.href = $("papers").dataset.base + encodeURIComponent(id);
+      a.textContent = id.replaceAll("-", " ");
+      const meta = document.createElement("small");
+      meta.textContent = `OpenAI Math · ${files} TeX files · ${n} candidate blocks · source only ↗`;
+      a.append(meta);
+      $("papers").append(a);
+    }
+    $("count").textContent =
+      count + rows.length
+        ? `${count} review questions · ${rows.length} source records`
+        : "No matches. Try a shorter term or clear the filter.";
+    $("more").hidden = rows.length <= limit;
+  };
+  q.oninput = filter.onchange = () => {
+    limit = 25;
+    display();
+  };
+  $("more").onclick = () => {
+    limit += 25;
+    display();
+  };
+  display();
+}
+if ($("notes")) store($("notes"), location.pathname + ":notes");
+if ($("task")) {
+  const b = JSON.parse($("task").textContent);
+  let current;
+  const form = $("reply");
+  if (form) {
+    store(form, b.id + ":reply");
+    function invalidate() {
+      $("saveReport").hidden = true;
+      current = null;
+      $("feedback").textContent = "";
+    }
+    form.addEventListener("input", invalidate);
+    form.addEventListener("reset", invalidate);
+    document.querySelector('a[href="#response"]').onclick = () => {
+      $("response").open = true;
+    };
+    $("recorded-evidence").ontoggle = () => {
+      if ($("recorded-evidence").open) {
+        form.elements.exposure.value = "prior results seen";
+        form.dispatchEvent(new Event("input"));
+      }
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const r = {
+        ...template(b),
+        ...Object.fromEntries(
+          [...new FormData(form)].filter(([, v]) => v.trim()),
+        ),
+      };
+      const issue = validate(b, r);
+      $("feedback").textContent =
+        issue || "Ready to save. This report stays on your device.";
+      if (!issue) {
+        current = r;
+        $("saveReport").hidden = false;
+      }
+    };
+    $("saveReport").onclick = () => {
+      if (current) download(b.id + "-report", current);
+    };
+  }
+  if ($("file")) {
+    $("file").onchange = async (e) => {
+      const file = e.target.files[0];
+      current = null;
+      $("reportText").textContent = "";
+      try {
+        if (!file || file.size > 65536)
+          throw Error("Select a JSON file up to 64 KiB.");
+        const r = JSON.parse(await file.text());
+        const issue = validate(b, r);
+        if (issue) throw Error(issue);
+        current = r;
+        $("reportText").textContent = JSON.stringify(r, null, 2);
+        $("feedback").textContent =
+          "Valid format and target. Local preview only. No submission made.";
+      } catch (err) {
+        $("feedback").textContent = "Rejected. " + err.message;
+      }
+    };
+  }
+}
+if ($("modules")) {
+  const { files } = await fetch("/modules.json").then((r) => r.json());
+  const pick = $("moduleName");
+  for (const name of Object.keys(files)) pick.add(new Option(name, name));
+  function show() {
+    const name = decodeURIComponent(location.hash.slice(1));
+    pick.value = Object.hasOwn(files, name) ? name : "Main";
+    const file = files[pick.value],
+      links = $("imports");
+    links.replaceChildren();
+    const source = $("moduleSource");
+    source.href =
+      source.dataset.base + pick.value.replaceAll(".", "/") + ".lean";
+    $("external").textContent = file.external.length
+      ? "Outside this folder — " + file.external.join(", ")
+      : "No direct external imports detected.";
+    for (const dep of file.imports) {
+      const a = document.createElement("a");
+      a.href = "#" + dep;
+      a.textContent = dep;
+      a.className = "result";
+      links.append(a);
+    }
+    if (!file.imports.length)
+      links.textContent = "No further imports detected in this folder.";
+  }
+  pick.onchange = () => (location.hash = pick.value);
+  window.addEventListener("hashchange", show);
+  show();
+}

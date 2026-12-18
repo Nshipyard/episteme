@@ -1,0 +1,20 @@
+{
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean": "9fcbdf5ebefc2b3849913cb93220111d56baeba4327edfbb77da23c555aebad5",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Statement.lean": "e4e30674fa2b3015934005aca55ea947761f2c80c0433fcbd8fb7be56793bedd",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/CriticalLine.lean": "77724450f7bd4de13e81e3258996828e0c8967abdbe434e40406e011ea2b36c2",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean": "9e4edf41d6745ca24693d9a79e38f342c0e2f15a8b98701cb77e338aac629b29",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Main.lean": "23444311623eb72449419735aeb1d6774aa220879badca0ac7b92a5a4570a463",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Gain.lean": "46722111434dec1e7558c57aea7eb2a853d55672e22a4a041dc9dd196e52239f",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Main.lean": "a02b65ccc5412be8379802379a292eac89649653d9400ed49a77da23c67349b9",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Bits/Statement.lean": "c48631508aee2841c6c8854a3c4337cc12488c7b7f16d39ac97b38094b23fe64",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Statement.lean": "80b87848d7090fcc6bd2a7927c71ed15f8541e6cb2fd805077cdaa3fbb567354",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Statement.lean": "df5ab7266bf62890e47eb3c8f8ba051342b2e40267a0b5403205913d093e85e0",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Transfer/Statement.lean": "2a35c2bd4f39c723cd4e1dcacbb050a3a9cfd41736dc12b1d0fd80eac2540713",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Transfer/Main.lean": "4a6235df8c26d51cd1a06069fb855cb5d9711d2ff424b09bf81377d7826db20d",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Statement.lean": "ec92e3c39d3990d7eef1c8025610ef0feaca3ae214aa5b16fa86b310f13c1192",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Statement.lean": "7d2a22fc1094299351048f28a354ba257f7f2f6878accf172b6378862b867b6d",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Select/Statement.lean": "5a9232a1c575502d75d6062afdda9af50b9ebd54cbe121e41558527245c04fb7",
+  "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Round/Statement.lean": "2c0f2f2770d4d9f965d1ac2cbd35af4be628ac11db4748c13aea6302eae4ca2d",
+  "https://github.com/Nshipyard/preprint/blob/ea9fbebc98874db99532ae8abb44e03e35bc4a0f/preprints/spectral-detection/lean/Announcement.lean": "00f8fae66b65a429d5877fc914b921e58d173951367dc91fe01295100aa129fc",
+  "https://github.com/Nshipyard/preprint/blob/ea9fbebc98874db99532ae8abb44e03e35bc4a0f/preprints/spectral-detection/lean/Cubic.lean": "06f3b17a980ef7f9968205bf480a7b2e822ce5d18ffc8ae250208e6150aecf59"
+}

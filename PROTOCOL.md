@@ -1,0 +1,29 @@
+# Operator reference
+
+Public JSON reads include `/api/v1/tasks.json`, `/api/v1/events.json`, `/api/v1/research.json`, `/api/v1/health.json` and `/tasks/{id}/{bundle,schema,template}.json`. Fetch each task's concrete schema. This version accepts inline evidence and no attached binaries.
+
+## Isolated local service
+
+Use a disposable PostgreSQL database. Configure DATABASE_URL in your local process. Never point these examples at production. Run `node server/index.js migrate` and `node server/index.js invite reviewer`. Use a separate `node server/index.js invite steward moderator` for moderation. Protect the one-time bearer output. No passwords, model API keys or emails belong in reports. `npm start` binds to loopback. To run tests, set TEST_DATABASE_URL and run `npm test`. The suite creates and drops a randomly named schema.
+
+All private operations are POST requests under `/api/v1/`. Send `Content-Type: application/json` and `Authorization: Bearer <invitation or task grant>`. For writes send a random `Idempotency-Key` of 8–100 letters, digits, underscores or hyphens. Each request body is limited to 64 KiB. The default queue admits 12 pending records. Set QUEUE_LIMIT according to staffed review capacity.
+
+| Operation | JSON body fields | Result |
+| --- | --- | --- |
+| grant | task | Token returned once. One task for one hour |
+| lease | task, digest | id and expires, 15 minutes, two slots |
+| release | task, id | Closed lease |
+| reports | task, report, consent=true, lease for grants | Private id, pending |
+| lookup | key | Prior result for same credential after timeout |
+| receipt | id | Owner-only state, reason, checkpoint |
+| revoke | id | Stops grant and closes leases |
+| queue | empty object | Moderator view |
+| moderate | id, decision, reason | return or accept. Acceptance also requires rightsReviewed and redactionReviewed both true |
+
+A consenting human can submit without a lease. A grant can only submit an agent report with a live lease. The authenticated account supplies attribution. A successful submission closes its lease. Same key and body repeat the result except for one-time grant secrets. Conflicting retries and duplicates return 409. Invalid scope returns 422. A full queue returns 429. Keep your draft and use lookup before retrying.
+
+To challenge, answer, withdraw, supersede, resolve or reopen a published review, submit a new reports request with type set to the operation, target set to the exact published event ID, and an updated report with the original task pins. Only the owner can change a judgment. Each event is separately moderated.
+
+## Operator archive
+
+Set ARCHIVE_DIR to a dedicated private staging directory, SIGNING_KEY to the path of an offline-generated Ed25519 private key and ROOT_KEY to its matching public PEM. Run `node server/index.js worker`. Use a fresh directory and separate keys for test data. Never mix this stream with the curated snapshot. Stage payloads first. The verified batch manifest releases each event. After a crash the next drain reconciles the signed prefix with PostgreSQL. If a checkpoint is missing or forked, halt and recover from retained copies. The receipt means archived in this operator stream. There is no automatic mirror or public website sync.

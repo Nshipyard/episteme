@@ -1,0 +1,5962 @@
+{
+ "root": "Main",
+ "reachable": 630,
+ "files": {
+  "Activation.Arch.Bose": {
+   "sha256": "40f241951a0d6fc31462fbdc3c16257413f168b0e03507ae6052fa6d76e8c1c3",
+   "imports": [
+    "Price.ProductFormula",
+    "Pressure.Bose.Press",
+    "Activation.Arch.Summable",
+    "Activation.Arch.ProductFormula",
+    "Pressure.Bose.Coeff"
+   ],
+   "external": []
+  },
+  "Activation.Arch.ProductFormula": {
+   "sha256": "3996c3b7a98c2e0866f0c407eafb3e5d0ae53408e888fed70c1467f971dda380",
+   "imports": [
+    "Price.ProductFormula",
+    "Pressure.Sector.Defs",
+    "Price.View.Push",
+    "Activation.Arch.Word",
+    "Pressure.Sector.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Arch.Sensor": {
+   "sha256": "9d774fa67c065a525bb927e480ab04a8f6fb6982691310ba95398cfd6baa3122",
+   "imports": [
+    "Activation.Sensor.Defs",
+    "Activation.Sample",
+    "Activation.Arch.Bose"
+   ],
+   "external": []
+  },
+  "Activation.Arch.Summable": {
+   "sha256": "a0ff009972978d72cc3a9d21e368cd8c739c565ee9a5683623bfbc6334b86b1e",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Shared.MvPolynomial.Norm",
+    "Mathlib.Analysis.SpecificLimits.Normed",
+    "Mathlib.Analysis.Complex.Exponential"
+   ]
+  },
+  "Activation.Arch.Word": {
+   "sha256": "24c9d000b6388a1a47793f03dc804a7d39535a309046dc978ac47a13aa197241",
+   "imports": [
+    "Price.ProductFormula",
+    "Price.Arch",
+    "Activation.Arch.Summable"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.Product"
+   ]
+  },
+  "Activation.Extraction.Amplify": {
+   "sha256": "dd07071b004d90a20e7d54de19f879b1576952891d239c844fdb134027401c9d",
+   "imports": [
+    "Activation.Extraction.Box",
+    "Activation.Extraction.Tent",
+    "Activation.MaskPrice.Kernels",
+    "Activation.Sensor.Defs",
+    "Activation.Extraction.Interpolate",
+    "Activation.MaskPrice.API",
+    "Label.CenteredPrice"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Box": {
+   "sha256": "ef7f2779c3e5308f9df0cfd350423482da5caf9a77ed9781704fac4b3b3bc1e4",
+   "imports": [
+    "Primes.Digit.Defs",
+    "Primes.Digit.Box"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Cap": {
+   "sha256": "1b25ae27d6acd342cbeb44b64d1c8fccdfc2f359d39966ff8b2290a0e2e560b0",
+   "imports": [
+    "Pressure.Mask.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Cover": {
+   "sha256": "311388b8b9b69356ae88381901e3692bd8c677fe95cd2045b7a8e7f9c49370c8",
+   "imports": [
+    "Activation.Sensor.Tent"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Decode": {
+   "sha256": "7c06db387b4f9aca7c6558fb37399744b02e76f7aaf4dcfe289c7bc729889b9a",
+   "imports": [
+    "Pressure.Sector.Law",
+    "Price.View.Pure"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Final": {
+   "sha256": "1ec8b32a0ff15771951083513a28818e818c738206a4ea83578d736693e5efd7",
+   "imports": [
+    "Activation.Extraction.Statement",
+    "Activation.Sensor.Law",
+    "Pressure.Mask.Law",
+    "Activation.Extraction.Amplify",
+    "Activation.Extraction.Residue",
+    "Activation.MaskPrice.Join",
+    "Price.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Interpolate": {
+   "sha256": "a4120c8aa114f6f0925f453da4fb36e99a5e1c94a2c5824d69823cbd76f20fdf",
+   "imports": [],
+   "external": [
+    "Mathlib.LinearAlgebra.Lagrange"
+   ]
+  },
+  "Activation.Extraction.Reduction": {
+   "sha256": "016a7daa3a1c5dc546a62467da277853114dea2cbfe0ae0f03002debac9d9cd9",
+   "imports": [
+    "Pressure.Bose.Pricing"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Residue": {
+   "sha256": "6c6c9d40b49b0da7c6d270cc92b3fa12ef69499f137428f8609607a02d86c76f",
+   "imports": [
+    "Activation.Extraction.Reduction",
+    "Activation.MaskPrice.Basic",
+    "Price.Geometry.Axis",
+    "Activation.MaskPrice.Change",
+    "Activation.MaskPrice.Read",
+    "Pressure.Bose.TapPL",
+    "Reflection.FrobRead.MaskPrice",
+    "Pressure.Bose.Dominance"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Statement": {
+   "sha256": "7d2a22fc1094299351048f28a354ba257f7f2f6878accf172b6378862b867b6d",
+   "imports": [
+    "Activation.Extraction.Cover",
+    "Activation.Extraction.Reduction",
+    "Activation.Sensor.Defs",
+    "Activation.Sample",
+    "Comparison.Gain"
+   ],
+   "external": []
+  },
+  "Activation.Extraction.Tent": {
+   "sha256": "b0c3de9fc4ca7815feb051821b1a2a2bbaad760fe1e327a99209021fcdac5442",
+   "imports": [
+    "Activation.Extraction.Cap",
+    "Activation.Extraction.Cover",
+    "Activation.Sensor.Mask",
+    "Pressure.Mask.Read",
+    "Price.View.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Gain.Bend": {
+   "sha256": "bd9d867321d7c6daddbc314ec08f35dffff9c7ea46ee3ec8a7384bb5c6e61165",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Activation.Gain.Final": {
+   "sha256": "a05cac3f66099b1d07764625b9d791f5f57925b4e91150df2778ff5754470a59",
+   "imports": [
+    "Activation.Gain.Thermal",
+    "Pressure.Exchange.Law",
+    "Pressure.Mask.Law",
+    "Activation.Gain.PathPressure",
+    "Activation.Gain.VTagLift",
+    "Activation.Gain.Global",
+    "Activation.MaskPrice.Basic",
+    "Activation.MaskPrice.Change",
+    "Pressure.Mask.Reindex"
+   ],
+   "external": []
+  },
+  "Activation.Gain.Global": {
+   "sha256": "bdef507edda0fac1742b6a78c1af35fd5cb2774e5f2eff564fec1ece4367b88f",
+   "imports": [
+    "Activation.Gain.Thermal",
+    "Activation.Gain.Variation",
+    "Activation.Gain.Perturb"
+   ],
+   "external": []
+  },
+  "Activation.Gain.Path": {
+   "sha256": "765cc77a475d999f1ce94abb83de881c4af5f6f74be3de8f7f32ad45d834a4c9",
+   "imports": [
+    "Pressure.Mask.Apply",
+    "Pressure.Measure.Defs",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Gain.PathPressure": {
+   "sha256": "a25a82f1eaaf52927309606fc53faa247bbb65ddb22cedbe6e5c630dd5b6b587",
+   "imports": [
+    "Activation.Gain.Path",
+    "Pressure.Mask.Law",
+    "Pressure.Mask.Reindex"
+   ],
+   "external": []
+  },
+  "Activation.Gain.Perturb": {
+   "sha256": "329b348071dc7aa4e91b8033e8991bc0d4dc6d9d1bc65bbbdd6f8209dac6ba7f",
+   "imports": [
+    "Activation.Gain.Window",
+    "Activation.Gain.Bend"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Activation.Gain.Statement": {
+   "sha256": "ec92e3c39d3990d7eef1c8025610ef0feaca3ae214aa5b16fa86b310f13c1192",
+   "imports": [
+    "Activation.Gain.Window",
+    "Activation.Gain.VTag",
+    "Activation.Sensor.Law",
+    "Primes.Dirichlet"
+   ],
+   "external": []
+  },
+  "Activation.Gain.Thermal": {
+   "sha256": "d3d3ed2855d1306a13f5112113224824b741c4642b1a26a5afa2c83f6675934f",
+   "imports": [
+    "Activation.Gain.Statement"
+   ],
+   "external": []
+  },
+  "Activation.Gain.VTag": {
+   "sha256": "e1951c0e6cb8973b9c640db3b9ffd1eba8863a53236baf1fc34f3219d4a89811",
+   "imports": [
+    "Activation.Gain.Path",
+    "Pressure.Tag.Defs",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Gain.VTagLift": {
+   "sha256": "8659572e5d0eadf73940235d2531f983157e9f2000283a26c707e190d2b9720a",
+   "imports": [
+    "Activation.Gain.VTag",
+    "Pressure.Tag.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Gain.Variation": {
+   "sha256": "fed5cbd081ff4f76207b912bbe9fc5d137fd34b9f55536ea919c5ddd545931db",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.Convex.Deriv",
+    "Mathlib.Analysis.Calculus.Rademacher"
+   ]
+  },
+  "Activation.Gain.Window": {
+   "sha256": "3af259fb5ac6c7ed46c9abe20649600cca55a20972f881df5ae316c2960e225d",
+   "imports": [
+    "Activation.Sensor.Tent"
+   ],
+   "external": []
+  },
+  "Activation.High.Batch": {
+   "sha256": "1af5aca9edac635491fe8f0a76f2128c91b639b95aba921f9b4f19117a0c65d1",
+   "imports": [
+    "Activation.LogInterval"
+   ],
+   "external": []
+  },
+  "Activation.High.Bridge": {
+   "sha256": "72f0e5ad254012dca7552fdd5da793da24b3b9c660f06aa5ca691b5f1efc63b0",
+   "imports": [
+    "Activation.High.Statement",
+    "Activation.Gain.Statement",
+    "Activation.High.Install",
+    "Activation.High.Places",
+    "Activation.High.ScheduleProof",
+    "Activation.High.Tents",
+    "Activation.Low.Frob",
+    "Activation.Gain.VTagLift"
+   ],
+   "external": []
+  },
+  "Activation.High.Eligible": {
+   "sha256": "fe56fd10a51d92d0fcf2567d08930025aab90edacfdabec94bfb88bf8278f2bd",
+   "imports": [
+    "Activation.Sensor.Defs",
+    "Activation.Gain.VTag",
+    "Activation.Low.Local",
+    "Primes.Frob",
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Activation.High.Install": {
+   "sha256": "2fc1971375bfe4e425477f1fd291ba9c3f2d26f987a25963b6ba77b73121b970",
+   "imports": [
+    "Activation.High.Batch",
+    "Activation.Extraction.Cover"
+   ],
+   "external": []
+  },
+  "Activation.High.Parameters": {
+   "sha256": "6564c7021ca16572877afd24067ef6a98a5cca038a96d5a0cad75b80d78340a7",
+   "imports": [
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Activation.High.Places": {
+   "sha256": "186c94cd767f630da5f457e7d8b1ef0f6cc2e46621a0b485de9830c23094a722",
+   "imports": [
+    "Primes.Band",
+    "Primes.Frob"
+   ],
+   "external": []
+  },
+  "Activation.High.Propagate": {
+   "sha256": "63a1435b3b5554ffd65ad2f5d4e4ba4588c9ac7658b3548f2d25f9ca5952a151",
+   "imports": [
+    "Activation.High.Schedule",
+    "Activation.High.Repeat"
+   ],
+   "external": []
+  },
+  "Activation.High.Repeat": {
+   "sha256": "b5556ccf46b2d38a4b4fbaa5e7b6238288f129d4574318f9cd67da57cc33cde8",
+   "imports": [
+    "Activation.High.Batch"
+   ],
+   "external": []
+  },
+  "Activation.High.Schedule": {
+   "sha256": "d01e468b2a93522e1f4db6518f4b24acd2d26cafe7dadae4e0d5ea98752672a5",
+   "imports": [
+    "Activation.High.Batch",
+    "Activation.High.Parameters"
+   ],
+   "external": []
+  },
+  "Activation.High.ScheduleProof": {
+   "sha256": "d9c928080a312f07ce981ac84baeced384668f01f6321e9c849c092260ec3038",
+   "imports": [
+    "Activation.High.Schedule",
+    "Activation.High.Seed",
+    "Activation.High.Propagate"
+   ],
+   "external": []
+  },
+  "Activation.High.Seed": {
+   "sha256": "7b40a24f89564f94faefa3f46c57ec070ad0fc30c4fbdf1abed391e638c26d72",
+   "imports": [
+    "Activation.High.Schedule",
+    "Activation.High.Repeat"
+   ],
+   "external": []
+  },
+  "Activation.High.Statement": {
+   "sha256": "80b87848d7090fcc6bd2a7927c71ed15f8541e6cb2fd805077cdaa3fbb567354",
+   "imports": [
+    "Activation.High.Eligible",
+    "Activation.High.Parameters",
+    "Activation.Extraction.Cover",
+    "Activation.Sensor.Law",
+    "Primes.Chebotarev",
+    "Primes.Excess"
+   ],
+   "external": []
+  },
+  "Activation.High.Tents": {
+   "sha256": "ce5c49e57f2bab582226b2a2be58804005f5333b8a3fafe0217848064c2952ce",
+   "imports": [
+    "Activation.High.Batch",
+    "Activation.Gain.Window",
+    "Activation.Extraction.Cover",
+    "Activation.Low.Near"
+   ],
+   "external": []
+  },
+  "Activation.Holds": {
+   "sha256": "8389a1711b26f4fc07c83ba542846a1e95ec3adfb484caa15f4b53750058edb7",
+   "imports": [
+    "Label.Holds",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Activation.LogInterval": {
+   "sha256": "d827b062507ae517f8dcc04ac7229fb5a776b0e45010227e13f897454c5e727f",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Activation.Low.Accounts": {
+   "sha256": "fe7782dc842b39322d6101ec9d69abedcd5d14602f8198bc9e22b61835a8a43b",
+   "imports": [
+    "Activation.Low.Allowance",
+    "Comparison.LowSignal",
+    "Angular.Width"
+   ],
+   "external": []
+  },
+  "Activation.Low.Allowance": {
+   "sha256": "ca1f4703ae105488ba83382b55757ca9d6a2daa12266107664185be636ce453e",
+   "imports": [
+    "Activation.Low.Net",
+    "Angular.Radial"
+   ],
+   "external": []
+  },
+  "Activation.Low.Dilation": {
+   "sha256": "93378e4e2a023fe1a1e6656e11d2cf02ab173c622c64a5405041055a3e3b78fc",
+   "imports": [
+    "Activation.Transfer.Defs"
+   ],
+   "external": []
+  },
+  "Activation.Low.Expense": {
+   "sha256": "9b3fb8c353dcdbd70a00338afcc3a453bc3452940f1b2b88bdb4828f90c5b643",
+   "imports": [
+    "Activation.Low.Accounts",
+    "Activation.Low.Reach",
+    "Activation.Sensor.Law",
+    "Price.View.Cost",
+    "Pressure.Mask.Law",
+    "Activation.MaskPrice.Basic",
+    "Pressure.Mask.Envelope",
+    "Pressure.Measure.Radial",
+    "Activation.Sensor.Read",
+    "Activation.Holds",
+    "Pressure.Bose.TapPL"
+   ],
+   "external": []
+  },
+  "Activation.Low.Final": {
+   "sha256": "944172a1e5bcceb0f93c1b254ddcdd4c573c50515aaf4d7050535b58a9c6cb1b",
+   "imports": [
+    "Activation.Low.Statement",
+    "Activation.Transfer.Statement",
+    "Pressure.Mask.Law",
+    "Activation.Low.Expense",
+    "Activation.Low.Test"
+   ],
+   "external": []
+  },
+  "Activation.Low.Frob": {
+   "sha256": "4dc7480c8f9ad6623131441616bcd3996ca893d5cff1f1c06aa8d6fb84aa9a53",
+   "imports": [
+    "Activation.Low.Local",
+    "Activation.Sensor.Read",
+    "Pressure.Tag.Defs",
+    "Primes.Frob"
+   ],
+   "external": []
+  },
+  "Activation.Low.Local": {
+   "sha256": "9388c3e9e5e7600f9f5634fc7f561477b50d69bcb72f69f34a2e209f3524ee4e",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.Value"
+   ]
+  },
+  "Activation.Low.Near": {
+   "sha256": "3e9efcde3d8ada7cefc97554f9b7ab38dbb5001964492a4ea73e01f8cbeb010d",
+   "imports": [
+    "Activation.LogInterval",
+    "Activation.Sensor.Tent"
+   ],
+   "external": []
+  },
+  "Activation.Low.Net": {
+   "sha256": "f97fb9fde8cdeeedd961967260aebd9be920d4f4bf32def3bee71669191292ab",
+   "imports": [
+    "Activation.Low.Near",
+    "Activation.Low.Tune",
+    "Primes.Band"
+   ],
+   "external": []
+  },
+  "Activation.Low.Reach": {
+   "sha256": "c1577809c972b1ad4e611a2726c8daeb592fc2bf9aea259762c0d90a17df70b8",
+   "imports": [
+    "Activation.Low.Net",
+    "Activation.Extraction.Cover",
+    "Comparison.LowSignal"
+   ],
+   "external": []
+  },
+  "Activation.Low.Statement": {
+   "sha256": "df5ab7266bf62890e47eb3c8f8ba051342b2e40267a0b5403205913d093e85e0",
+   "imports": [
+    "Activation.Sensor.Law",
+    "Activation.Extraction.Cover",
+    "Activation.High.Eligible",
+    "Comparison.Gain"
+   ],
+   "external": []
+  },
+  "Activation.Low.Test": {
+   "sha256": "2dfdff54c546f4b4fa8198e3aad94a68dd1fadd1af8d24baf2c710947f207b8d",
+   "imports": [
+    "Activation.Low.Frob",
+    "Activation.Low.Reach",
+    "Activation.Transfer.Profile",
+    "Comparison.Gain",
+    "Activation.Holds",
+    "Activation.Low.Dilation"
+   ],
+   "external": []
+  },
+  "Activation.Low.Tune": {
+   "sha256": "98d5837f8edca70168ff5efebfd903ad6a5c6bc488acbc7e7455e29a9e423fd7",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Exp"
+   ]
+  },
+  "Activation.MaskPrice.API": {
+   "sha256": "b855e24e28112066dc99f9efc34fb6708878d678106242bf0d7e34f928b0fcea",
+   "imports": [
+    "Activation.MaskPrice.Basic",
+    "Activation.MaskPrice.Read",
+    "Pressure.Mask.Envelope"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Basic": {
+   "sha256": "d6f0cdcd9ff2f77350d93ecff40856cd86997e9f5c654feb3b7705f3f6b34480",
+   "imports": [
+    "Activation.MaskPrice.Defs",
+    "Pressure.Mask.Law",
+    "Pressure.Mask.Compare"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Change": {
+   "sha256": "51000b8480dd64003b07861201fb7172539a9fb16525ca89a1d06d99978b0f4f",
+   "imports": [
+    "Activation.MaskPrice.Defs",
+    "Pressure.Bose.Law",
+    "Pressure.Bose.Coeff"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Convex": {
+   "sha256": "2ace63748661f233a6c09cb2f12a04e67e9d00a1e860e1568c72d0ae8a9343db",
+   "imports": [
+    "Activation.MaskPrice.Defs",
+    "Pressure.Mask.Law",
+    "Pressure.Mask.Affine",
+    "Activation.MaskPrice.Basic"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Defs": {
+   "sha256": "ee82e4b6744d855f515530e6262875493a7bc0994538ad543c0a7722978bf362",
+   "imports": [
+    "Pressure.Mask.Defs"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Join": {
+   "sha256": "c73261aa27dd4dc3ad14b2c1b87fc7fe0fdb0149de656ba7b8e07be80116a228",
+   "imports": [
+    "Price.View.Basic"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Kernels": {
+   "sha256": "db61081ba22d81460fb8b37ef1e7b42fda1e6f3333e72e8dc11696619d69a03d",
+   "imports": [
+    "Activation.MaskPrice.Product",
+    "Activation.Extraction.Decode",
+    "Pressure.Bose.Coeff",
+    "Label.CenteredPrice"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "Activation.MaskPrice.Product": {
+   "sha256": "0e059b08e16c129dece9b45cbb812c6a27d9c5911c4def1aaa8576f0f25f20d8",
+   "imports": [
+    "Activation.MaskPrice.Basic",
+    "Activation.MaskPrice.Change",
+    "Pressure.Mask.Reindex",
+    "Label.CenteredPrice"
+   ],
+   "external": []
+  },
+  "Activation.MaskPrice.Read": {
+   "sha256": "7f666004d53b7ba52bc08bedd4d0cbfd94ced11e94b68c08fa5013ff0c5ccb6e",
+   "imports": [
+    "Activation.MaskPrice.Defs",
+    "Pressure.Mask.Embedding",
+    "Pressure.Mask.Read"
+   ],
+   "external": []
+  },
+  "Activation.Sample": {
+   "sha256": "b477a3c1905770f590a0f59ca2dd229a2df88bbfc79eed28622628692807a0e4",
+   "imports": [
+    "Activation.Low.Local",
+    "Price.ProductFormula",
+    "Pressure.Bose.Pricing"
+   ],
+   "external": []
+  },
+  "Activation.Sensor.Defs": {
+   "sha256": "a162f0e05b04aabcb8152037ecec5ed7e5a7ed9b9bfcc79b189696ad0ae1be08",
+   "imports": [
+    "Activation.Sensor.Mask",
+    "Activation.MaskPrice.Defs"
+   ],
+   "external": []
+  },
+  "Activation.Sensor.Law": {
+   "sha256": "d361f1248f2d996d41f25ec905a33dd7b6717f4d0683efa22907c788efa6bab4",
+   "imports": [
+    "Activation.Sensor.Defs",
+    "Activation.Sample",
+    "Primes.Digit.Defs"
+   ],
+   "external": []
+  },
+  "Activation.Sensor.Mask": {
+   "sha256": "c08b29f0b57c7f456eccadd6900037782fcc7db57700224e9f02e57b4dcf91a7",
+   "imports": [
+    "Activation.Sensor.Tent",
+    "Pressure.Mask.Basic",
+    "Price.Geometry.Axis"
+   ],
+   "external": []
+  },
+  "Activation.Sensor.ProductFormula": {
+   "sha256": "099b3a8f4516192e9dd74ad50d8e83dbde765cbc96bf372cb4f3c1948b9b97aa",
+   "imports": [
+    "Activation.Sensor.Law",
+    "Pressure.Mask.Law",
+    "Pressure.Bose.Basic",
+    "Pressure.Mask.Integrable",
+    "Primes.Digit.Width",
+    "Activation.MaskPrice.API",
+    "Activation.MaskPrice.Convex",
+    "Activation.Sensor.Read",
+    "Activation.Arch.Sensor"
+   ],
+   "external": []
+  },
+  "Activation.Sensor.Read": {
+   "sha256": "97d8262e96ae6d5fa1770db5944fd8fc7838701ab751c5bcd9e3885bfa7e6709",
+   "imports": [
+    "Activation.Sensor.Defs",
+    "Activation.MaskPrice.Read"
+   ],
+   "external": []
+  },
+  "Activation.Sensor.Tent": {
+   "sha256": "cb6c74af2561b40774d8640f19439638cb687f9fec0679a7eccbe2be25b87b50",
+   "imports": [],
+   "external": [
+    "Mathlib.Topology.Instances.Real.Lemmas",
+    "Mathlib.Topology.Order.Lattice",
+    "Mathlib.Tactic.Linarith"
+   ]
+  },
+  "Activation.Statement": {
+   "sha256": "e4e30674fa2b3015934005aca55ea947761f2c80c0433fcbd8fb7be56793bedd",
+   "imports": [
+    "Comparison.Gain",
+    "Primes.Chebotarev",
+    "Primes.Excess"
+   ],
+   "external": []
+  },
+  "Activation.Theorem": {
+   "sha256": "68c72d345caed5034b458d86eed3049a88334340269d9d0bcc2e7a735719cb09",
+   "imports": [
+    "Activation.Statement",
+    "Pressure.Theorem",
+    "Activation.Sensor.ProductFormula",
+    "Activation.Gain.Final",
+    "Activation.Transfer.Main",
+    "Activation.Low.Final",
+    "Activation.High.Bridge",
+    "Activation.Extraction.Final",
+    "Price.Residue",
+    "Price.Global",
+    "Primes.Digit.Basic",
+    "Primes.FrobAPI",
+    "Label.Restriction"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Cell": {
+   "sha256": "0f3387c453b02c6e9a244a9097b8c047cb89b4aaad4548641ff749051d48daf7",
+   "imports": [
+    "Pressure.Bose.TapPL",
+    "Activation.Transfer.Gap",
+    "Activation.Transfer.Compactness"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Compactness": {
+   "sha256": "7f8ba491591327508f112e5bf3d69fdc7b348d056fd53576e9da047cf1292d6f",
+   "imports": [
+    "Activation.Transfer.Raw",
+    "Activation.Transfer.Ulim"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Defs": {
+   "sha256": "6d0c4fa48576b3afefe49d1c9c51d341596bdf68389e5ac12d1cdaf6310ac25a",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price",
+    "Mathlib.Topology.Instances.EReal.Lemmas"
+   ]
+  },
+  "Activation.Transfer.Gap": {
+   "sha256": "984f118085b155eb45f60e7133eadaeca0af3be7dd57838d6427cd0bad7ff9bb",
+   "imports": [
+    "Pressure.Tag.Basic",
+    "Activation.Transfer.Raw",
+    "Activation.Transfer.Profile"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Main": {
+   "sha256": "4a6235df8c26d51cd1a06069fb855cb5d9711d2ff424b09bf81377d7826db20d",
+   "imports": [
+    "Activation.Transfer.Statement",
+    "Activation.Transfer.Pools"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Momentum": {
+   "sha256": "447b92a0a03ee30fc2ec2edaa3de7239e502edf18d4c03f4e97fefb75585359d",
+   "imports": [
+    "Activation.Transfer.Defs"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Pools": {
+   "sha256": "a1701b7a7a84580ecbf61e70c67d5109766042d23b51f75ec85701a9f7ef7255",
+   "imports": [
+    "Activation.Transfer.Wall",
+    "Activation.Gain.Path"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Profile": {
+   "sha256": "e502de45fd29f82fa9236fbbd93982aa4d99d3913402ef2a4cd3284bc80c52cd",
+   "imports": [
+    "Activation.Transfer.Momentum",
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Raw": {
+   "sha256": "ef445279f5d3841a9bead8ebd655281898b8a68ab12637034faa500a32367768",
+   "imports": [
+    "Activation.Transfer.Momentum"
+   ],
+   "external": [
+    "Mathlib.RingTheory.Ideal.Quotient.Operations"
+   ]
+  },
+  "Activation.Transfer.SpectralAlgebra": {
+   "sha256": "75923b4a3a38f702fa4b9c0a0ebfec4fff690a89c359c8068d0b23662af9d5c1",
+   "imports": [
+    "Activation.Transfer.Momentum"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Statement": {
+   "sha256": "2a35c2bd4f39c723cd4e1dcacbb050a3a9cfd41736dc12b1d0fd80eac2540713",
+   "imports": [
+    "Activation.Gain.VTag",
+    "Activation.Transfer.Profile"
+   ],
+   "external": []
+  },
+  "Activation.Transfer.Ulim": {
+   "sha256": "71e4f7412e5bc9b5181fa4a486d47950daaa52a38853b6ef73d4f4a2c97ceb8b",
+   "imports": [],
+   "external": [
+    "Mathlib.Topology.Compactness.Compact"
+   ]
+  },
+  "Activation.Transfer.Wall": {
+   "sha256": "81e15d3a4a41552759dc1107297ec0a9b73759453b35bcaf9b84b6d45d99c0b0",
+   "imports": [
+    "Activation.Transfer.Cell",
+    "Pressure.Mask.Approx",
+    "Pressure.Mask.Read",
+    "Pressure.Measure.Radial",
+    "Angular.Radial"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Integral.DominatedConvergence"
+   ]
+  },
+  "Angular.Basic": {
+   "sha256": "2d6df951311e4cd1a7088d9ea3ca20ca0fd77b20acd52d91b17fd0490ec788c2",
+   "imports": [
+    "Angular.Defs"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls"
+   ]
+  },
+  "Angular.Defs": {
+   "sha256": "3552633effbab987d4787812660af682d7ef4a5b2878022f36bb31eab4f07667",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price",
+    "Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace",
+    "Mathlib.MeasureTheory.Constructions.HaarToSphere"
+   ]
+  },
+  "Angular.Gaussian": {
+   "sha256": "7ca40f9d47235f9f629d62986ed5f742151f7cde445daa9efe439a8833b16d06",
+   "imports": [
+    "Angular.Polar"
+   ],
+   "external": [
+    "Mathlib.Probability.Distributions.Gaussian.Multivariate",
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform",
+    "Mathlib.MeasureTheory.Integral.Gamma"
+   ]
+  },
+  "Angular.Polar": {
+   "sha256": "b8b8aff1a41b367fd9c6ff0d4cf89142b1a49817216b2bee5684564a85e7e02e",
+   "imports": [
+    "Angular.Basic"
+   ],
+   "external": []
+  },
+  "Angular.Radial": {
+   "sha256": "6102db83fe7a2efe9c267b8b64d717525906834738bf297a72a0533e35478404",
+   "imports": [
+    "Angular.Polar"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals"
+   ]
+  },
+  "Angular.Transform": {
+   "sha256": "9e14f98e733531f738118eac7643bc7af8fd8a95499831f6f9eb88e4586e2de9",
+   "imports": [
+    "Angular.Polar"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Measure.Haar.NormedSpace"
+   ]
+  },
+  "Angular.Width": {
+   "sha256": "6b80cb82dbed06f2bb4f74c8d0028124999a9c63f2f07a21bebde5240312d5c9",
+   "imports": [
+    "Angular.Basic",
+    "Angular.Gaussian"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Defs",
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "Clock.Bits.Chunks": {
+   "sha256": "59960352163c47556e2d74fa6b8eadf7899d8e9fd6b8fb0ab62b688fa4ab843c",
+   "imports": [
+    "Clock.Params"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Bits.Expansion": {
+   "sha256": "74ce21b508995f77080fdd6a1e01bb69d67ad988b470a58d75d6bbc010e17217",
+   "imports": [
+    "Primes.Digit.Defs",
+    "Primes.Digit.Coord"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Bits.Result": {
+   "sha256": "88fa27b2579478925d320e7e559c0b0ce7c2aa8af8ebd5d27bb217aa0d8bdcde",
+   "imports": [
+    "Clock.Bits.Statement",
+    "Clock.Bits.Chunks",
+    "Clock.Bits.Expansion",
+    "Comparison.LowBudget",
+    "Comparison.Charge",
+    "Label.CenteredPrice",
+    "Price.Geometry.Width",
+    "Primes.BandOps",
+    "Primes.Digit.Residue"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Bits.Statement": {
+   "sha256": "c48631508aee2841c6c8854a3c4337cc12488c7b7f16d39ac97b38094b23fe64",
+   "imports": [
+    "Clock.Params",
+    "Comparison.LowSignal",
+    "Price.View.Cost"
+   ],
+   "external": []
+  },
+  "Clock.Digit": {
+   "sha256": "8c9165dcf85ded82c66c4ac02f1467aeccb8270fac7180381729646b42c2c00a",
+   "imports": [
+    "Comparison.DigitCircuit",
+    "Read.FiniteRead",
+    "Reflection.Fan.Splitting",
+    "Resonance.Contract",
+    "Clock.Upgrade.Finish",
+    "Clock.JobTheorem",
+    "Clock.Bits.Result"
+   ],
+   "external": []
+  },
+  "Clock.Formula.API": {
+   "sha256": "4a9e6b6215e27823e2d20983aa54efd4ae9e0e906bab4a76e7d450a68a914853",
+   "imports": [
+    "Clock.Formula.Expr",
+    "Clock.Params",
+    "Clock.Window.API"
+   ],
+   "external": []
+  },
+  "Clock.Formula.Assemble": {
+   "sha256": "ccd0b43dce2ef2704b5a5f375411f23c2bd9c6527e24ffcfcd965975449acee1",
+   "imports": [
+    "Clock.Formula.API",
+    "Clock.Window.Definitions",
+    "Clock.Formula.Packed"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Formula.Expr": {
+   "sha256": "17b07e1821d0061705b2bfeab1e4390f63e3f838380bbb45ec0aecf3b0d82faf",
+   "imports": [],
+   "external": [
+    "Mathlib.Data.Matrix.Basis"
+   ]
+  },
+  "Clock.Formula.Packed": {
+   "sha256": "af34a71da88688d703f1d225750c8ae4281e59aaa8cc4e2e959e59c86e986a90",
+   "imports": [
+    "Clock.Formula.Rep",
+    "Clock.Window.Definitions",
+    "Clock.Window.Counting",
+    "Clock.Window.Newton"
+   ],
+   "external": []
+  },
+  "Clock.Formula.Rep": {
+   "sha256": "7441013469fbd8822df04b7c0f46e3bb42f18a27b8003a2647acf9fb587bd498",
+   "imports": [
+    "Clock.Formula.Expr",
+    "Clock.Params",
+    "Clock.Window.API"
+   ],
+   "external": []
+  },
+  "Clock.Formula.Theorem": {
+   "sha256": "643dcaade359ce794a9249a12140c131d5b9986bbefea1ffcbe4174d315fd17e",
+   "imports": [
+    "Clock.Formula.API",
+    "Clock.Window.Template",
+    "Clock.Formula.Assemble"
+   ],
+   "external": []
+  },
+  "Clock.Geometry.Frame": {
+   "sha256": "de892c0ce9f99a35f039a5d9775444295491e7cd7ffc6af24af7a30c404c3e15",
+   "imports": [
+    "Resonance.Seed.Sector",
+    "Clock.Params",
+    "Price.Geometry.Axis"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Geometry.Grid": {
+   "sha256": "6b3f3124eafbba89956e19aeff81af14b95341ffa06acadb9097773592497ae3",
+   "imports": [
+    "Clock.Geometry.Frame",
+    "Reflection.Fan.Basic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl",
+    "Mathlib.Topology.UnitInterval"
+   ]
+  },
+  "Clock.Geometry.Motion": {
+   "sha256": "e39fc1821ea2b1e02c7ebd63639bdc59d0050bde3012bd00b6b5c1e145312157",
+   "imports": [
+    "Clock.Geometry.Grid"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Geometry.Peel": {
+   "sha256": "1b6087c5ae2f20abf4fb2c0c9c2b7b653e35b7cb6be405f4b87e3cd0c35b2e9e",
+   "imports": [
+    "Reflection.Fan.Tree",
+    "Clock.Geometry.Grid",
+    "Clock.Peel.Geometry"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Geometry.Rigid": {
+   "sha256": "d7d604c085209c03c39d8ce2fd0118b62696d305b17fe00eb980a4affe682bd8",
+   "imports": [
+    "Activation.Transfer.Defs",
+    "Clock.Geometry.RigidBase"
+   ],
+   "external": []
+  },
+  "Clock.Geometry.RigidBase": {
+   "sha256": "5a2a2773e9cd4e84c8c9cadd9846f32da3a9001f952bde8d891e74c62579eab7",
+   "imports": [],
+   "external": [
+    "Mathlib.LinearAlgebra.FiniteDimensional.Defs",
+    "Mathlib.Topology.Instances.EReal.Lemmas",
+    "Mathlib.Topology.Algebra.Module.FiniteDimension"
+   ]
+  },
+  "Clock.Geometry.Scene": {
+   "sha256": "cd9cb7eb6ed22aa261ae9be842b341218b34f6fb3b49a32900bffd65517aef16",
+   "imports": [
+    "Clock.Pitch",
+    "Clock.Tag.Speed",
+    "Clock.Geometry.Rigid",
+    "Resonance.Seed.Endpoint",
+    "Reflection.Fan.Tree"
+   ],
+   "external": []
+  },
+  "Clock.Geometry.Theorem": {
+   "sha256": "927fac595465d3023937d55a49f7986f8ca86689266f66295b3f6856b5dc498c",
+   "imports": [
+    "Clock.Geometry.Scene",
+    "Clock.Peel.Geometry",
+    "Clock.Geometry.Peel",
+    "Clock.Geometry.Transfer",
+    "Resonance.Seed.EndpointStable"
+   ],
+   "external": []
+  },
+  "Clock.Geometry.Transfer": {
+   "sha256": "ae3bc3e0c82cc745f7eaddf919f26c4a974f0afb2fc775006c4fc22929b2874a",
+   "imports": [
+    "Reflection.Fan.Tree",
+    "Clock.Geometry.Motion",
+    "Clock.Geometry.Rigid",
+    "Clock.Tag.Speed"
+   ],
+   "external": []
+  },
+  "Clock.Integer.Estimates": {
+   "sha256": "055ce08959d3d1af93e79ac5d971bc7ec1630221f66b4e1757b36e5184a2e649",
+   "imports": [
+    "Clock.Formula.API"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Integer.Realization": {
+   "sha256": "a922e1f95681d95f135091992969364d5830515ecfc9db0d7d950db86576fd4d",
+   "imports": [
+    "Clock.Formula.API",
+    "Clock.Integer.Run",
+    "Reflection.Fan.Splitting",
+    "Clock.Integer.Estimates",
+    "Primes.Digit.Width",
+    "Resonance.Birth.Can"
+   ],
+   "external": []
+  },
+  "Clock.Integer.Run": {
+   "sha256": "58091f53c895bb9ab983d8608563dcb455f973a2cd6b3e3605d854044f66097f",
+   "imports": [
+    "Clock.Formula.Expr"
+   ],
+   "external": []
+  },
+  "Clock.Job": {
+   "sha256": "499fb20e11af70b52fa55539096062c5fc2a2dec081bcf1efcb1da87c22a87c0",
+   "imports": [
+    "Clock.Pitch",
+    "Clock.Window.API",
+    "Label.Holds",
+    "Primes.Digit.Defs"
+   ],
+   "external": []
+  },
+  "Clock.JobPeel": {
+   "sha256": "45347c12b9e24683e01269868f941635fb02e87820f4d1e139c87a557d39a25d",
+   "imports": [
+    "Clock.Job",
+    "Read.Certificates"
+   ],
+   "external": []
+  },
+  "Clock.JobSuccess": {
+   "sha256": "d8b2a197747d2ad632f7a1c60bb05720db57409446284084b26ebcae6a715bc4",
+   "imports": [
+    "Clock.JobTag",
+    "Clock.JobPeel",
+    "Resonance.Birth.Defs"
+   ],
+   "external": []
+  },
+  "Clock.JobTag": {
+   "sha256": "3ec1135c126f8e83dd6dc46dea1452ac862d56acc89e62c086cc0f970975815c",
+   "imports": [
+    "Clock.Job",
+    "Resonance.Seed.Endpoint",
+    "Comparison.CoreTest"
+   ],
+   "external": []
+  },
+  "Clock.JobTheorem": {
+   "sha256": "1b34dce6aff2f7d7903d48b1b0778e6a68d1d2a6a69b60b00ef3890436f0b96e",
+   "imports": [
+    "Clock.JobSuccess",
+    "Reflection.Fan.Splitting",
+    "Clock.Formula.Theorem",
+    "Clock.Geometry.Theorem",
+    "Clock.Integer.Realization",
+    "Clock.Peel.Job",
+    "Clock.Tag.Job",
+    "Reflection.Fan.Tree",
+    "Resonance.Birth.Can"
+   ],
+   "external": []
+  },
+  "Clock.Params": {
+   "sha256": "deb8239a882473e5b6a4d97aa5dc35460262488d6703293a197b00caf1d0ddfb",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.Complex.Exponential"
+   ]
+  },
+  "Clock.Peel.Geometry": {
+   "sha256": "ba512aa063a98a74be149c345292d0a265ac1a874e3bf136fac48304ad140719",
+   "imports": [
+    "Clock.Params"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Clock.Peel.Job": {
+   "sha256": "e2e5e680521ca55fef409ae89ba36d617256a3673c8dcfe7df3cd94627115f63",
+   "imports": [
+    "Clock.JobPeel",
+    "Clock.Formula.API",
+    "Clock.Peel.Geometry",
+    "Clock.Integer.Run",
+    "Clock.Peel.Propagate",
+    "Read.Polytope"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Peel.Propagate": {
+   "sha256": "a1e3656a4027e798f465147a35bc18c2b40bbf0c66ca5124fd52f651d61abd11",
+   "imports": [
+    "Clock.Peel.Geometry",
+    "Clock.Integer.Run",
+    "Clock.Window.API",
+    "Read.Certificates"
+   ],
+   "external": []
+  },
+  "Clock.Pitch": {
+   "sha256": "0eb2f6fabe4fbc0962b7bfb29e69b80dc09c30f8f586a64b5f31f3cd897040ee",
+   "imports": [
+    "Clock.Params",
+    "Resonance.Seed.Sector",
+    "Price.Geometry.Cell"
+   ],
+   "external": []
+  },
+  "Clock.Tag.Compare": {
+   "sha256": "1c125e73a74fcecd174667f1957730c4b9efff3c7602baf9b087cc55bdf12c9f",
+   "imports": [
+    "Clock.Tag.Correction",
+    "Clock.Integer.Run"
+   ],
+   "external": []
+  },
+  "Clock.Tag.Correction": {
+   "sha256": "494415ca8aec33feeeebdd8379b5a74819a00acb292663c9116d615630ed9798",
+   "imports": [
+    "Clock.Tag.Grades",
+    "Clock.Formula.API"
+   ],
+   "external": []
+  },
+  "Clock.Tag.Cuts": {
+   "sha256": "c77df9e216e5299c87b602321a7c30274c8bad7384f30d4ec1e5c5d14e9c5f8e",
+   "imports": [
+    "Activation.Transfer.Defs"
+   ],
+   "external": [
+    "Mathlib.LinearAlgebra.Matrix.Module"
+   ]
+  },
+  "Clock.Tag.Grades": {
+   "sha256": "f63781325ec85909b04a1ec4159c8e9fe624edafdad18fdc7b0286c37d01832a",
+   "imports": [
+    "Clock.Tag.Cuts",
+    "Clock.Tag.Speed",
+    "Clock.Window.API",
+    "Activation.Transfer.SpectralAlgebra"
+   ],
+   "external": []
+  },
+  "Clock.Tag.Job": {
+   "sha256": "8a5f3fc23d84b4ff54719b3bd7d8654191478f5b067fc993632846d34db4256c",
+   "imports": [
+    "Clock.JobTag",
+    "Clock.Geometry.Scene",
+    "Clock.Integer.Run",
+    "Clock.Formula.API",
+    "Clock.Tag.Compare",
+    "Reflection.Fan.Spectral",
+    "Resonance.Seed.RigidSupport"
+   ],
+   "external": []
+  },
+  "Clock.Tag.Speed": {
+   "sha256": "7775d393916dbd91033670dd976268b992eb32cb3064bcc823ceb065168c197f",
+   "imports": [
+    "Activation.Transfer.Defs",
+    "Clock.Params"
+   ],
+   "external": []
+  },
+  "Clock.Upgrade.Finish": {
+   "sha256": "4e41d1b103e8cf965609535b56b1816cb83d83fa564b5826d61739285e2a9aac",
+   "imports": [
+    "Comparison.DigitCircuit",
+    "Read.FiniteRead",
+    "Clock.Bits.Statement",
+    "Clock.JobSuccess",
+    "Resonance.Contract",
+    "Clock.Upgrade.Merge",
+    "Label.CenteredPrice",
+    "Resonance.Seed.Saturation",
+    "Resonance.Birth.Can",
+    "Resonance.Birth.Ops",
+    "Resonance.Seed.Basic"
+   ],
+   "external": []
+  },
+  "Clock.Upgrade.Merge": {
+   "sha256": "92fc7351d134a4e524907a369afb0fef4eecc8acc42e28af1516a74e7fcfde9e",
+   "imports": [
+    "Clock.Upgrade.Packet",
+    "Comparison.DigitCircuit",
+    "Price.View.Basic",
+    "Activation.Transfer.SpectralAlgebra"
+   ],
+   "external": []
+  },
+  "Clock.Upgrade.Packet": {
+   "sha256": "1cb2fccc2216640440fef0464a7e7b74d09c2683c1583484e1f899e679d348ca",
+   "imports": [
+    "Clock.Bits.Statement",
+    "Clock.JobSuccess",
+    "Clock.Upgrade.Sizing",
+    "Comparison.TagTest",
+    "Resonance.Seed.Bank",
+    "Primes.Digit.Residue",
+    "Price.View.Basic",
+    "Activation.Transfer.SpectralAlgebra"
+   ],
+   "external": []
+  },
+  "Clock.Upgrade.Sizing": {
+   "sha256": "61a9665ff32c3a454787e7e4eb3458c1ca246ca894726ad89db72875b694076a",
+   "imports": [
+    "Clock.Job",
+    "Comparison.DigitIndex",
+    "Primes.Digit.Basic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Clock.Window.API": {
+   "sha256": "bbb3db1056b82d8f876ff9d96abd7dcbe1f2adf1dfa7f00747ac52b8d31715d0",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Group.Subgroup.Defs",
+    "Mathlib.Data.Fintype.Sum",
+    "Mathlib.Data.Fintype.Option",
+    "Mathlib.Data.Matrix.Mul",
+    "Mathlib.Basic.Real.Basic"
+   ]
+  },
+  "Clock.Window.Cancellation": {
+   "sha256": "7b10da4a26b7564e86c1d13bffc20bf064727af8b8f1b3c8675ca3f1f7370dfa",
+   "imports": [
+    "Clock.Window.Slope"
+   ],
+   "external": []
+  },
+  "Clock.Window.Counting": {
+   "sha256": "6a1f26dde92f30c9651f249ea435c0cb1c8d4c6407c877ba7b8d33ef91ece5b7",
+   "imports": [
+    "Clock.Window.Definitions"
+   ],
+   "external": []
+  },
+  "Clock.Window.Credit": {
+   "sha256": "7146c0c562e9a5e9c9881c98a20d16fcf99f206d07b323c53157acd1eed27dc6",
+   "imports": [
+    "Clock.Window.Cancellation"
+   ],
+   "external": []
+  },
+  "Clock.Window.Definitions": {
+   "sha256": "3561d8e37b5bb114eb270e16eb51534fc87e16c46af47eae3d4d75fc730c88a7",
+   "imports": [
+    "Clock.Window.Series",
+    "Clock.Window.API"
+   ],
+   "external": []
+  },
+  "Clock.Window.Newton": {
+   "sha256": "e44b36c0eae5b53acfde74a8af2939c5cfbeba5c6223135c84c6cab83d755136",
+   "imports": [
+    "Clock.Window.Definitions"
+   ],
+   "external": [
+    "Mathlib.Tactic.NoncommRing"
+   ]
+  },
+  "Clock.Window.Series": {
+   "sha256": "d25d8b19a006f7016123bb0c5edfbe38dd3ce931c724e7e5fe8f3a7e2b86c2c4",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.BigOperators.Ring.Multiset",
+    "Mathlib.Algebra.Ring.Pi",
+    "Mathlib.Algebra.BigOperators.Group.List.Lemmas"
+   ]
+  },
+  "Clock.Window.Slope": {
+   "sha256": "3f19603f3993a0c4cefb22c16a2e36c0a2560151adea1c5f67cfabd276b66505",
+   "imports": [
+    "Clock.Window.Newton"
+   ],
+   "external": [
+    "Mathlib.Algebra.GradedMonoid",
+    "Mathlib.Algebra.Group.Submonoid.BigOperators"
+   ]
+  },
+  "Clock.Window.Span": {
+   "sha256": "c23a1656bc64edab4966cafe8765879131695ed5961bab411a4d3b05e6b14fd0",
+   "imports": [
+    "Clock.Window.Credit"
+   ],
+   "external": [
+    "Mathlib.Algebra.Group.Subgroup.Lattice"
+   ]
+  },
+  "Clock.Window.Template": {
+   "sha256": "7958720b88ca51a5e13aebc21aaa33a79f458757c4f70e895e378025fd632e0c",
+   "imports": [
+    "Clock.Window.Definitions",
+    "Clock.Window.Span",
+    "Clock.Window.Counting"
+   ],
+   "external": []
+  },
+  "Comparison.Aperture": {
+   "sha256": "d388f728a80fca4b21e801a075ab215a44732d8ae7456ebdd68eb72e76062310",
+   "imports": [
+    "Angular.Defs"
+   ],
+   "external": []
+  },
+  "Comparison.ApertureMass": {
+   "sha256": "e44b8de932664a40f2e7d4a7fc291b14bc40642b9f5866f0a9f88222d743b8ff",
+   "imports": [
+    "Comparison.Aperture",
+    "Angular.Basic",
+    "Angular.Width",
+    "Price.Geometry.Axis"
+   ],
+   "external": []
+  },
+  "Comparison.Charge": {
+   "sha256": "2b6b697bd12ba23bef3f5756ed99dda7fefda0029b252f366c03065a34a288e1",
+   "imports": [
+    "Comparison.LowSignal",
+    "Price.Geometry.Width"
+   ],
+   "external": []
+  },
+  "Comparison.CoreTest": {
+   "sha256": "102f341bd618d5d47f5b89c12d5ea91630339bb3e83768db14a145426be5c68c",
+   "imports": [
+    "Activation.Transfer.Defs",
+    "Label.Holds"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.NumberField.Basic"
+   ]
+  },
+  "Comparison.CriticalLine": {
+   "sha256": "77724450f7bd4de13e81e3258996828e0c8967abdbe434e40406e011ea2b36c2",
+   "imports": [
+    "Primes.Target",
+    "Activation.Statement"
+   ],
+   "external": []
+  },
+  "Comparison.DigitCircuit": {
+   "sha256": "2ac236021464dd1d4d31ae2ba687d602229a7561572ba5c940176ef73a4b3525",
+   "imports": [
+    "Comparison.TagTest",
+    "Comparison.Saturation",
+    "Read.Certificates"
+   ],
+   "external": []
+  },
+  "Comparison.DigitIndex": {
+   "sha256": "6f8cd5d05d25fd9abe0fd49ddd921e6f47bc1e56274843638a95718cb9b4225a",
+   "imports": [
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Comparison.Frame": {
+   "sha256": "4a4fff8eaeb6bfa040cd1cd8818cae5ff1c815b01c52255e08d885c06987fb3d",
+   "imports": [
+    "Comparison.Aperture",
+    "Comparison.Gain",
+    "Read.Mask"
+   ],
+   "external": []
+  },
+  "Comparison.FrameExistence": {
+   "sha256": "32937e1c741f3b4c142dab9781ffc1d1c66d28e5a4418247c3631da3f59ab7ce",
+   "imports": [
+    "Comparison.Frame",
+    "Comparison.ApertureMass",
+    "Activation.Transfer.Momentum",
+    "Clock.Geometry.Rigid",
+    "Price.Geometry.Width"
+   ],
+   "external": []
+  },
+  "Comparison.Gain": {
+   "sha256": "9e4edf41d6745ca24693d9a79e38f342c0e2f15a8b98701cb77e338aac629b29",
+   "imports": [
+    "Comparison.TagTest",
+    "Price.View.Cost"
+   ],
+   "external": []
+  },
+  "Comparison.LowBudget": {
+   "sha256": "7c17c0a5ba45c335da79b7909d1be425bf09f98995b469b9717c26174995cf90",
+   "imports": [
+    "Comparison.LowSignal",
+    "Angular.Width"
+   ],
+   "external": []
+  },
+  "Comparison.LowSignal": {
+   "sha256": "0a601de7bb625198bf9ca765c188e82d8f8b80e18c9a6e392d621357c8759722",
+   "imports": [
+    "Primes.Digit.Defs",
+    "Primes.Band",
+    "Price.Geometry.Cell",
+    "Label.Holds"
+   ],
+   "external": []
+  },
+  "Comparison.Saturation": {
+   "sha256": "062e5c3240a4fc8fce47dd76f0585975a45520fc4668d28f3aa3e8f0c3045673",
+   "imports": [
+    "Primes.Digit.Defs",
+    "Read.Cost",
+    "Comparison.Aperture",
+    "Comparison.DigitIndex"
+   ],
+   "external": []
+  },
+  "Comparison.TagTest": {
+   "sha256": "80f5061116c7a40489eaa8028672cd51cad64165bbee225c59961dfb475bf011",
+   "imports": [
+    "Comparison.CoreTest",
+    "Comparison.LowSignal",
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Comparison.UnboundedGain": {
+   "sha256": "d8a886b620ec627cffb284705d04d6716963a34a67515c7150755c2cded54c2a",
+   "imports": [
+    "Comparison.DigitCircuit",
+    "Comparison.Gain",
+    "DigitSum.UnboundedGain",
+    "Read.FreeCost",
+    "Clock.Digit",
+    "Resonance.Pulse",
+    "Reflection.Fan.Theorem"
+   ],
+   "external": []
+  },
+  "DedekindZeta": {
+   "sha256": "45f951ebc93ff5a5e93ef2ed32d8628095dd736c38eea74e28b9e46b50f7b3da",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.Meromorphic.NormalForm",
+    "Mathlib.NumberTheory.NumberField.DedekindZeta"
+   ]
+  },
+  "DigitSum.Carry": {
+   "sha256": "af6f23e8453f17c3cf06aedaa5d2f3186ece821aafab70833427a72ad21a906b",
+   "imports": [
+    "DigitSum.Invariant",
+    "Read.FiniteRead",
+    "Comparison.FrameExistence",
+    "Comparison.ApertureMass",
+    "Label.CenteredPrice",
+    "Activation.Transfer.SpectralAlgebra",
+    "Primes.Digit.Box",
+    "Primes.Digit.Residue"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "DigitSum.Diagonal": {
+   "sha256": "a56312c605223cb3d856067a41340fb12af1a942c842713c8155b64f4ca0d2fc",
+   "imports": [
+    "DigitSum.Invariant",
+    "Read.FiniteRead",
+    "Read.Representation",
+    "Label.CenteredPrice",
+    "Activation.Transfer.SpectralAlgebra",
+    "Primes.Digit.Residue",
+    "Price.Geometry.Width"
+   ],
+   "external": []
+  },
+  "DigitSum.Estimates": {
+   "sha256": "3728b76fc1aae9198b550d5ebf0241cfb019d90a591bb0cc4878ad52a6625d98",
+   "imports": [
+    "Comparison.DigitIndex",
+    "Primes.Digit.Defs",
+    "Primes.Digit.Basic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "DigitSum.ExactSequence": {
+   "sha256": "92b5784e48a334af31bd580c8eaaaa06c3518d325cd01d1e61e144e5930e1787",
+   "imports": [
+    "Read.FiniteRead",
+    "Label.CenteredPrice"
+   ],
+   "external": []
+  },
+  "DigitSum.Invariant": {
+   "sha256": "3257c1c80ce10fc843c95a69535c7085b891a428a4389ee43e4a580c916542cf",
+   "imports": [
+    "Comparison.Frame",
+    "DigitSum.Estimates",
+    "Read.Cost",
+    "Primes.Digit.Basic"
+   ],
+   "external": []
+  },
+  "DigitSum.Successor": {
+   "sha256": "ebd4650609e05c6fd1ff972a51dc8bdfc37c4f1ada82b16537c35a401352de29",
+   "imports": [
+    "DigitSum.Invariant",
+    "Comparison.DigitCircuit",
+    "Read.FiniteRead",
+    "DigitSum.ExactSequence",
+    "DigitSum.Triangular",
+    "Comparison.ApertureMass",
+    "Read.Representation",
+    "Read.Soundness",
+    "Read.CostComparison",
+    "Label.CenteredPrice",
+    "Activation.Transfer.SpectralAlgebra",
+    "Primes.Digit.Residue"
+   ],
+   "external": []
+  },
+  "DigitSum.Triangular": {
+   "sha256": "f18b59d970413b31e0a80a41b9332772c7625d6295119a839008d40282981fe4",
+   "imports": [
+    "Read.FiniteRead",
+    "Label.MaskCost",
+    "Read.CostComparison",
+    "Read.Representation"
+   ],
+   "external": []
+  },
+  "DigitSum.UnboundedGain": {
+   "sha256": "18801a42870c0d7e565f62065f0ca2135c8c02d714cb31e4034fb1ed299d2805",
+   "imports": [
+    "Comparison.DigitCircuit",
+    "Comparison.Gain",
+    "Read.FiniteRead",
+    "DigitSum.Diagonal",
+    "DigitSum.Successor",
+    "DigitSum.Carry"
+   ],
+   "external": []
+  },
+  "FormalConjectures": {
+   "sha256": "9eca27cc991c58d9c2209d55107703ffbc1cf7b3ab8732252624ca6dc91b7ec0",
+   "imports": [
+    "Main"
+   ],
+   "external": [
+    "Mathlib",
+    "OAI.NumberTheory.Transcendence.Arith.Place.QBot",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.Mero"
+   ]
+  },
+  "HolomorphicIntegral": {
+   "sha256": "9ba4be8354279f7907a0168d45a5dab11f312e428de76a08877ee394a86ff5d9",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.Complex.Schwarz",
+    "Mathlib.MeasureTheory.Integral.DominatedConvergence"
+   ]
+  },
+  "LFunction.Artin": {
+   "sha256": "ae4243a5f6b5ed9b7b6b6f6ff158982967fb744d0aac1c09b37f69c4bee6b1a5",
+   "imports": [
+    "LFunction.Nonvanishing",
+    "LFunction.EulerFactors",
+    "LFunction.ArtinScalars",
+    "LFunction.Galois"
+   ],
+   "external": [
+    "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
+    "OAI.NumberTheory.Transcendence.Arith.Local.FiniteLevel",
+    "Mathlib.LinearAlgebra.Charpoly.ToMatrix"
+   ]
+  },
+  "LFunction.ArtinScalars": {
+   "sha256": "7655045cefd968bafccea2f522d5ad4a29d4a675eb1b398ccb0192ffcd0f0173",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Artin.Rank",
+    "Mathlib.LinearAlgebra.Charpoly.BaseChange",
+    "Mathlib.RingTheory.Flat.Basic"
+   ]
+  },
+  "LFunction.ClassFieldTheory": {
+   "sha256": "b9b90dc0b37ddd311949586367675e31998af7907a8c6952f3bcef2768a0a44b",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Spec",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Reciprocity",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Existence",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Lower",
+    "OAI.NumberTheory.Transcendence.Arith.Cyclo.Auxiliary",
+    "OAI.NumberTheory.Transcendence.Arith.Prime.Chebotarev"
+   ]
+  },
+  "LFunction.CriticalStrip": {
+   "sha256": "e80408eba6e4694ff14354c554a190feab8ed64592c68eb6f8ce426b58c49e12",
+   "imports": [
+    "Rational",
+    "LFunction.Uniqueness",
+    "LFunction.Orders",
+    "LFunction.ClassFieldTheory",
+    "LFunction.Hecke",
+    "LFunction.Artin",
+    "Zeta.Trivial"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory",
+    "OAI.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation"
+   ]
+  },
+  "LFunction.EulerFactors": {
+   "sha256": "355d9aae7e8486e7421c2a902f40fbcf10be491a6465fbdfb039b0f311139e74",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.Meromorphic.NormalForm",
+    "Mathlib.FieldTheory.Galois.IsGaloisGroup",
+    "Mathlib.NumberTheory.NumberField.AdeleRing",
+    "Mathlib.RepresentationTheory.Invariants",
+    "Mathlib.RingTheory.Frobenius"
+   ]
+  },
+  "LFunction.FinitePlace": {
+   "sha256": "99ad6ea09e916d27196f50a35552d4c1ad3421aca84c964925a7232389dd9c59",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas"
+   ]
+  },
+  "LFunction.Galois": {
+   "sha256": "139889a7fe3a45ce731d4b06629ef77e1ac582091f8b4201dbeed57b2ae0f2c7",
+   "imports": [
+    "LFunction.FinitePlace"
+   ],
+   "external": [
+    "Mathlib.FieldTheory.Galois.IsGaloisGroup",
+    "Mathlib.RingTheory.Frobenius",
+    "OAI.NumberTheory.Transcendence.Arith.Relative"
+   ]
+  },
+  "LFunction.Hecke": {
+   "sha256": "390a87c009d9e295ef791b7aae1632760f72ab63d00a9ecc235436840ee5f383",
+   "imports": [
+    "LFunction.Nonvanishing",
+    "LFunction.EulerFactors",
+    "LFunction.FinitePlace"
+   ],
+   "external": [
+    "Mathlib.Topology.MetricSpace.ProperSpace.Lemmas",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.HeckeNorm"
+   ]
+  },
+  "LFunction.Nonvanishing": {
+   "sha256": "f62e13a51ed962a34a10d652a4a42f12592be140b5c5e741a8d0ca872343cb69",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Artin.Complex",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.L"
+   ]
+  },
+  "LFunction.Orders": {
+   "sha256": "c03553aaf4168d09944c1924b4176299fc6889b006b20c1c46831a8ef776d185",
+   "imports": [
+    "LFunction.Nonvanishing"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Spec",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Field",
+    "OAI.NumberTheory.Transcendence.Arith.Artin.AnalyticLead"
+   ]
+  },
+  "LFunction.Uniqueness": {
+   "sha256": "b5fa3019c3d0d77335cfe143b43b55c205f5e917285579a9912e6f56675fd721",
+   "imports": [
+    "LFunction.EulerFactors"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.Mero"
+   ]
+  },
+  "Label.Cell": {
+   "sha256": "ee16b1a0cef1d46d003038a1c0c801b3e8bde0ac26d575dffd90878effe4e2c4",
+   "imports": [
+    "Label.Holds",
+    "Price.Geometry.Base"
+   ],
+   "external": []
+  },
+  "Label.CenteredPrice": {
+   "sha256": "60461cc277d6f0883cc3fceeac77a4b1fed6651f0331fc7fa8024c58ee2ddeab",
+   "imports": [
+    "Price.View.API",
+    "Price.View.Sum"
+   ],
+   "external": []
+  },
+  "Label.Convexity": {
+   "sha256": "5825c506b3d3917b1bfbfdb28ddb6c012b3bd6621f213e9709a516bffea6aab0",
+   "imports": [
+    "Label.CenteredPrice",
+    "Label.Holds",
+    "Price.View.Convex"
+   ],
+   "external": []
+  },
+  "Label.Holds": {
+   "sha256": "b4f16cc05588bc3602a8afcbed4afa1070f1187b9016743b2dba6f5bce15c4b7",
+   "imports": [
+    "Price.View.Defs"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Label.MaskConvexity": {
+   "sha256": "5ab42542a5ca4f77ab9c2f57e34bff9c0d20be32b921a98dc059904a92ea3510",
+   "imports": [
+    "Label.MaskCost",
+    "Label.Convexity"
+   ],
+   "external": [
+    "Mathlib.Analysis.Convex.Continuous"
+   ]
+  },
+  "Label.MaskCost": {
+   "sha256": "ea47bf9ff01fa9bd53edc8357542410077b94997b3c16140d17ac8c648dce00c",
+   "imports": [
+    "Label.ReadEquiv",
+    "Label.CenteredPrice"
+   ],
+   "external": []
+  },
+  "Label.Read": {
+   "sha256": "ba8e4a8cfd37609ad7190c178411356ccae6c4c29b13e6d15a88a346e1726bc0",
+   "imports": [
+    "Label.Holds",
+    "Label.Shares",
+    "Price.View.Cost"
+   ],
+   "external": []
+  },
+  "Label.ReadEquiv": {
+   "sha256": "accf07785d4490ae8268cad6088eb83e141228787186163a0a7d0ba3ea069eca",
+   "imports": [
+    "Label.Read"
+   ],
+   "external": []
+  },
+  "Label.Restriction": {
+   "sha256": "7c069c8fca5aa4051ff59b46cf64890c57ebcdef2d9478df6a9341eb328378b4",
+   "imports": [
+    "Price.View.Cost",
+    "Price.Restrict",
+    "Price.View.Push"
+   ],
+   "external": []
+  },
+  "Label.Reveal": {
+   "sha256": "98dfa58b3b7b1774896767fcbbcc1c185bfab3d66574d6d92f0c395ef557583a",
+   "imports": [
+    "Label.Convexity",
+    "Label.Cell",
+    "Price.Geometry.Width",
+    "Marginal.LocalCost"
+   ],
+   "external": []
+  },
+  "Label.Shares": {
+   "sha256": "1f91191d928cf210c19d6074bc7c9c142bb43a74f572d088c39a8bb46b853a61",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.BigOperators.Finprod",
+    "Mathlib.Basic.Finite.Prod"
+   ]
+  },
+  "Main": {
+   "sha256": "9fcbdf5ebefc2b3849913cb93220111d56baeba4327edfbb77da23c555aebad5",
+   "imports": [
+    "Rational",
+    "Comparison.CriticalLine",
+    "Primes.Theorem",
+    "Primes.Digit.Exists",
+    "Activation.Theorem",
+    "Comparison.UnboundedGain",
+    "LFunction.CriticalStrip"
+   ],
+   "external": []
+  },
+  "Marginal.Bound": {
+   "sha256": "2769259185025a8d495c8eb3b871d65862e5d7d2ef3dd6c970780631d16c48f3",
+   "imports": [
+    "Marginal.LinearView",
+    "Marginal.Kernel",
+    "Marginal.Interpolation",
+    "SpectralPrice.Specialization",
+    "Label.CenteredPrice"
+   ],
+   "external": [
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure"
+   ]
+  },
+  "Marginal.Interpolation": {
+   "sha256": "a40cc01676f830b2384f5d12f0aaf5ec1918aa79a2c55c714b9fc84e63189391",
+   "imports": [
+    "Marginal.Kernel",
+    "Marginal.WittInterpolation"
+   ],
+   "external": [
+    "Mathlib.FieldTheory.IsAlgClosed.Basic",
+    "Mathlib.Data.ZMod.Basic"
+   ]
+  },
+  "Marginal.Kernel": {
+   "sha256": "a140b412f7b453ef8117f8be5f1838ecb2465ee1fd3d2ba1573a8e19ddf698a9",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Polynomial.Eval.Defs",
+    "Mathlib.Data.Fintype.Pi"
+   ]
+  },
+  "Marginal.LinearView": {
+   "sha256": "5626f7d79b9d5b9f80320991f4a2dc3df0a385f41c5d4a1510f51e7791729d60",
+   "imports": [
+    "Price.View.Cost"
+   ],
+   "external": []
+  },
+  "Marginal.LocalCost": {
+   "sha256": "8d8fe488c5470ab5eff95dc3b00fed4975daace8fd10879f700294b996863d31",
+   "imports": [
+    "Price.View.Cost",
+    "SpectralPrice.Reveal",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Marginal.ThirdRead": {
+   "sha256": "f4abf083c58a4bb5f7961ff847fd94f2966ec31acc25849018c479219e4a55d6",
+   "imports": [
+    "Label.Read",
+    "Marginal.Bound",
+    "Label.CenteredPrice",
+    "Label.ReadEquiv"
+   ],
+   "external": [
+    "Mathlib.Data.ZMod.Basic"
+   ]
+  },
+  "Marginal.WittInterpolation": {
+   "sha256": "fbd9159cb42aec7b5156f98d342ac5958b288fd206fb97e6a34e35acccd55f95",
+   "imports": [
+    "Marginal.WittPacking"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Shared.Grid.Mv"
+   ]
+  },
+  "Marginal.WittPacking": {
+   "sha256": "a137252190f8283aab9859144341df375bcda66da2e2e5ac6f2b7325828d3eb8",
+   "imports": [],
+   "external": [
+    "Mathlib.FieldTheory.Finite.GaloisField",
+    "Mathlib.RingTheory.WittVector.Complete",
+    "Mathlib.FieldTheory.IsAlgClosed.Basic"
+   ]
+  },
+  "Pressure.Bose.API": {
+   "sha256": "bf89685789421e914a3ee478b71876221c3d40cbc2567c6b8fc974b1292c1758",
+   "imports": [
+    "Pressure.Bose.Law",
+    "Pressure.Bose.Basic",
+    "Pressure.Bose.Coeff"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Affine": {
+   "sha256": "9858013644a9465dafd9eb3ae832df39099ae2feff3c244f0670e7e6f28240fe",
+   "imports": [
+    "Pressure.Bose.Products",
+    "Pressure.Bose.Face",
+    "Pressure.Bose.API"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Basic": {
+   "sha256": "d22dd60ab7fd28a115866e2c8d8ecbb4885dcf558307ad4a7e365e165bde30ca",
+   "imports": [
+    "Pressure.Bose.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Bridge": {
+   "sha256": "522f0b57ed8edd466e00e047b988e9b575f414a479bdd0629a525d3b080ae1a3",
+   "imports": [
+    "Pressure.Bose.Coeff",
+    "Pressure.Sector.Law",
+    "Price.View.Pure"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Coeff": {
+   "sha256": "d111b05e2c34df63fc8f04102c5db45ec0dbb4df94b6d2bd565eb110bf93c202",
+   "imports": [
+    "Pressure.Bose.Press"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Defs": {
+   "sha256": "290de786b6bc0d4bbfdebb3436a247c08ca963b3a6b52ac2bd1322edc243c69b",
+   "imports": [
+    "Price.View.Defs",
+    "Pressure.PL.Basic",
+    "Pressure.Bose.Signal",
+    "Pressure.Bose.Weight",
+    "Pressure.Bose.Pricing"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Dominance": {
+   "sha256": "6f0763d6e66429663da1d86dadfef4d5f5b6c1a465acd292a3fd08cda5b8ac6f",
+   "imports": [
+    "Pressure.Bose.Coeff",
+    "Pressure.Sector.Rate",
+    "Price.View.Push"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Face": {
+   "sha256": "d5c6a2b8cf6dfbe0a241c7a89d16c770eab6db1a6b855179719c5a8dc52369ee",
+   "imports": [
+    "Pressure.Bose.Bridge"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Gates": {
+   "sha256": "1e1799a4d3d8c384f573abbcbeb0cbc86bcb0600943fa2b5333a58ac9c3bd288",
+   "imports": [
+    "Pressure.Bose.Bridge",
+    "Pressure.Bose.Split"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Increment": {
+   "sha256": "c98d67f1847dfd96bb580244c6a0714bd35ce4ccb91401b55cea3fb72ff407ba",
+   "imports": [
+    "Pressure.Bose.Affine",
+    "Pressure.Bose.Substitute",
+    "Pressure.Bose.API"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Law": {
+   "sha256": "83aa89b7ace586da2cfbfe769b66ccc9f89133b799593bf9ac49d68d46f12930",
+   "imports": [
+    "Pressure.Bose.Press",
+    "Pressure.Bose.Shift",
+    "Pressure.Sector.Law"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Mono": {
+   "sha256": "1124acd9423bd0ddf5af3fd777aaa38397528e7b0090fa1a213d8b523831155f",
+   "imports": [
+    "Pressure.Bose.Gates"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Press": {
+   "sha256": "dd9b4e176cd9e827c33e092b54628a0f674601a1f88bf4a84185a6202524db0e",
+   "imports": [
+    "Pressure.Bose.Defs",
+    "Pressure.Sector.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Pricing": {
+   "sha256": "40d2c2166b7fe4c0697cbcfbb609cc63c0ac5a3f8fc61d0b41cf75e1db6b7a75",
+   "imports": [
+    "Price.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Products": {
+   "sha256": "17ad27032c2ef126b8ca6c62a17b63c0fc406e9b8e90919dd35efbd035a71a94",
+   "imports": [
+    "Pressure.Bose.Mono",
+    "Pressure.Bose.Basic",
+    "Pressure.Split"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Proof": {
+   "sha256": "383fac6d492d3309fafdd4e658a3ce3fcbdfd3df5b43eef2d1e0a739092cf3b2",
+   "imports": [
+    "Pressure.Bose.Law",
+    "Pressure.Bose.Increment",
+    "Pressure.Sector.Proof"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Shift": {
+   "sha256": "ec1c3bf4160fa023e9b3d474db6fae154037c751b7687ab7c79c92c92c8ff5ab",
+   "imports": [
+    "Pressure.Bose.Defs"
+   ],
+   "external": [
+    "Mathlib.RingTheory.MvPowerSeries.Substitution"
+   ]
+  },
+  "Pressure.Bose.ShiftBasic": {
+   "sha256": "576d7e64b8c573a896702ad5dd12b8fc31b32b9ca2b0978b802262fc37d22999",
+   "imports": [
+    "Pressure.Bose.Shift"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.ShiftCost": {
+   "sha256": "145991efb420ba2b980831ef8ea504b46e1aff7de060f91d477cd88dd534255c",
+   "imports": [
+    "Pressure.Bose.Mono",
+    "Pressure.Bose.Shift",
+    "Pressure.Bose.Slices",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Signal": {
+   "sha256": "5c523ac2fce4af042c1e6d084f841dfa5022451161f035b2913d84de164cd482",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Algebra.Pi",
+    "Mathlib.Algebra.MvPolynomial.Rename"
+   ]
+  },
+  "Pressure.Bose.Slices": {
+   "sha256": "4de9f3adc039011ca1940ed4bb6b271e8c63cf531f64483c5e97b700c470b867",
+   "imports": [
+    "Pressure.Split"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Shared.MvPolynomial.Hasse"
+   ]
+  },
+  "Pressure.Bose.Split": {
+   "sha256": "533b7ae903f5a1721ab6c9445f9d1b37bc3bc23fe22bc6f337943be9bed118a8",
+   "imports": [
+    "Pressure.Bose.Press"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Substitute": {
+   "sha256": "b021eefc9e9ee735c5e02bfe8326f5f192a99d328ecc11624128a130015cb7a3",
+   "imports": [
+    "Pressure.Bose.ShiftCost",
+    "Pressure.Bose.ShiftBasic"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.TapPL": {
+   "sha256": "f8d6b8a973498a345e46ab669cd7b6f9ad25d80b151bd9e8bca8e46cdacf3080",
+   "imports": [
+    "Pressure.Bose.Basic",
+    "Pressure.PL.Conv",
+    "Pressure.PL.FinSup"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Universal": {
+   "sha256": "844aa4c4e75684d768fa96beb460dc240fcade4eaa939e2b31c1fb90a1f74c54",
+   "imports": [
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Bose.Weight": {
+   "sha256": "a2aeccb98d45bc4be4709d39a8dd218e631e2e409df1f81593fa677352c8ac27",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Algebra.Pi",
+    "Mathlib.RingTheory.MvPowerSeries.Rename"
+   ]
+  },
+  "Pressure.Bose.Yoneda": {
+   "sha256": "09259d814c5f94194e02127fd6181824758ff680db785fbd4f3db379b10e4f05",
+   "imports": [
+    "Pressure.Bose.Universal",
+    "Pressure.Bose.Law"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Cancel": {
+   "sha256": "5df98b51d00cab83f7c0b6e79eba73ebef94f2984d7afcf72b5f3adf228d4753",
+   "imports": [
+    "Pressure.Exchange.Defs",
+    "Pressure.Mask.Law",
+    "Pressure.Bose.TapPL"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Coeff": {
+   "sha256": "b3434709563505cf3b998f7ea067d6f911c5961c66b4d97ab4d8781dfe230fd2",
+   "imports": [
+    "Pressure.Split"
+   ],
+   "external": [
+    "Mathlib.RingTheory.PowerSeries.Exp",
+    "Mathlib.Algebra.MvPolynomial.Coeff"
+   ]
+  },
+  "Pressure.Exchange.Cover": {
+   "sha256": "0e8a443108d8322f0e060c989c730de05dad3dfa44354e16c5a97c8676945284",
+   "imports": [
+    "Pressure.Exchange.Law",
+    "Pressure.Exchange.SimpleMask",
+    "Pressure.Mask.Affine"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Defs": {
+   "sha256": "c2eab7e8e55a9cf99f3f01069e833af6fe5f4c8f1abed2869790105c5b358f9c",
+   "imports": [
+    "Pressure.Bose.Press",
+    "Pressure.Tag.Local"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Diagonal": {
+   "sha256": "6ffd659fdcd21e4eb71ee11e1a97b08c955fa606df8dec04dea8dd5ac4cdbffc",
+   "imports": [
+    "Pressure.Sector.Law",
+    "Price.View.Pure"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Envelope": {
+   "sha256": "046e5845a8eae78dec6237511a1c4f4c429247088ca416cc25f766c0734a6f31",
+   "imports": [
+    "Pressure.Exchange.Law",
+    "Pressure.Mask.Law",
+    "Pressure.Tag.Law",
+    "Pressure.Exchange.TagPressure",
+    "Pressure.Mask.Envelope",
+    "Pressure.Tag.Basic",
+    "Pressure.Tag.Good"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Law": {
+   "sha256": "8f8d13c3c6355d2fb914718d3c0db1eb77e6e2daa09d93be6bc67652f2a44873",
+   "imports": [
+    "Pressure.Exchange.Defs",
+    "Pressure.Mask.Defs",
+    "Pressure.Tag.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Paired": {
+   "sha256": "e749c22fa541fb1b77247223864834ddb80acc4828c777e0ae818b1cf50b19b5",
+   "imports": [
+    "Pressure.Exchange.Defs",
+    "Pressure.Mask.Law",
+    "Pressure.Bose.Yoneda",
+    "Pressure.Exchange.Cancel",
+    "Pressure.Exchange.Pressure",
+    "Pressure.Tag.Phase"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Pressure": {
+   "sha256": "cd8e5411dd3f81eb0d248c572b8fc7b151f093edc4a3ab2e3b809fe4cf44bba8",
+   "imports": [
+    "Pressure.Exchange.Defs",
+    "Pressure.Exchange.Sides",
+    "Pressure.Mask.Law",
+    "Pressure.Bose.Basic",
+    "Pressure.Exchange.Diagonal",
+    "Pressure.Exchange.TapLower",
+    "Pressure.Tag.Charge"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Sides": {
+   "sha256": "f2704e0ab1e5386d6521044b96f36358343d3822b139da2c50250d3ba9c706fe",
+   "imports": [
+    "Pressure.Bose.Press",
+    "Pressure.Exchange.Transpose",
+    "Pressure.Tag.Local",
+    "Price.View.Pure",
+    "Pressure.Bose.Coeff",
+    "Pressure.Bose.Split",
+    "Pressure.Exchange.Coeff",
+    "Pressure.Tag.Phase"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.SimpleMask": {
+   "sha256": "89ddc68562bb1b434850430ce3a773273dbfc016b8e6f99baea4ba7e6c7bf103",
+   "imports": [
+    "Pressure.Mask.Basic",
+    "Pressure.PL.Cvx"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.TagPressure": {
+   "sha256": "ed7e1c4ccc551f3f11b59f58d76d0cc6971b0a388d0c0d8f5296f8cae017b7aa",
+   "imports": [
+    "Pressure.Exchange.Cover",
+    "Pressure.Mask.Law",
+    "Pressure.Tag.Law",
+    "Pressure.Bose.TapPL",
+    "Pressure.Exchange.Pressure",
+    "Pressure.Mask.Affine",
+    "Pressure.Mask.Reindex",
+    "Pressure.Tag.Basic",
+    "Pressure.Tag.Good",
+    "Pressure.Tag.Phase"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.TapLower": {
+   "sha256": "fe09be9e8cdd7d6f61dfd11522576d72d113b80b5a3862889735a73030db4060",
+   "imports": [
+    "Pressure.Mask.Law",
+    "Pressure.Bose.Basic",
+    "Pressure.Measure.Radial",
+    "Angular.Radial"
+   ],
+   "external": []
+  },
+  "Pressure.Exchange.Transpose": {
+   "sha256": "953c35eae5f85c88526df256c351d5d5238b8cfdc5d074707f87f346ddeff766",
+   "imports": [
+    "Pressure.Sector.Law"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Affine": {
+   "sha256": "68ba80f6f7060d438829a795722a7bfb1af582655ecef79a6e356b438966e7ef",
+   "imports": [
+    "Pressure.Mask.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Apply": {
+   "sha256": "81c7eed4a8f21f958791eea05a69e546a9d54870c5bf11ca21306a34a767eec2",
+   "imports": [
+    "Pressure.Mask.Basic",
+    "Pressure.Bose.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Approx": {
+   "sha256": "ea80afbacf5ce7aef60681f38f99a3b9a9eee8b3a0d566405f63170cfc9eaba5",
+   "imports": [
+    "Pressure.Mask.Basic",
+    "Pressure.PL.Cvx"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Basic": {
+   "sha256": "bdddd116b169a3466b44a0c4b29356ccd232155e5f447db70d2e84f17f63a796",
+   "imports": [
+    "Pressure.PL.FinSup"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Compare": {
+   "sha256": "6c4fd82aef978431b73e8e119a6a953d24a8bc65466f1f1b01c0ce0195c73548",
+   "imports": [
+    "Pressure.Mask.Law",
+    "Pressure.Mask.Reindex"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Defs": {
+   "sha256": "a682ba13aa225af7f13840a62e9c82259b7956d28c1c6d66b0d28e09b0e94d5e",
+   "imports": [
+    "Pressure.Mask.Apply",
+    "Pressure.Bose.Press",
+    "Pressure.Measure.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Embedding": {
+   "sha256": "e3b09915a7e5a6c8d36db30978c0d8564609084900f951de7e6ba636c7b3fa9d",
+   "imports": [
+    "Pressure.Mask.Apply",
+    "Pressure.Bose.Universal"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Envelope": {
+   "sha256": "10529f896f6f954c4543b172d4ae030d492874ec96532ba20d776fb7866b31ba",
+   "imports": [
+    "Pressure.Mask.Compare",
+    "Pressure.Mask.Read",
+    "Pressure.Mask.Integrable"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Integrable": {
+   "sha256": "5b90b1534ca99eb3b4ea1001824cd6c0a989319498ba1881b335effc23a32579",
+   "imports": [
+    "Pressure.Mask.Affine",
+    "Pressure.Measure.Hinge"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Law": {
+   "sha256": "5906756d07d6a4e043ed777d53292825140b7e82635347d851c248aa28507d97",
+   "imports": [
+    "Pressure.Mask.Defs",
+    "Pressure.Bose.Law"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Proof": {
+   "sha256": "884a9d8164e579c9567e56a2c4a8c4629aa011e7bcd2a9621d5d3f9c9bdc671a",
+   "imports": [
+    "Pressure.Mask.Law",
+    "Pressure.Mask.ProofTap",
+    "Pressure.Mask.Read"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofBox": {
+   "sha256": "fab6b3c486aa5597d7f83b20c46a4caa48761ea4eb0db7316d6147682cc8e18d",
+   "imports": [
+    "Pressure.Mask.ProofExtrusion"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofExtrusion": {
+   "sha256": "eb3bce86384f893bf62c854e790e46f547f54dc071cd609b7f00f8f2ec4e6acb",
+   "imports": [
+    "Pressure.Mask.ProofRegular"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofInsertion": {
+   "sha256": "0a5613e103397cb3a84f92c76f24db937fc8ab9f91212b4e211869700ac51aff",
+   "imports": [
+    "Pressure.Mask.ProofScalar"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofModel": {
+   "sha256": "d7633ad61f6a1ece03c4a37666bd780dd854544ae583ed7e1292cf2c61c692f3",
+   "imports": [
+    "Pressure.Bose.API",
+    "Pressure.Bose.Yoneda"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofPath": {
+   "sha256": "0cc32718a02a00e971f6bca3b8ef1c7788550972d72b47c3f131fa4cce61bc2a",
+   "imports": [
+    "Pressure.Mask.ProofInsertion"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofRegular": {
+   "sha256": "cb91f1bf37f0af26a68445b17a43b92078120b10b7808553e660cc4d856fab53",
+   "imports": [
+    "Pressure.Mask.ProofModel",
+    "Pressure.Measure.Hinge"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofScalar": {
+   "sha256": "8b53f9999e9c82f7318285a6924c5f200eb8966fdc0cab38a65399f7fe801301",
+   "imports": [
+    "Pressure.Mask.ProofBox",
+    "Pressure.Mask.Integrable",
+    "Pressure.Bose.TapPL",
+    "Pressure.Measure.Sandwich"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.ProofTap": {
+   "sha256": "c7dcda3ae9b634ba5add266b51fe2ef1151c15dbac7beeaeedeeececcc0ca476",
+   "imports": [
+    "Pressure.Mask.ProofPath",
+    "Pressure.PL.Perturb"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Read": {
+   "sha256": "ea0dba7c3ae8d5274883de758164fd4608be6dc1bc1c2b80006eea1b10268dfa",
+   "imports": [
+    "Pressure.Mask.Embedding",
+    "Pressure.Bose.TapPL"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Reindex": {
+   "sha256": "e7c72e06cd2b8fa617d9e9de1643e081f66107783179102f84e05d8aad01f8cf",
+   "imports": [
+    "Pressure.Mask.Defs",
+    "Pressure.Mask.Embedding",
+    "Pressure.Bose.Yoneda"
+   ],
+   "external": []
+  },
+  "Pressure.Mask.Theorem": {
+   "sha256": "02653e1b258504fa0b26f6ef8a146a6b0db4788ae6b44fb03b8844579da8a2ae",
+   "imports": [
+    "Pressure.Bose.Proof",
+    "Pressure.Mask.Law",
+    "Pressure.Mask.Proof"
+   ],
+   "external": []
+  },
+  "Pressure.Measure.Defs": {
+   "sha256": "1092da690115b699f5487f5a164bd7350b5acb8d66904e3f08133e30c2466d20",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price",
+    "Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace",
+    "Mathlib.MeasureTheory.Measure.WithDensity"
+   ]
+  },
+  "Pressure.Measure.Hinge": {
+   "sha256": "e3dc99f0ada8684aaf0b4c65c4e73754ac974cfec468624dde19d1625dbbddd8",
+   "imports": [
+    "Pressure.Measure.Projection",
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Measure.Hyperbolic": {
+   "sha256": "e251d6bb39d0c76356ccab63a5cb57c1db5c8a41cd2bc620de2083a24a59ea9f",
+   "imports": [
+    "Pressure.Measure.Defs"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+    "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Deriv"
+   ]
+  },
+  "Pressure.Measure.Projection": {
+   "sha256": "8f656eec4fd20a083f8371c27729e15dda3e8e204d06865541858638b3200586",
+   "imports": [
+    "Pressure.Measure.Hyperbolic"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.Analysis.SpecialFunctions.PolarCoord",
+    "Mathlib.Analysis.SpecialFunctions.Sqrt",
+    "Mathlib.MeasureTheory.Integral.Layercake"
+   ]
+  },
+  "Pressure.Measure.Radial": {
+   "sha256": "e906755f426a2b2b086e08c73a95a99bc703833a8ea1f23f82c2390e93e95715",
+   "imports": [
+    "Pressure.Measure.Hyperbolic",
+    "Angular.Polar"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.MeasureTheory.Function.JacobianOneDim"
+   ]
+  },
+  "Pressure.Measure.Sandwich": {
+   "sha256": "c48e3d32d9f3d25df6ef841706142b2f9a132fb02c507c169cef735bddd3472f",
+   "imports": [
+    "Pressure.Measure.Hinge",
+    "Pressure.Measure.Unique"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real",
+    "Mathlib.Analysis.Convex.Cone.Extension"
+   ]
+  },
+  "Pressure.Measure.Unique": {
+   "sha256": "d7f944475a87c74a7287fcf1a26a75e40e44a2396b6cf0477f8367a28b3062bb",
+   "imports": [
+    "Pressure.Measure.Projection"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic",
+    "Mathlib.MeasureTheory.Integral.Prod",
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral"
+   ]
+  },
+  "Pressure.PL.Basic": {
+   "sha256": "942df494844bf760ad67afc68df2c23a458914c93a473d07e2c5e9cd8d6f41be",
+   "imports": [
+    "Pressure.PL.Pair"
+   ],
+   "external": []
+  },
+  "Pressure.PL.Conv": {
+   "sha256": "6da393c48a50080eb6c837e8ef3935c71b5349f4276145ea495ecfb6e645f11b",
+   "imports": [
+    "Pressure.PL.Match"
+   ],
+   "external": []
+  },
+  "Pressure.PL.Cvx": {
+   "sha256": "6efddcc25536fb323ef119f16e45497d603175a91d15ea7d7c6cfab80e05a412",
+   "imports": [
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.PL.FinSup": {
+   "sha256": "f64628a91a6744b2dff5edc35ab43ac6083b24affb0e0ec3c94c76c93628dfe5",
+   "imports": [
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.PL.Match": {
+   "sha256": "894ce305ddfe355d23655b0a6583adfc0e4c16d758a60f1ed7da5e93a313bbdd",
+   "imports": [
+    "Pressure.PL.Cvx"
+   ],
+   "external": []
+  },
+  "Pressure.PL.Pair": {
+   "sha256": "880f7416c455a9f128a6f8b60c0829eba2e694a49e9f71ef0b97ca02c7f665aa",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price",
+    "Mathlib.Analysis.Normed.Module.TransferInstance"
+   ]
+  },
+  "Pressure.PL.Perturb": {
+   "sha256": "0fecab96278b80b6aaf568722f2d91ccc60192c6e43f467071229e61c426a3b6",
+   "imports": [
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Axes": {
+   "sha256": "2a8e8fefb2d436160c5a4886a9988bb3344ae5f8eeebca3b13c7aae52ad60682",
+   "imports": [
+    "Pressure.Sector.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Basic": {
+   "sha256": "77274b4c0d36ea09965e2a47719727716f102acad727d594b135f175dc7289a1",
+   "imports": [
+    "Pressure.Sector.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Comparison": {
+   "sha256": "cde946ee2689559c822486e881eb9cb8bf4179bcd9b31592cb100a084ea423f7",
+   "imports": [
+    "Pressure.Sector.Transform",
+    "Pressure.Sector.Count",
+    "Pressure.Sector.Rate",
+    "Price.View.Sum"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Count": {
+   "sha256": "050e88a3e8f193411bae9a534b87a3ac13083559f4d4ab301793dad57677f7c5",
+   "imports": [
+    "Pressure.Sector.Word"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Pressure.Sector.Defs": {
+   "sha256": "672de91a0e01b59593f3a7cf011dbbab1eff89696a5c9bca4e3df1a19373e1bf",
+   "imports": [
+    "Price.View.Cost",
+    "Pressure.Sector.Word"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Diagonal": {
+   "sha256": "b568c019ea556ee6c5dffb3cf35e7c85026f637fb1d4a14d971715e6a855fee8",
+   "imports": [
+    "Pressure.Sector.Defs",
+    "Pressure.Sector.Presentation",
+    "Pressure.Sector.Rate",
+    "Pressure.Sector.Axes",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Geometric": {
+   "sha256": "2cc21ca7bc3418d9c29a5da53c8dd8a1d2ba78ea960a1ab45ff39775962e84da",
+   "imports": [
+    "Pressure.Sector.Word"
+   ],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Algebra.Order.Antidiag.FinsuppEquiv"
+   ]
+  },
+  "Pressure.Sector.Kernel": {
+   "sha256": "3ef279c8958e5ee0e8cb91d72851a4535285749c047b087f1de9942d29cb6a7d",
+   "imports": [
+    "Pressure.Sector.Defs",
+    "Pressure.Sector.Comparison",
+    "Pressure.Sector.Basic",
+    "Price.View.Pure"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Law": {
+   "sha256": "63da47eaeb87d020ffa7bece8418b535da1f94a2af0f5d4b9f6932a4bafd268c",
+   "imports": [
+    "Pressure.Sector.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Placement": {
+   "sha256": "61f1467adf637c4f6090fa4265bd8ee5d626ad3e3c6da78ce28bb7485bae978e",
+   "imports": [
+    "Pressure.Sector.Defs",
+    "Pressure.Sector.Basic",
+    "Pressure.Sector.Presentation",
+    "Price.View.Convex"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Presentation": {
+   "sha256": "a2d6d25e668ed41562eca597b361b51509c7f3904ffcbc88e616ceff63165b35",
+   "imports": [
+    "Pressure.Sector.Defs",
+    "Pressure.Sector.Rate",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Product": {
+   "sha256": "461f3d19b1f38d0d8ef83f05b84838d70bb2fe2e09cd104ea908612dcec3c3a4",
+   "imports": [
+    "Pressure.Sector.Law",
+    "Pressure.Sector.Kernel",
+    "Pressure.Sector.Rate",
+    "Pressure.Sector.Presentation",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Proof": {
+   "sha256": "7a437ef59845a5f4ad3fc5cbad035de0f29b60e3d3a565255b57beeb8015b319",
+   "imports": [
+    "Pressure.Sector.Law",
+    "Pressure.Sector.Product",
+    "Pressure.Sector.Presentation",
+    "Pressure.Sector.Diagonal",
+    "Pressure.Sector.Comparison",
+    "Pressure.Sector.Kernel",
+    "Pressure.Sector.Placement",
+    "Pressure.Sector.Wire"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Rate": {
+   "sha256": "70f2fb64e1587541e0ebc2ed9369adedf8b90b821e140ef8ec53d838f6cfd64a",
+   "imports": [
+    "Pressure.Sector.Basic",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Transform": {
+   "sha256": "0d655542e86fd637e58c4014bc5a44f5a3b01058aa47d3b0bde6a55782b40230",
+   "imports": [
+    "Pressure.Sector.Axes"
+   ],
+   "external": []
+  },
+  "Pressure.Sector.Wire": {
+   "sha256": "1984a1f83274bc15882fd2fd7b6735271e7563f8c2dc768559256b6ac2b2b3f3",
+   "imports": [
+    "Pressure.Sector.Defs",
+    "Pressure.Sector.Rate",
+    "Pressure.Sector.Geometric",
+    "Price.View.Sum"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "Pressure.Sector.Word": {
+   "sha256": "aa4bfa29e0d025b6763219ae5c95c5dd1ef22637873798626617dc1a9fce088b",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Order.Monoid.Prod",
+    "Mathlib.Order.Interval.Finset.Nat",
+    "Mathlib.Data.Finsupp.Interval"
+   ]
+  },
+  "Pressure.Split": {
+   "sha256": "24d4fa363257c7cf129245f9e49ae8d6870e060d14c56a12b5110f5fa228dee5",
+   "imports": [
+    "SeriesBlocks"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.ArtinHasse": {
+   "sha256": "aff6a85a1ea05653a27dce51005bc9adc3c105e529ec4318c162e1f20f3c2bbf",
+   "imports": [
+    "Pressure.Tag.Valuation",
+    "Pressure.Tag.Exp"
+   ],
+   "external": [
+    "Mathlib.RingTheory.PowerSeries.Expand",
+    "Mathlib.Algebra.Field.ZMod",
+    "Mathlib.RingTheory.Localization.Defs"
+   ]
+  },
+  "Pressure.Tag.Basic": {
+   "sha256": "9397d8dd695d181b526e0299c90492d8dd1fa668b8311e8e42bb8415f5752e72",
+   "imports": [
+    "Pressure.Tag.Defs",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Charge": {
+   "sha256": "8c23aa450fbb6651adb10e404cfe6e61421693fb2b4c52845deb6322d3d9341c",
+   "imports": [
+    "Pressure.Tag.Local",
+    "Pressure.Tag.Valuation"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Contraction": {
+   "sha256": "c5d5c979f8be1be2dd6072cab712b7a89a45acca1a610dbaa1cb2e727f06bcbf",
+   "imports": [
+    "Pressure.Sector.Law",
+    "Price.View.Pure"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Data": {
+   "sha256": "c9cbb4670fb70614de4076618f354475f78092c29509bb2222fee41051c475f4",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.RingTheory.PowerSeries.Exp"
+   ]
+  },
+  "Pressure.Tag.Defs": {
+   "sha256": "d1cb12d6f010961907d45fc1cf5017f74500fe3fd2d2aac8535061db4611967b",
+   "imports": [
+    "Pressure.Bose.Defs"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Dwork": {
+   "sha256": "b6e9baeff76f1afa3e947b2d61e10432e3007bafe7c17a1067cda256cd4afcc2",
+   "imports": [
+    "Pressure.Tag.Valuation",
+    "Pressure.Tag.Integral",
+    "Pressure.Tag.ArtinHasse"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Exp": {
+   "sha256": "435dfd7bb3b2e917e79da25aa5731b4a55c6430512eb4e05739180397cce9c8f",
+   "imports": [],
+   "external": [
+    "Mathlib.RingTheory.PowerSeries.Exp",
+    "Mathlib.RingTheory.PowerSeries.Substitution",
+    "Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean"
+   ]
+  },
+  "Pressure.Tag.Good": {
+   "sha256": "c78dce899ade9c4d8e05461f495b93542d4db6dbd346571baa046d25b9aa0a8d",
+   "imports": [
+    "Pressure.Tag.Law",
+    "Pressure.Sector.Rate",
+    "Price.View.Push",
+    "Pressure.Bose.Coeff",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Integral": {
+   "sha256": "ffe45b6b48f99882f0863b18f6a1dbe600d259230d321b23b99cbe82a9cba6de",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Order.Ring.IsNonarchimedean",
+    "Mathlib.Algebra.Order.AbsoluteValue.Basic",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.RingTheory.PowerSeries.Substitution",
+    "Mathlib.RingTheory.MvPowerSeries.Rename"
+   ]
+  },
+  "Pressure.Tag.Law": {
+   "sha256": "eb0a7af223ec819e77a8ad95e67b639aaa272bdba2ed48036f5c40efe4d54246",
+   "imports": [
+    "Pressure.Exchange.Defs",
+    "Pressure.Tag.Defs",
+    "Pressure.Tag.Integral"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Local": {
+   "sha256": "44a1f20a1f77d519a6d8ba0d998fa02dccead85f6c0242fe56fb57b1a0beb938",
+   "imports": [
+    "Pressure.Bose.Pricing",
+    "Pressure.Bose.Signal",
+    "Pressure.Bose.Weight",
+    "Pressure.Tag.Data"
+   ],
+   "external": [
+    "Mathlib.RingTheory.PowerSeries.Substitution"
+   ]
+  },
+  "Pressure.Tag.Maximum": {
+   "sha256": "826d237e6ec0a37238e9e4bd356376639dda7c9b270fc9d6b9635e5bb512a4dd",
+   "imports": [
+    "Pressure.Tag.Valid",
+    "Pressure.Mask.Law",
+    "Pressure.Mask.Read",
+    "Pressure.Mask.Approx",
+    "Pressure.Exchange.Cancel"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Paired": {
+   "sha256": "273a331e847c8849b3007cec80ad3f5a1c0d090d33a8ae6505c3e0d1d494f608",
+   "imports": [
+    "Pressure.Exchange.Defs",
+    "Pressure.Tag.Rescale",
+    "Pressure.Bose.Law",
+    "Pressure.Bose.ShiftBasic",
+    "Pressure.Bose.API"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Phase": {
+   "sha256": "146dc30cd31d34ddc38729504e3f051454645d895c1a840636971b67cc8cb38c",
+   "imports": [
+    "Pressure.Tag.Local",
+    "Pressure.Tag.Exp"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.PhaseIntegral": {
+   "sha256": "430c238104ce52aaa980f7fdd479f196dae2ab310fc2a20718fc0faa5ddf0412",
+   "imports": [
+    "Pressure.Tag.Law",
+    "Pressure.Tag.Phase",
+    "Pressure.Tag.Dwork",
+    "Pressure.Tag.Charge",
+    "Pressure.Tag.Exp"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Proof": {
+   "sha256": "0c2b5f41981c344a96945766880fad581c55d344028847b24fac07baf85d95cd",
+   "imports": [
+    "Pressure.Tag.Law",
+    "Pressure.Mask.Law",
+    "Pressure.Tag.Separate",
+    "Pressure.Tag.Maximum",
+    "Pressure.Tag.Tap",
+    "Pressure.Tag.PhaseIntegral"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Rescale": {
+   "sha256": "0a6c2e9c42e44cc7346107b485126957bf404831d9a4e681cf20ce676f742db7",
+   "imports": [
+    "Pressure.Bose.Bridge",
+    "Pressure.Exchange.Diagonal"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Separate": {
+   "sha256": "405f6c1bd65cc14a37f34f4f2debd8570fee5eb13ca968430a1cdc2576e3d41f",
+   "imports": [
+    "Pressure.Tag.Paired",
+    "Pressure.Tag.Phase",
+    "Pressure.Tag.Charge",
+    "Pressure.Tag.Exp",
+    "Pressure.Bose.ShiftBasic",
+    "Pressure.Bose.Basic"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Tap": {
+   "sha256": "6d02512722ac9787c777666a131ff511e1282347ba39cbba21b96d7472d57f39",
+   "imports": [
+    "Pressure.Tag.Valid",
+    "Pressure.Bose.Law",
+    "Pressure.Tag.Charge",
+    "Pressure.Tag.Contraction",
+    "Pressure.Bose.API",
+    "Pressure.Bose.Coeff",
+    "Pressure.Bose.Split",
+    "Price.View.Pure"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Valid": {
+   "sha256": "f58b33253b5627a1594161bb805f18b248c367f4d041f09b3db2a7b9830ce52b",
+   "imports": [
+    "Pressure.Tag.Good",
+    "Pressure.Tag.Phase",
+    "Pressure.Bose.Basic",
+    "Pressure.Tag.PhaseIntegral",
+    "Pressure.Bose.TapPL"
+   ],
+   "external": []
+  },
+  "Pressure.Tag.Valuation": {
+   "sha256": "291e4b0de3d33b3b3321087f2bf82cf68836675e687b2a318a118bac4967837a",
+   "imports": [
+    "Pressure.Tag.Data"
+   ],
+   "external": [
+    "Mathlib.Algebra.Order.Ring.IsNonarchimedean",
+    "Mathlib.Algebra.Order.AbsoluteValue.Basic",
+    "Mathlib.NumberTheory.Padics.PadicVal.Basic"
+   ]
+  },
+  "Pressure.Theorem": {
+   "sha256": "15f9966f21ba4aa65d05def542c1afa2380229dc8536de0a0b45d9b7aa3fc32e",
+   "imports": [
+    "Pressure.Mask.Theorem",
+    "Pressure.Tag.Law",
+    "Pressure.Exchange.Law",
+    "Pressure.Exchange.Paired",
+    "Pressure.Tag.Proof",
+    "Pressure.Exchange.Envelope"
+   ],
+   "external": []
+  },
+  "Price.Arch": {
+   "sha256": "1a19abb6657dbda4e12f6bbd99471169864e6f69750b60743abd266b4a4d93c9",
+   "imports": [
+    "Price.ProductFormula"
+   ],
+   "external": []
+  },
+  "Price.Basic": {
+   "sha256": "7d17a8ee3a996275b26b0d2325033fc470276e915c68d6f63b47601ba1bd8bb0",
+   "imports": [
+    "Price.Defs"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions"
+   ]
+  },
+  "Price.BlockRestrictions": {
+   "sha256": "c1d6a7d2579d1c736c75e60336010e82f3e6ec669c05a1c546e205a013cbc20a",
+   "imports": [
+    "Price.Defs",
+    "Price.IRes"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions"
+   ]
+  },
+  "Price.Defs": {
+   "sha256": "c819e004d688de160f6afb5bd4e467566ee081adfcdf8bf09f7974544b30fbbf",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Defs"
+   ]
+  },
+  "Price.Descent": {
+   "sha256": "37c7f6b144d28f3419327ca646564e7236e27e7fbf53ab44be72317fd8ba88e9",
+   "imports": [
+    "Price.ProductFormula",
+    "Price.Sampling",
+    "Price.Limit"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.RelativeLemmas",
+    "Mathlib.Analysis.Complex.IsIntegral"
+   ]
+  },
+  "Price.Direct": {
+   "sha256": "ea479aebfa695b4f134e1bf414f9e643f3cc4a10814d8de09539aca18ac966aa",
+   "imports": [
+    "Price.Defs",
+    "Price.BlockRestrictions",
+    "Price.Soft",
+    "Price.View.API"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Profile"
+   ]
+  },
+  "Price.Envelope.Admissible": {
+   "sha256": "b55d1edf62b6714ce96e1b420bbfda28f2022496ebc66efac02157bd10fe8603",
+   "imports": [
+    "Price.Direct",
+    "Price.FlexTopology",
+    "Price.Envelope.Cost",
+    "Price.Envelope.Minorant",
+    "Price.Sum"
+   ],
+   "external": []
+  },
+  "Price.Envelope.Close": {
+   "sha256": "dc6f9dc890779fc3856d13ac43b71c9657ea777355f21072d49b34b1132e70b0",
+   "imports": [
+    "Price.Height.Spec",
+    "Price.Envelope.Relay"
+   ],
+   "external": []
+  },
+  "Price.Envelope.Cost": {
+   "sha256": "42a295f9ee03bf074f6560c39ab9591a3a50c1cbb2a703dbf32982a341eee491",
+   "imports": [
+    "Price.Basic",
+    "Price.Soft"
+   ],
+   "external": []
+  },
+  "Price.Envelope.Extract": {
+   "sha256": "f689523827c58de6d2e15de527c1e2ffe6a606b7c9d9cd22997196a9bb4b3958",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.Eigenvector"
+   ]
+  },
+  "Price.Envelope.Hull": {
+   "sha256": "a259dfc6952cef22f5fcbeceaf0369d0e300ef5d5dcb488439d126a1c07e68b2",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Order.Archimedean.Real.Basic",
+    "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+    "Mathlib.Algebra.Order.Group.Pointwise.Bounds",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Algebra.BigOperators.Ring.Finset"
+   ]
+  },
+  "Price.Envelope.Minorant": {
+   "sha256": "27fcb9a7fc716bdcc9297bf45445391842bde6b77052c3be7fd54a6e63142a8a",
+   "imports": [
+    "Price.Defs",
+    "Price.Basic",
+    "Price.Soft",
+    "Price.Envelope.Hull",
+    "Price.Envelope.Extract"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor"
+   ]
+  },
+  "Price.Envelope.Relay": {
+   "sha256": "c044b72d95c7806cf9a6cd224a07aba99beb1bc7fd09282ae4b1b2a497e10d58",
+   "imports": [
+    "Price.Envelope.Wire"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Upgrade"
+   ]
+  },
+  "Price.Envelope.Score": {
+   "sha256": "2f04bc4ef2b941cb04bbe7a668aa24dbec2c276e592f9c1c3f9cdf62c4d4a55c",
+   "imports": [
+    "Price.Envelope.Admissible",
+    "Price.Height.Spec",
+    "Price.Arch"
+   ],
+   "external": []
+  },
+  "Price.Envelope.Wire": {
+   "sha256": "ef38f9905d67321084f6ea0325cfb7344cdef0aa04375eee33055abed07536cf",
+   "imports": [
+    "Price.Envelope.Score",
+    "Price.Sum",
+    "Price.Joint.Convex"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry",
+    "OAI.NumberTheory.Transcendence.Schanuel.ThermalPrice.CompactSelection"
+   ]
+  },
+  "Price.FlexTopology": {
+   "sha256": "67ff852f56b8941bc3439fb3e143bff5594f844c2eb5d2b70f5379f7b0593c52",
+   "imports": [
+    "Price.Soft",
+    "Price.Limit"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor"
+   ]
+  },
+  "Price.Geometry.Axis": {
+   "sha256": "b898e5ee86d1922b6ea5ced5185cce680ed1f454bdd7160bc2efe0cec298b3eb",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Price.Geometry.Base": {
+   "sha256": "c969c2235f59be40497351c08ad92fa168e0b1b9cbb6171712e0813c36e7197f",
+   "imports": [
+    "Price.Geometry.Axis"
+   ],
+   "external": [
+    "Mathlib.Analysis.Convex.KreinMilman"
+   ]
+  },
+  "Price.Geometry.Cell": {
+   "sha256": "4d68f6ab97f821c1d26c4be33c2a6aa8c5defa08ca61877d461fc64a2cfb0191",
+   "imports": [
+    "Price.Geometry.Base",
+    "Pressure.PL.Basic",
+    "Angular.Defs"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Defs"
+   ]
+  },
+  "Price.Geometry.Decompose": {
+   "sha256": "1e75a46a9a3050398163b62663a580fa37d8244ab5d0a919910b70487ce5fc47",
+   "imports": [
+    "Price.Geometry.Cell",
+    "Pressure.PL.Cvx"
+   ],
+   "external": []
+  },
+  "Price.Geometry.Generate": {
+   "sha256": "6894b08b8a1d635eb25aa05a1446df039a49e787d82d621272a84475e37973bc",
+   "imports": [
+    "Price.Geometry.Base"
+   ],
+   "external": []
+  },
+  "Price.Geometry.Lattice": {
+   "sha256": "8363bcd53d6bd3799ad3a359f2d6f2f44542095fff21faf8f3ae7be04296c521",
+   "imports": [
+    "Price.Geometry.Decompose",
+    "Pressure.PL.Conv"
+   ],
+   "external": []
+  },
+  "Price.Geometry.Width": {
+   "sha256": "de6ee38cef4811054ac5df2744bc28ccae5e4098de787ca0ed83e73f2561711e",
+   "imports": [
+    "Price.Geometry.Cell",
+    "Angular.Width"
+   ],
+   "external": []
+  },
+  "Price.Global": {
+   "sha256": "fe2ab43723d81cc211e63b4737132b29ec094fda7fb93aaa748b792ce41b621a",
+   "imports": [
+    "Price.ProductFormula",
+    "Price.Descent",
+    "Price.Height.Close",
+    "Price.Envelope.Close"
+   ],
+   "external": []
+  },
+  "Price.Height.Amp": {
+   "sha256": "ca7eec82ef6b39a156513e9f963b93e8385adb19f0512cde24f67d3783c8da01",
+   "imports": [
+    "Price.ProductFormula",
+    "Price.Arch",
+    "Price.Height.Arithmetic",
+    "Price.Sum"
+   ],
+   "external": []
+  },
+  "Price.Height.ArchOnly": {
+   "sha256": "0df4c3fffcabafbd932aa4eac8038d5ec8240f332e38ddf40709090c6cab2206",
+   "imports": [
+    "Price.ProductFormula"
+   ],
+   "external": []
+  },
+  "Price.Height.Arithmetic": {
+   "sha256": "bd28f0cb58975cee8a40f7e83ac819f41290abb281a07ccbe7b15fe5c1290102",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Gauge.NFLaws",
+    "OAI.NumberTheory.Transcendence.Arith.Gauge.Minkowski",
+    "OAI.NumberTheory.Transcendence.Arith.Place.Approx",
+    "OAI.NumberTheory.Transcendence.Arith.Place.Budget"
+   ]
+  },
+  "Price.Height.Close": {
+   "sha256": "4d7175d23419d2c636983314335aa2097bfc15b50c3c9e235c44387e6f14fe53",
+   "imports": [
+    "Price.Height.Spec",
+    "Price.HeightProfile",
+    "Price.Height.Obstruction",
+    "Price.TensorHeight"
+   ],
+   "external": []
+  },
+  "Price.Height.Obstruction": {
+   "sha256": "b4078f159992b07a97f4ad8df64a01a49dd5d40736385035e465e6930f28bf27",
+   "imports": [
+    "Price.Height.ArchOnly",
+    "Price.Height.Spec",
+    "Price.Arch",
+    "Price.Height.Amp",
+    "Price.Height.Arithmetic",
+    "Price.Sum"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.Value"
+   ]
+  },
+  "Price.Height.Spec": {
+   "sha256": "f848f778b7d73caa22e180222309423d53c75ca2e12ac1c2b2a0ddcdc274bca5",
+   "imports": [
+    "Price.ProductFormula"
+   ],
+   "external": []
+  },
+  "Price.HeightProfile": {
+   "sha256": "9a55b1133556d60cb47f7d57a8bfc32d7d7409652ab3fca1cd102acc6fb17bee",
+   "imports": [
+    "Price.Height.ArchOnly",
+    "Price.Height.Spec",
+    "Price.Arch",
+    "Price.Restrict",
+    "Price.Soft"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Obstruction",
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Upgrade"
+   ]
+  },
+  "Price.IRes": {
+   "sha256": "49e8c8305a28895deaa369774ac64fc078bab35372dc87c9667f5bf0173c0e51",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Ring.Subring.Basic",
+    "OAI.NumberTheory.Transcendence.Tensor.Layout"
+   ]
+  },
+  "Price.IResAPI": {
+   "sha256": "f78262a4acdc9c494fec63b4d3251ee62cbcbc4173cb1afaf89320771190ce7e",
+   "imports": [
+    "Price.IRes"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions"
+   ]
+  },
+  "Price.Joint.Convex": {
+   "sha256": "4bf586e7f49fee0be92e18e0b66bfafab5773e6db1fce6b10a721ea4156ced48",
+   "imports": [
+    "Price.Joint.Split",
+    "Price.Movement"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "Price.Joint.Coupling": {
+   "sha256": "d02baeb37fd23da99c21b8a7503d75b2269f977ebc4edf0487de6b0e383fa782",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecificLimits.Basic"
+   ]
+  },
+  "Price.Joint.Cut": {
+   "sha256": "cc0e465afa89ec1fe3948df3da29f4d2d7ec15c21e4ba8e1ec43f933cc1732d7",
+   "imports": [
+    "Price.Joint.Exterior"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Layout",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Algebra.Order.AbsoluteValue.Basic"
+   ]
+  },
+  "Price.Joint.Exterior": {
+   "sha256": "5bfc03c9f3e2766a9f123e8de835e7f9d005aec2e8ef17e50d6450af28c7d98c",
+   "imports": [],
+   "external": [
+    "Mathlib.Data.Matrix.Basic",
+    "Mathlib.Data.Fintype.Powerset",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Price.Joint.Split": {
+   "sha256": "bb80c8eb336a1a7c354326e406adecff0e7e71b42f9e311afd1afc5bb4205d49",
+   "imports": [
+    "Price.Defs",
+    "Price.Joint.Coupling",
+    "Price.Movement",
+    "Price.Sum",
+    "Price.Joint.Cut"
+   ],
+   "external": []
+  },
+  "Price.Limit": {
+   "sha256": "e50e7c32542b6c64c4cf6e2a2a00a01a30702083d154c10cb5d32b4448c85d14",
+   "imports": [
+    "Price.Sum"
+   ],
+   "external": []
+  },
+  "Price.Movement": {
+   "sha256": "8bd32434e7619086d89bfc222b2aac60d8abf481ec50fcd97bc4c9b9c662215b",
+   "imports": [
+    "Price.Basic",
+    "Price.Sum"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "Price.ProductFormula": {
+   "sha256": "ab5de6764bc5213b6a0f495219deba67cee823e216fa2a4ac0fa68cbbb5d3bb1",
+   "imports": [
+    "Price.Defs"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.Defs"
+   ]
+  },
+  "Price.Residue": {
+   "sha256": "7038c988af03cd3e720bd9fd807dff1ff2e6722bc78332dd9c3e4824f3bb2a02",
+   "imports": [
+    "Price.ProductFormula",
+    "Price.Sampling",
+    "Price.Tangent"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.Value"
+   ]
+  },
+  "Price.Restrict": {
+   "sha256": "29e829925766a68bc9c8aa1b6a142185af1cc983d1da871d586ebe551d354c44",
+   "imports": [
+    "Price.Basic"
+   ],
+   "external": []
+  },
+  "Price.Sampling": {
+   "sha256": "ddbe4cd69c3cfb9a79e4c28dc713f2dd067399021bb8755f9dd433545b473a62",
+   "imports": [
+    "Price.ProductFormula"
+   ],
+   "external": []
+  },
+  "Price.Scale": {
+   "sha256": "e0fad81e8f7689316b314b8fd33e77f48412988d89a2887b1c7d396ab601356a",
+   "imports": [
+    "Price.Soft"
+   ],
+   "external": []
+  },
+  "Price.Soft": {
+   "sha256": "4c830d4b1ea63d02d72e71b84eb01993990c444229d32ead562c9886928cdace",
+   "imports": [
+    "Price.Defs"
+   ],
+   "external": [
+    "Mathlib.Topology.Order.WithTop"
+   ]
+  },
+  "Price.Sum": {
+   "sha256": "fa3cf059539e772f60a1be3d572fbbead48e678a98ae50ee664a6f04aa12174f",
+   "imports": [
+    "Price.Basic",
+    "Price.Soft"
+   ],
+   "external": []
+  },
+  "Price.Tangent": {
+   "sha256": "cbe3a4bba5c3cfe9461e66b16764652b745341ee21b6ea1a7b493bc84d08daa9",
+   "imports": [
+    "Price.Defs",
+    "Price.Joint.Convex",
+    "Price.Movement",
+    "Price.Scale",
+    "Price.Sum"
+   ],
+   "external": []
+  },
+  "Price.TensorHeight": {
+   "sha256": "c0a6ebe58db3e46c3eb487396c745bd4b659a19d39c4bf0deaa500b0a202c06b",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Obstruction",
+    "OAI.NumberTheory.Transcendence.Arith.Geometry.Transference",
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Square",
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Existence",
+    "OAI.NumberTheory.Transcendence.Schanuel.Cube.Amplification",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskPanel",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskRouting",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.Final",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarStep",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostSimulate",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchFinish",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseA",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseBOutput",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorConstruction",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorMeso",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorNumeric",
+    "OAI.NumberTheory.Transcendence.Tensor.Diagonal.SeparatorTree",
+    "OAI.NumberTheory.Transcendence.Tensor.Robust.Final",
+    "OAI.NumberTheory.Transcendence.Tensor.Tropical.Crossing",
+    "OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Crossing",
+    "OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Kirsz"
+   ]
+  },
+  "Price.View.API": {
+   "sha256": "6143c345f524802c5db8ee6552ada4fb2141063fe5b85b0cbfdc575d37056bd7",
+   "imports": [
+    "Price.View.Restrictions",
+    "Price.View.Cost",
+    "Price.Basic"
+   ],
+   "external": []
+  },
+  "Price.View.Basic": {
+   "sha256": "bc719f46d9a7e0c8ca4ccd3e7a0da69d971068baa92197699b1c1cdefd26418f",
+   "imports": [
+    "Price.View.Defs"
+   ],
+   "external": []
+  },
+  "Price.View.Convex": {
+   "sha256": "ec64a9d69d459ef97bf50661acdbeb00a0391b951c3c476ef219058602b23be3",
+   "imports": [
+    "Price.View.Move",
+    "Price.Joint.Convex",
+    "Price.Soft"
+   ],
+   "external": []
+  },
+  "Price.View.Cost": {
+   "sha256": "afc67d254967b28d3c5380579d584b78bb2de81bfa4fc183a4e897bf6cb5ad05",
+   "imports": [
+    "Price.Defs",
+    "Price.View.Expansion"
+   ],
+   "external": []
+  },
+  "Price.View.Defs": {
+   "sha256": "d5a7aff6b5c70569f32896c05a3886b421504feaa7e2c1f0ddb5f03f9b827298",
+   "imports": [],
+   "external": [
+    "Mathlib.Data.Set.Finite.Lattice",
+    "OAI.NumberTheory.Transcendence.Tensor.Layout.Basic"
+   ]
+  },
+  "Price.View.Expansion": {
+   "sha256": "cbf90cb0513d94db9d6b659ca6d4c0e1afd3e5181bd30b6f257a1387caabf03f",
+   "imports": [
+    "Price.IRes",
+    "Price.View.Defs"
+   ],
+   "external": []
+  },
+  "Price.View.Move": {
+   "sha256": "0d47f36c6e4245215b941d8fc80245a119de292426e4f548927ee0fce0d6fcca",
+   "imports": [
+    "Price.View.API",
+    "Price.Movement"
+   ],
+   "external": [
+    "Mathlib.Topology.Order.WithTop"
+   ]
+  },
+  "Price.View.Pure": {
+   "sha256": "fc0375a2847d95de942d8911ccdb00c3ec6b22e2d7b655f8b60ba41367d7c4bc",
+   "imports": [
+    "Price.View.Basic",
+    "Price.View.Expansion"
+   ],
+   "external": []
+  },
+  "Price.View.Push": {
+   "sha256": "7b6c5a1dd625005320fcd6ce5c159f6354cf7ddd7df0ee8ec6c1627a85da19f0",
+   "imports": [
+    "Price.View.Basic",
+    "Price.View.Expansion"
+   ],
+   "external": [
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Algebra.BigOperators.Ring.Finset"
+   ]
+  },
+  "Price.View.Restrictions": {
+   "sha256": "49e74d96b9fd8f5050a73edbf570b984c4c49c2d1f4e090a67db1222f6589163",
+   "imports": [
+    "Price.View.Push",
+    "Price.View.Pure",
+    "Price.IResAPI"
+   ],
+   "external": []
+  },
+  "Price.View.Sum": {
+   "sha256": "facdd70041889c56d62b382db0854855132f22a3b57ac882e9a2863b354ee24b",
+   "imports": [
+    "Price.View.API",
+    "Price.Sum"
+   ],
+   "external": []
+  },
+  "Primes.Band": {
+   "sha256": "4d95496ce9fc213b2c29dc8990de47ffbce26532853c3c3e4814ee06698e6d1a",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Primes.BandOps": {
+   "sha256": "f2ebca13b74eb194964d29aa81e4c55e0dbd2056a7671be7b436d5449f9a40aa",
+   "imports": [
+    "Primes.Band"
+   ],
+   "external": []
+  },
+  "Primes.Chebotarev": {
+   "sha256": "2b7cebb16646d4ff2d6c4d14582e76992442bfab7ce3b11c50d48c0ee3591063",
+   "imports": [
+    "Primes.Frob",
+    "Primes.Band"
+   ],
+   "external": []
+  },
+  "Primes.ChebotarevProof": {
+   "sha256": "8438fedd10be2647b5aa017478e52d60bd311f2c435e18ee6eea90ae27e75a73",
+   "imports": [
+    "Primes.Chebotarev",
+    "Primes.FrobAPI"
+   ],
+   "external": [
+    "all"
+   ]
+  },
+  "Primes.Digit.Balance": {
+   "sha256": "8aff61bcb7e3cf04daa11c78ec45823f34a3e03383b099d5bed98afc9cd15d35",
+   "imports": [
+    "Primes.Digit.Box"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.NumberField.CanonicalEmbedding.NormLeOne"
+   ]
+  },
+  "Primes.Digit.Basic": {
+   "sha256": "c7629714de2e5102c7f1245bf0f32b1af37b15b7fa429c5d4295ad6470f75b83",
+   "imports": [
+    "Primes.Digit.Width"
+   ],
+   "external": []
+  },
+  "Primes.Digit.Box": {
+   "sha256": "d3d5882306442f248a13d2debe04035c17f816bf91e1c1c3bce5f557cd8cc217",
+   "imports": [
+    "Primes.Digit.Width"
+   ],
+   "external": [
+    "Mathlib.RingTheory.Ideal.Norm.AbsNorm"
+   ]
+  },
+  "Primes.Digit.Coord": {
+   "sha256": "4bb1fa591cdd74f4c9019695e2dfaea7f6983cb6dd6162c0117c01b4e4194059",
+   "imports": [
+    "Primes.Digit.Width"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic"
+   ]
+  },
+  "Primes.Digit.Defs": {
+   "sha256": "fef330210e343da92e62f2a25a662c5b326f3ab51f135a8f9f212c0c45c92141",
+   "imports": [],
+   "external": [
+    "Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas",
+    "Mathlib.NumberTheory.NumberField.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Algebra.Field.ZMod"
+   ]
+  },
+  "Primes.Digit.Exists": {
+   "sha256": "bde7d27a449f3a15fd8c4230b76e96bb6d75dc645314c97871b8c959f51c50f7",
+   "imports": [
+    "Primes.Digit.Defs",
+    "Primes.Digit.Coord",
+    "Primes.Digit.Balance",
+    "Zeta.Principal"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.RamificationInertia.Valuation"
+   ]
+  },
+  "Primes.Digit.Residue": {
+   "sha256": "fe171015f7352fb4f955b998fb60044e98d8097ac1255a3ec45a4d5125b934b8",
+   "imports": [
+    "Primes.Digit.Basic"
+   ],
+   "external": []
+  },
+  "Primes.Digit.Width": {
+   "sha256": "19be9d0b4810ae330eb47cdfae64dca0ef246be3b9c14220c4c8c4ce58e118f2",
+   "imports": [
+    "Primes.Digit.Defs"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.NumberField.InfinitePlace.Basic"
+   ]
+  },
+  "Primes.Dirichlet": {
+   "sha256": "3dd845c0d3011484efed85999bcb5368bb25edce197942b4cbc75d7ba0ef5198",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.Analytic.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Data.Nat.Prime.Basic"
+   ]
+  },
+  "Primes.DirichletAPI": {
+   "sha256": "9db849b880676f638f7990d355f1470c4360b23bb4fbbe69c5c15422264b7bf4",
+   "imports": [
+    "Primes.Dirichlet"
+   ],
+   "external": [
+    "Mathlib.Analysis.Calculus.Deriv.Star",
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.Analysis.Complex.Convex",
+    "Mathlib.Analysis.Meromorphic.Order",
+    "Mathlib.Analysis.SpecialFunctions.ExpDeriv"
+   ]
+  },
+  "Primes.Excess": {
+   "sha256": "4eba4d2b221549a5353af090fe9243f9abec7775b58a90caa657e70ea155d088",
+   "imports": [
+    "Primes.Scale",
+    "Primes.Frob"
+   ],
+   "external": []
+  },
+  "Primes.Frob": {
+   "sha256": "b8a663db8bce33649c38e9f414c8e97c379341d8aee1d26adba29a28c59315a3",
+   "imports": [
+    "Primes.Dirichlet"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Place.Below"
+   ]
+  },
+  "Primes.FrobAPI": {
+   "sha256": "932ef4963762783e22bfec973425cd53394adf2b39ddea664f0febb4a0df49e2",
+   "imports": [
+    "Primes.Frob"
+   ],
+   "external": [
+    "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
+    "OAI.NumberTheory.Transcendence.Arith.Place.Product",
+    "Mathlib.NumberTheory.RamificationInertia.Galois"
+   ]
+  },
+  "Primes.FrobExpansion": {
+   "sha256": "354b514a0dd4679c65c78b41c8f2ac9a4ff987dec03ab40df4bed36efced563d",
+   "imports": [
+    "Primes.Frob",
+    "Primes.FrobZeta",
+    "Primes.FrobRestrict"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Spec",
+    "OAI.NumberTheory.Transcendence.Arith.Local.FiniteLevel",
+    "all"
+   ]
+  },
+  "Primes.FrobHecke": {
+   "sha256": "340e5118c0d2db6b5d93a65aecbd6557eb68eb3a26a7c708230ff3d99a3bc193",
+   "imports": [
+    "Primes.Frob",
+    "LFunction.ClassFieldTheory",
+    "Primes.DirichletAPI",
+    "Primes.FrobAPI",
+    "Primes.FrobExpansion",
+    "Primes.Hecke"
+   ],
+   "external": []
+  },
+  "Primes.FrobRestrict": {
+   "sha256": "af97539f28c93c033cf72ce323df018595afe2fea7abca95b873952b415ad933",
+   "imports": [
+    "Primes.FrobAPI"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.RingOfIntegers",
+    "Mathlib.RingTheory.Frobenius",
+    "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
+    "Mathlib.NumberTheory.NumberField.Discriminant.Different"
+   ]
+  },
+  "Primes.FrobZeta": {
+   "sha256": "03d3addf7fc0797fe6afdf86fa57f8d676b56e94ebe5158e265b57eec64dfa40",
+   "imports": [
+    "Primes.Frob",
+    "Primes.DirichletAPI",
+    "Primes.FrobRestrict"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal"
+   ]
+  },
+  "Primes.Gaussian.Bounds": {
+   "sha256": "6e563d235db8b281ee4d44b1f9e4fbefdfa55b133a9a2c3b071e2dc9edd4c598",
+   "imports": [
+    "Primes.Gaussian.Kernel"
+   ],
+   "external": []
+  },
+  "Primes.Gaussian.Contour": {
+   "sha256": "959d300707feb932508c7ed1acced2dc5cf036c066ec89f27562749b55bce6cd",
+   "imports": [
+    "Primes.Gaussian.Bounds",
+    "Primes.Gaussian.Mellin",
+    "Rectangle"
+   ],
+   "external": []
+  },
+  "Primes.Gaussian.Kernel": {
+   "sha256": "58482857fa2043a75413b7d5d93740d5830b38d1caa90f2d5ec7cc018d0cc6ca",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform"
+   ]
+  },
+  "Primes.Gaussian.Mellin": {
+   "sha256": "6c79204267b5a664df4ae314f898f288db096948473841d79de38db8319de274",
+   "imports": [
+    "Primes.Gaussian.Kernel"
+   ],
+   "external": []
+  },
+  "Primes.Gaussian.Proof": {
+   "sha256": "e102295f8cc433f6ed1364c3f5403b5f8a2fb44b9aab54c8e882d605261e663b",
+   "imports": [
+    "Primes.Gaussian.Spec",
+    "Primes.Dirichlet",
+    "Primes.DirichletAPI",
+    "Primes.Gaussian.Smoothing"
+   ],
+   "external": []
+  },
+  "Primes.Gaussian.Smoothing": {
+   "sha256": "983528e5a11a7634dbd4b555a4249dd82773ed65562760fe812b5ac567749b8e",
+   "imports": [
+    "Primes.Gaussian.Contour"
+   ],
+   "external": []
+  },
+  "Primes.Gaussian.Spec": {
+   "sha256": "89c959ea9b83ceabe4b5772ede1e047197288f076f10b95fc0f6461b71ab6189",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic"
+   ]
+  },
+  "Primes.Hecke": {
+   "sha256": "7dbbcd4f0e91b0c7d15ef34ab7c28fdb865187d2584d3143ad31e62f4df8c01e",
+   "imports": [
+    "Primes.Dirichlet"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums",
+    "all",
+    "all",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory"
+   ]
+  },
+  "Primes.Round.BandLift": {
+   "sha256": "bce91744a49f83e442692f5d45c664db817dd62f9f6af2ac0a37430d5ad4945b",
+   "imports": [
+    "Primes.Round.Sampling",
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Primes.Round.Choice": {
+   "sha256": "cd516ef9fb41284b837a59202ee60d9bc7043abef58ba62631faca685fe438ee",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.Complex.Exponential"
+   ]
+  },
+  "Primes.Round.Mesh": {
+   "sha256": "eef82570826090c89d925f1f8abd751eecae017542fa06a2d20c84cf9b125940",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.Order.Archimedean.Real.Basic",
+    "Mathlib.Data.Finset.Prod",
+    "Mathlib.Order.Fin.Basic"
+   ]
+  },
+  "Primes.Round.Numerics": {
+   "sha256": "cffc72a2ad0f636a5da91cdd6c54e29125f6d02567e1a4b2a23382f6983e1ad5",
+   "imports": [
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Primes.Round.Proof": {
+   "sha256": "4b988755388acd0800ca5a6ef075e2602b6e82146cf37d81e63c669a30d8397c",
+   "imports": [
+    "Primes.Round.Statement",
+    "Primes.Round.BandLift",
+    "Primes.Round.Numerics"
+   ],
+   "external": []
+  },
+  "Primes.Round.Sampling": {
+   "sha256": "1af23caafe2f69ecb2d2e2ece72662b896d9def7cec8eda91e30b79c683b91f4",
+   "imports": [
+    "Primes.Round.Mesh",
+    "Primes.Round.Choice"
+   ],
+   "external": [
+    "Mathlib.Analysis.Complex.Exponential"
+   ]
+  },
+  "Primes.Round.Statement": {
+   "sha256": "2c0f2f2770d4d9f965d1ac2cbd35af4be628ac11db4748c13aea6302eae4ca2d",
+   "imports": [
+    "Primes.Scale"
+   ],
+   "external": []
+  },
+  "Primes.Scale": {
+   "sha256": "465ef42efb530b7c320c998cd2539673016c69a04882eebac5c87dadc687e882",
+   "imports": [
+    "Primes.Band"
+   ],
+   "external": []
+  },
+  "Primes.Select.Dominance": {
+   "sha256": "4c996c94ba1d100b086812506b0c8098f1f1cbecbc8b9085cdcd3ccbac533b9b",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.SpecialFunctions.Complex.Arg"
+   ]
+  },
+  "Primes.Select.Proof": {
+   "sha256": "e4980823896d6b664aea44018ce1f5f22a92e17f0c0fc93eaa08cd5821147ba1",
+   "imports": [
+    "Primes.Select.Statement",
+    "Primes.Select.Dominance"
+   ],
+   "external": []
+  },
+  "Primes.Select.Statement": {
+   "sha256": "5a9232a1c575502d75d6062afdda9af50b9ebd54cbe121e41558527245c04fb7",
+   "imports": [
+    "Primes.Gaussian.Spec",
+    "Primes.Round.Statement"
+   ],
+   "external": []
+  },
+  "Primes.Target": {
+   "sha256": "fedb510975b2f1fe3732761a010fdb97809e34aac363429ebb15640576781123",
+   "imports": [
+    "Rational",
+    "Primes.Chebotarev",
+    "Primes.Excess"
+   ],
+   "external": []
+  },
+  "Primes.Theorem": {
+   "sha256": "f15fc3296d4979bbeae58a5463ae96a2ff6e2b769d6daa94ede48e4b547a55ab",
+   "imports": [
+    "Primes.Target",
+    "Primes.ChebotarevProof",
+    "Primes.DirichletAPI",
+    "Primes.FrobHecke",
+    "Primes.FrobZeta",
+    "Primes.Gaussian.Proof",
+    "Primes.Round.Proof",
+    "Primes.Select.Proof",
+    "Primes.Zeta",
+    "Zeta.Continuation",
+    "Zeta.RiemannReal"
+   ],
+   "external": []
+  },
+  "Primes.Zeta": {
+   "sha256": "0edac80bf65dc5d28124e756feb9203a7e4a5d8e132c7b90b8dcf63d2f748945",
+   "imports": [
+    "Primes.Hecke",
+    "Zeta.Trivial"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory"
+   ]
+  },
+  "Rational": {
+   "sha256": "c8bd0362023c8c75e9d7028c28143992afa9197ff555c64023d40f5d1913d63f",
+   "imports": [
+    "DedekindZeta"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.LSeries.Nonvanishing"
+   ]
+  },
+  "Read.Baseline": {
+   "sha256": "5cd1f1dd271d1696515a46c1e1ddf4868fab042de6f8b8ff347e96327107fa77",
+   "imports": [
+    "Read.FreshCost",
+    "Read.Representation",
+    "Label.MaskConvexity",
+    "Label.Cell"
+   ],
+   "external": []
+  },
+  "Read.Certificates": {
+   "sha256": "86008963d1af905fc6c6f2de4fcfe9d655a3061266227d5ef42ddfc15f65c103",
+   "imports": [
+    "Label.Holds"
+   ],
+   "external": [
+    "Mathlib.Data.ZMod.Basic"
+   ]
+  },
+  "Read.Cost": {
+   "sha256": "adb2544aa7e309ebb7188fa6e9147099c7cf5a4a92a000adbd91072c7ef23f5d",
+   "imports": [
+    "Read.Mask",
+    "Label.Read"
+   ],
+   "external": []
+  },
+  "Read.CostBounds": {
+   "sha256": "cc8f0cdff1977ef6c0552a6ac894b4a2b59676f36c086960243add6646f249bc",
+   "imports": [
+    "Read.FiniteRead",
+    "Read.Baseline",
+    "Read.Representation",
+    "Label.MaskConvexity",
+    "Label.Reveal"
+   ],
+   "external": []
+  },
+  "Read.CostComparison": {
+   "sha256": "5180049c58cc5aeeaef1ecb22dadc9a4e37b3b53784f96082641f84300d353d3",
+   "imports": [
+    "Read.FiniteRead",
+    "Read.Representation"
+   ],
+   "external": []
+  },
+  "Read.FiniteRead": {
+   "sha256": "22a5caae6508318c8a22c969a310eba4925aa8c98b7ac9bc2666f9a520c36388",
+   "imports": [
+    "Read.Cost"
+   ],
+   "external": []
+  },
+  "Read.FreeCost": {
+   "sha256": "30fc7a04986af0989c1dfd94fb5debe5e4de609c329f4a09ae688d8d5abe3ab8",
+   "imports": [
+    "Read.FiniteRead",
+    "Read.CostBounds",
+    "Read.CostComparison",
+    "Read.Representation",
+    "Read.Baseline",
+    "Marginal.ThirdRead",
+    "Label.MaskConvexity",
+    "Label.Cell",
+    "Price.Geometry.Lattice"
+   ],
+   "external": []
+  },
+  "Read.FreshCost": {
+   "sha256": "eec461be30cdd9ff82bb85670529097758be5f195f56cd5bfb41c0246fe26fb8",
+   "imports": [
+    "Label.Read",
+    "Read.Mask",
+    "Label.MaskCost",
+    "Price.Geometry.Width",
+    "Read.Representation"
+   ],
+   "external": []
+  },
+  "Read.Mask": {
+   "sha256": "80cf46eee1f75a3dc135ba5c338196db1bb0360585a9ebbaf257b3cda9aa6349",
+   "imports": [
+    "Read.Profile",
+    "Price.Geometry.Cell"
+   ],
+   "external": []
+  },
+  "Read.Polytope": {
+   "sha256": "22549fcbe47d3b1b408b839055ba80c55334ff77ee9511bbda78d959606b314f",
+   "imports": [
+    "Read.Certificates",
+    "Price.Geometry.Cell"
+   ],
+   "external": []
+  },
+  "Read.Profile": {
+   "sha256": "86c96b0cb86306bc3af42d338af5f1da512c0e28ada7d293fc5dc9ef9fdd4c55",
+   "imports": [
+    "Pressure.PL.Cvx"
+   ],
+   "external": []
+  },
+  "Read.Representation": {
+   "sha256": "3aa8b13bf94483c31d3c2c3cabfb461a9c2de20088ed0b411602dd285350a9cb",
+   "imports": [
+    "Read.Mask",
+    "Angular.Basic",
+    "Price.Geometry.Decompose",
+    "Price.Geometry.Generate"
+   ],
+   "external": []
+  },
+  "Read.Soundness": {
+   "sha256": "6b8b6d8c37c2c6490db5bc0ee438379879f3810eb5f783071a19481c386f02cf",
+   "imports": [
+    "Read.Certificates",
+    "Read.FiniteRead"
+   ],
+   "external": []
+  },
+  "Rectangle": {
+   "sha256": "34055a67979f70ec01ba1a5b5537801baeda84dd5a3e7976788564f5812d55e8",
+   "imports": [],
+   "external": [
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.Analysis.Complex.RemovableSingularity",
+    "Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv"
+   ]
+  },
+  "Reflection.Fan.Basic": {
+   "sha256": "c92d048235f7c37d8766df8ae05c1a55e21e86d6d5168392b9a8b07a22fae6d7",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Reflection.Fan.Binary": {
+   "sha256": "5341c0841a94d9e3b2572aca23f5b8e7ae6748e92eab522f39e7468c208c8ce4",
+   "imports": [
+    "Reflection.Fan.Splitting",
+    "Reflection.Fan.Wall",
+    "Reflection.Fan.Pad",
+    "Label.MaskConvexity",
+    "Label.Reveal",
+    "Resonance.Birth.Ops"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Compose": {
+   "sha256": "30dec93b0f440f586f2e71f3faaaeb1966ce87578a269b204d47ada6bca9973f",
+   "imports": [
+    "Reflection.Fan.Splitting",
+    "Reflection.Fan.Wall",
+    "Reflection.Fan.Tree",
+    "Primes.Digit.Width",
+    "Resonance.Birth.Can"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Pad": {
+   "sha256": "2b2161b1de0909dbf0194994e938d3a6d040120fecda27356c215dc6a83d2c44",
+   "imports": [
+    "Primes.Digit.Width",
+    "Primes.Digit.Coord"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Spectral": {
+   "sha256": "f388b815c7ffeb119cf06a3355727a284785fc07ad467f0966e30c7a6050b5b2",
+   "imports": [
+    "Reflection.Fan.Tree",
+    "Activation.Transfer.Defs",
+    "Activation.Transfer.SpectralAlgebra"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Splitting": {
+   "sha256": "3c75b402869883e76feba7f0b0059e7c5542bc08814a59144a094512cee6fc28",
+   "imports": [
+    "Reflection.Fan.Basic",
+    "Price.Geometry.Cell",
+    "Primes.Digit.Defs",
+    "Label.Holds",
+    "Resonance.Birth.Defs"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Theorem": {
+   "sha256": "515f9d5b10e10eb9cdd828ed821b0ec6d6031b82c1a3e5fba685a6e101c2e6c4",
+   "imports": [
+    "Reflection.Fan.Splitting",
+    "Reflection.Fan.Compose",
+    "Reflection.Fan.Binary"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Tree": {
+   "sha256": "cb45c35745afe32efe3507093e4bd867a9aa458eb38c35fbdeb1b2436f1cfaf6",
+   "imports": [
+    "Reflection.Fan.Basic"
+   ],
+   "external": []
+  },
+  "Reflection.Fan.Wall": {
+   "sha256": "1dc6e688e4a686fa784ecae36f402b0cc7d92defb22b27d6f2735a2605693b95",
+   "imports": [
+    "Price.Geometry.Cell",
+    "Price.Geometry.Width"
+   ],
+   "external": [
+    "Mathlib.Analysis.Normed.Module.Normalize"
+   ]
+  },
+  "Reflection.FrobRead.Cover": {
+   "sha256": "394b36265c45d97f4a24fa0b5fc5741d60cf88bb8a5320c1c1523b2195f0ea5c",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Reflection.FrobRead.Extraction": {
+   "sha256": "900ee929827374284bdaf155c379aa71c5eacf767728c72e7f778d75c087afdf",
+   "imports": [
+    "Pressure.Bose.Press",
+    "Pressure.Sector.Law",
+    "Price.View.Pure",
+    "Pressure.Bose.Split"
+   ],
+   "external": [
+    "Mathlib.LinearAlgebra.Lagrange"
+   ]
+  },
+  "Reflection.FrobRead.MaskPrice": {
+   "sha256": "60f064f244e8850af44a92647271b9892de26a71585a82b604e313ff45030d81",
+   "imports": [
+    "Reflection.FrobRead.Cover",
+    "Activation.MaskPrice.Basic",
+    "Reflection.FrobRead.Propagation"
+   ],
+   "external": []
+  },
+  "Reflection.FrobRead.Propagation": {
+   "sha256": "ba1dbb47c613973e92ff7e32d6a7e0f4581530f650cbf70b7862c7dcab33553d",
+   "imports": [
+    "Reflection.FrobRead.Cover",
+    "Pressure.Mask.Law",
+    "Pressure.Bose.TapPL",
+    "Pressure.Measure.Hinge",
+    "Reflection.FrobRead.Extraction"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.Bound": {
+   "sha256": "5b72ca629cab9dbc5bd389aa0c78de12060d69b326ffe807e1e632d631ecfa38",
+   "imports": [
+    "Reflection.Mirror.Spec",
+    "Reflection.Mirror.WidthLaw",
+    "TensorRate.PriceLaws",
+    "Reflection.Mirror.FitUnfoldPages",
+    "Reflection.Mirror.Presentation",
+    "Reflection.Mirror.Gain",
+    "SpectralPrice.TensorPrice"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.CapacityCone": {
+   "sha256": "f208a296e2d3be8f3ae2e9617d174a71fcde7f826cfaad389ee32160c0ac0f63",
+   "imports": [
+    "Reflection.Mirror.Pages",
+    "TensorRate.MeanWidth"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Defs"
+   ]
+  },
+  "Reflection.Mirror.CapacityContraction": {
+   "sha256": "1de24c23fe1adcc424ad083a94b5ce099f8fcc1e617db2c38f4bb3cef2c64166",
+   "imports": [
+    "Reflection.Mirror.CapacitySpec"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.CapacityExchange": {
+   "sha256": "d1380ea915f9ea56cd00fc843234ecaad32af0980454eef14aa0b15ef1b2b728",
+   "imports": [
+    "Reflection.Mirror.WidthLaw",
+    "Reflection.Mirror.CapacityCone",
+    "Reflection.Mirror.CapacityVertical"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic"
+   ]
+  },
+  "Reflection.Mirror.CapacityMain": {
+   "sha256": "dc43070d2e4b845468dedfab636035ee4ac5a8d0bca737866aa4bf2ae75b74f7",
+   "imports": [
+    "Reflection.Mirror.CapacitySpec",
+    "Reflection.Mirror.FitAddPoint",
+    "Reflection.Mirror.WidthLaw",
+    "TensorRate.PriceLaws",
+    "Reflection.Mirror.CapacityExchange",
+    "Reflection.Mirror.CapacityContraction"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.CapacitySpec": {
+   "sha256": "eb163ab6563b621ef916f59858c9171e93857252450fe69339357382b0bce8b4",
+   "imports": [
+    "Reflection.Mirror.Pages"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.CapacityVertical": {
+   "sha256": "c9a5539fb90eced4946284ae865d2404376037133f3909076e1f72e6db12efa7",
+   "imports": [
+    "Reflection.Mirror.Pages"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic",
+    "Mathlib.Analysis.Calculus.Rademacher"
+   ]
+  },
+  "Reflection.Mirror.Cross": {
+   "sha256": "04788f1c60ac1b5e49426a2bf889d878e7093d03062985a3dfc89e78cbb8e3ee",
+   "imports": [
+    "Reflection.Mirror.Strip",
+    "Reflection.Mirror.Data",
+    "Reflection.Mirror.WidthLaw",
+    "TensorRate.PriceLaws"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.Data": {
+   "sha256": "d50e91931456eb3beb3f3b38eedb28ad84709208debfed38b8e25e912c9b8bf5",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Reflection.Mirror.FitAddPoint": {
+   "sha256": "0a88bc301c44e636eb4326c564f9c0c924438ee0c4f4c9492216c4ba2e39bd84",
+   "imports": [
+    "Reflection.Mirror.Pages"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.FitAddProof": {
+   "sha256": "62d4c3e13cf3f6e86af3c658337f5f2bbaea3f65d3f7c0a9d4c6871443328b6a",
+   "imports": [
+    "Reflection.Mirror.FitAddPoint",
+    "Reflection.Mirror.FitTheorem"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.FitFinite": {
+   "sha256": "744a86db98720a4b717fb8bc95f5528f6f94e3a6f0241daed28779d28f2ad835",
+   "imports": [
+    "TensorRate.Powers"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic"
+   ]
+  },
+  "Reflection.Mirror.FitTheorem": {
+   "sha256": "e35187f47c82247b1185a878848eb4bde56d019ca991d1497c7dcf6ecbab2a98",
+   "imports": [
+    "Reflection.Mirror.FitFinite",
+    "TensorRate.Restriction"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic"
+   ]
+  },
+  "Reflection.Mirror.FitUnfoldPages": {
+   "sha256": "64fa1024c049f7c4864cb70438604c300c45c4a3c8b0ff0a30b49de16b3bdd86",
+   "imports": [
+    "Reflection.Mirror.TwistSpec"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.FitUnfoldProof": {
+   "sha256": "eeed0161273b7da702ded9801bfb5e45eb369f2305eb197e4c77cc84a585b0be",
+   "imports": [
+    "Reflection.Mirror.FitUnfoldPages",
+    "Reflection.Mirror.FitTheorem",
+    "TensorRate.Restriction"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.Gain": {
+   "sha256": "46722111434dec1e7558c57aea7eb2a853d55672e22a4a041dc9dd196e52239f",
+   "imports": [
+    "Reflection.Mirror.Cross",
+    "Angular.Defs",
+    "Angular.Width"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "Reflection.Mirror.Main": {
+   "sha256": "a02b65ccc5412be8379802379a292eac89649653d9400ed49a77da23c67349b9",
+   "imports": [
+    "Reflection.Mirror.Spec",
+    "Reflection.Mirror.Bound",
+    "Reflection.Mirror.TwistMain",
+    "Reflection.Mirror.CapacityMain",
+    "Reflection.Mirror.FitUnfoldProof",
+    "Reflection.Mirror.FitAddProof",
+    "Reflection.Mirror.MeanWidth",
+    "SpectralPrice.Existence"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.MeanWidth": {
+   "sha256": "9a62ab44b13eb7f8680ca1c4fcb1ff7c7c5df3b3d943e075aef9a7c3bd445621",
+   "imports": [
+    "Reflection.Mirror.WidthLaw",
+    "TensorRate.Patch",
+    "TensorRate.PriceLaws",
+    "TensorRate.CopyLaw",
+    "TensorRate.Placement",
+    "TensorRate.FlatLaw"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.Pages": {
+   "sha256": "589da5e8464fff6c2d62984f30ca39d267a98129076fd42552427ea5338c6c3c",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic"
+   ]
+  },
+  "Reflection.Mirror.Presentation": {
+   "sha256": "2ca1f44f5ad26fd00665ce6c93732568b74ec5d859c3e8483e40d3e7ddd749b9",
+   "imports": [
+    "Reflection.Mirror.Spec",
+    "Reflection.Mirror.TwistSpec",
+    "Price.View.Sum"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.Routing": {
+   "sha256": "35478c217a5a519bf9e89a88988af0964e18963339ce91ae00813f348d2bbfeb",
+   "imports": [
+    "Reflection.Mirror.Pages"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.Spec": {
+   "sha256": "86caed191795c1f3e579894963a29c08488cc62996d955afc9d6a71fcf2b67e1",
+   "imports": [
+    "Reflection.Mirror.Data",
+    "Price.View.Cost",
+    "Angular.Defs"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.Strip": {
+   "sha256": "318f54c4c273eae547c8ea51c6dacb57848ab6afdff778368f42e23c2a7615a1",
+   "imports": [
+    "Reflection.Mirror.Pages"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic"
+   ]
+  },
+  "Reflection.Mirror.TwistControlled": {
+   "sha256": "ac84b3a8652d256ae50a0db9b5ddc2281bc20fb3dcad3c734c69863138d6c7bf",
+   "imports": [
+    "Reflection.Mirror.TwistForm",
+    "Reflection.Mirror.TwistTagPrice"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price.Sums"
+   ]
+  },
+  "Reflection.Mirror.TwistCost": {
+   "sha256": "b4e01a1733cc2af32114ea8e7b7e3d30167522e75ddc19b71df2c2913299a176",
+   "imports": [
+    "Reflection.Mirror.TwistForm",
+    "Reflection.Mirror.TwistTagPrice",
+    "Reflection.Mirror.Routing"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.TwistForm": {
+   "sha256": "548d92aa97af16687f374867deae75f822d6ed8bf6421c8c2b3b1734e7fe162b",
+   "imports": [
+    "Reflection.Mirror.TwistSpec",
+    "Reflection.Mirror.TwistShuffle"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.TwistLimit": {
+   "sha256": "b0442a8243e7da0828099eaf5beed12d4a5b780ef7f5609714d3219573ff1ed8",
+   "imports": [
+    "Reflection.Mirror.TwistCost"
+   ],
+   "external": [
+    "Mathlib.Analysis.Subadditive"
+   ]
+  },
+  "Reflection.Mirror.TwistMain": {
+   "sha256": "4ddf2b4d8f0210b2a5eb5290092b0a8f5986e27c7ec5420e54affcc743100003",
+   "imports": [
+    "Reflection.Mirror.TwistSpec",
+    "Reflection.Mirror.CapacitySpec",
+    "TensorRate.PriceLaws",
+    "TensorRate.CopyLaw",
+    "Reflection.Mirror.TwistWire"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.TwistMatching": {
+   "sha256": "8b5ce1fd22eb4ea6f15c5c9a150dfbf65cf54cbd7fa991f2e2e683d098695d0c",
+   "imports": [
+    "Reflection.Mirror.TwistControlled"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.TwistShuffle": {
+   "sha256": "5d2f6772e846ca96b144387c7f3581caf6cb207a4ea621282e4a3e895034076f",
+   "imports": [
+    "Reflection.Mirror.TwistTag"
+   ],
+   "external": [
+    "Mathlib.GroupTheory.Perm.Basic"
+   ]
+  },
+  "Reflection.Mirror.TwistSpec": {
+   "sha256": "76bfa98db0a154ee2c2046696d770c28cbfdeb3c4cc894825eb878bafbb78015",
+   "imports": [
+    "Reflection.Mirror.Pages",
+    "TensorRate.Basic"
+   ],
+   "external": []
+  },
+  "Reflection.Mirror.TwistTag": {
+   "sha256": "2cab39171e5ccc5d336b10637d94428497e96f332d68928fd1ee987d86413742",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor"
+   ]
+  },
+  "Reflection.Mirror.TwistTagPrice": {
+   "sha256": "56b9dc26e3a88e66849ed7905e7e153b7dd530fd2f3cd63ae0c2dd0b1fb2fc8d",
+   "imports": [
+    "Reflection.Mirror.TwistTag",
+    "TensorRate.PriceLaws",
+    "TensorRate.CopyLaw",
+    "TensorRate.Blocks"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.TwistWire": {
+   "sha256": "43137860740d2c6866d2430bc3e1c730123257674c5cc4d14d96c7a80e7738bd",
+   "imports": [
+    "Reflection.Mirror.TwistLimit",
+    "Reflection.Mirror.TwistMatching",
+    "Reflection.Mirror.CapacitySpec",
+    "Reflection.Mirror.Routing"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "Reflection.Mirror.WidthLaw": {
+   "sha256": "95d98a23cfb422167b9dd8aee5844a9b65ff5cd118bf12f739a61d5a5137f06f",
+   "imports": [
+    "Reflection.Mirror.Pages"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.API": {
+   "sha256": "39093fb359d4732e52b1d5fa1ac6bdf03579213a5e137628ae116ea3e040ad38",
+   "imports": [
+    "Reflection.Probes.Tariff",
+    "Read.Cost"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Batch": {
+   "sha256": "0b7283a6142d9927c4e07b41770066b54a115e35efda7e32bbb5ad4595c890ac",
+   "imports": [
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.ComparisonMain": {
+   "sha256": "a015366d5be05f62141d2373e6f9160c9e6055bd8884665da960f2be890d10c5",
+   "imports": [
+    "Read.FiniteRead",
+    "Pressure.Mask.Law",
+    "Reflection.Probes.API",
+    "Reflection.Probes.Implementation",
+    "Activation.MaskPrice.Change",
+    "Activation.MaskPrice.Join",
+    "Activation.MaskPrice.Read",
+    "Angular.Radial",
+    "Read.Representation",
+    "Pressure.Mask.Envelope",
+    "Reflection.FrobRead.MaskPrice",
+    "Reflection.Probes.ComparisonSector",
+    "Reflection.Probes.ComparisonTaper"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.ComparisonSector": {
+   "sha256": "dbb5793a6fb25ad47d3f3bca096ac17e870514a05d667653c7c4b2fd116fe10c",
+   "imports": [
+    "Pressure.Bose.Press",
+    "Pressure.Bose.Coeff",
+    "Read.FiniteRead",
+    "Pressure.Sector.Rate",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.ComparisonTaper": {
+   "sha256": "53d138a3059869a39525a83bb72a8d33e04d8436f6c8c62347347b04ee73d233",
+   "imports": [
+    "Pressure.PL.Basic",
+    "Reflection.FrobRead.Cover"
+   ],
+   "external": [
+    "Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace",
+    "Mathlib.MeasureTheory.Integral.DominatedConvergence"
+   ]
+  },
+  "Reflection.Probes.Convex": {
+   "sha256": "5aa1af1a944ce92d58d98443bbe07aeddbee43cc2dfc387aa194ac4c69cf994c",
+   "imports": [
+    "Reflection.Probes.Implementation",
+    "Pressure.Mask.Law",
+    "Activation.MaskPrice.Convex",
+    "Pressure.Mask.Affine"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Cost": {
+   "sha256": "1b9da0d970829fd8609a03868847d5e0745ddd7f10e88479491b2a63e7f514bd",
+   "imports": [
+    "Reflection.Probes.Implementation",
+    "Pressure.Mask.Law",
+    "Reflection.Probes.Model",
+    "Reflection.Probes.Increment",
+    "Reflection.Probes.Convex",
+    "Activation.MaskPrice.Basic"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Depth": {
+   "sha256": "f50d177bafc1345e516aa4221ed4bd9655fa0dfcf63e3edaeede73f08839576d",
+   "imports": [
+    "Pressure.PL.Basic"
+   ],
+   "external": [
+    "Mathlib.Algebra.Field.ZMod",
+    "Mathlib.Algebra.CharP.Algebra"
+   ]
+  },
+  "Reflection.Probes.Forced": {
+   "sha256": "bb2a1dddc5de637946f0a2c23e3564e1ed05ecc3db9297ad430916e435ec3426",
+   "imports": [
+    "Reflection.Probes.Future",
+    "Reflection.Probes.Batch",
+    "Label.Holds",
+    "Activation.Holds"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Future": {
+   "sha256": "6ff3810d4a3836413d77a819456ec27335c03b719156aa22862f31c8d1375448",
+   "imports": [
+    "Reflection.Probes.Reach",
+    "Activation.Gain.Path",
+    "Pressure.Mask.Read",
+    "Pressure.Mask.Approx"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Implementation": {
+   "sha256": "fb5fba89a1b9217c17d4229eee886f77b1a41a15b9e2bd969dd248c6f7da7021",
+   "imports": [
+    "Reflection.Probes.Tariff",
+    "Activation.MaskPrice.Defs",
+    "Pressure.Mask.Approx"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Increment": {
+   "sha256": "dc1a29582c6a100eb9be431d85b981107a28fc9cae47df9a008e3d5540439157",
+   "imports": [
+    "Reflection.Probes.Implementation",
+    "Reflection.Probes.Forced",
+    "Pressure.Mask.Law",
+    "Reflection.Probes.Integrable",
+    "Activation.MaskPrice.Basic",
+    "Activation.MaskPrice.Read",
+    "Activation.Gain.PathPressure",
+    "Pressure.Mask.Envelope",
+    "Pressure.Measure.Radial"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Integrable": {
+   "sha256": "f7112b8483aea828af25430a491bffe4222de3f7318d1b5b5fcb66cb15e536cd",
+   "imports": [
+    "Reflection.Probes.Batch",
+    "Angular.Defs",
+    "Angular.Radial"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Main": {
+   "sha256": "23444311623eb72449419735aeb1d6774aa220879badca0ac7b92a5a4570a463",
+   "imports": [
+    "Reflection.Probes.API",
+    "Read.FiniteRead",
+    "Pressure.Mask.Law",
+    "Reflection.Probes.Cost",
+    "Reflection.Probes.ComparisonMain"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Model": {
+   "sha256": "ebe317eaf012b2f645a27b77d87484af25a46ba74ff779a1d6235371ec1fd749",
+   "imports": [
+    "Reflection.Probes.Forced",
+    "Reflection.Probes.Depth"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Reach": {
+   "sha256": "986f9d5b8f5f28fadb0a89fa5d052f4438ca0812a0cd92e3e3f1a69919e88dfa",
+   "imports": [
+    "Pressure.Bose.Defs",
+    "Pressure.Bose.TapPL"
+   ],
+   "external": []
+  },
+  "Reflection.Probes.Tariff": {
+   "sha256": "8b2607603db7175395b2f6431d44e699f1bfe281e762de9eeaabbf7a38879444",
+   "imports": [
+    "Reflection.Probes.Depth",
+    "Reflection.Probes.Batch",
+    "Label.Holds",
+    "Angular.Defs"
+   ],
+   "external": []
+  },
+  "Resonance.Birth.Can": {
+   "sha256": "934061fedd4b016261e1f2becbad59b147bec44dea7ecc38ff0064ab0d3fa403",
+   "imports": [
+    "Resonance.Birth.Square"
+   ],
+   "external": []
+  },
+  "Resonance.Birth.Defs": {
+   "sha256": "0ea35874d6afae5093e6b32b7b3fcf4be5ea2002caf2b93603b88eed1b9207de",
+   "imports": [
+    "Price.View.Cost"
+   ],
+   "external": []
+  },
+  "Resonance.Birth.Ops": {
+   "sha256": "5636e73a63510b2f22b20036a790a93d8abd57f4c885f2e2c2c7a33bb05d5782",
+   "imports": [
+    "Resonance.Birth.Square"
+   ],
+   "external": []
+  },
+  "Resonance.Birth.Read": {
+   "sha256": "626393786a1e4307646c3bc5be475828871accc5db8dcd9578edbabedc7b20b7",
+   "imports": [
+    "Read.FiniteRead",
+    "Resonance.Birth.Square",
+    "Read.Representation"
+   ],
+   "external": []
+  },
+  "Resonance.Birth.Square": {
+   "sha256": "86f146cd7becd6d344051d7b9f999b1f87c45eb9fce8694fdbfd667eda7852b2",
+   "imports": [
+    "Resonance.Birth.Defs",
+    "Price.View.API"
+   ],
+   "external": []
+  },
+  "Resonance.Circuit": {
+   "sha256": "08d6132876ace5e13cf1276c6a83666a8c3d8f8913e2ad05c22829ea8d3ffe7d",
+   "imports": [
+    "Resonance.Sig",
+    "Resonance.Geometry.Defs",
+    "Label.Holds"
+   ],
+   "external": []
+  },
+  "Resonance.CircuitMap": {
+   "sha256": "b16701933d2384b75609844a722ecc0b1c29cfbb5c9d54403f93fb4e0fd6ff21",
+   "imports": [
+    "Resonance.CircuitOps"
+   ],
+   "external": []
+  },
+  "Resonance.CircuitOps": {
+   "sha256": "8070afd383c14b6977ca935ac02e647456524df160df5db9420e82d93f2018a8",
+   "imports": [
+    "Resonance.Circuit"
+   ],
+   "external": []
+  },
+  "Resonance.Construct.Pulse": {
+   "sha256": "cf34ea5ed9457967c1904d8b1e2f0f168afb145c4c303abb0ded1b89d398ed3c",
+   "imports": [
+    "Resonance.Construct.Spec",
+    "Reflection.Fan.Splitting",
+    "Resonance.Birth.Can",
+    "Resonance.CircuitOps",
+    "Resonance.Geometry.BinGeometry",
+    "Resonance.Geometry.Tactic",
+    "Primes.Digit.Width"
+   ],
+   "external": []
+  },
+  "Resonance.Construct.Spec": {
+   "sha256": "70b63c613ca9d181dcacd01f2f204a858d2f2f1ad0db960e2aec74dd97901bb1",
+   "imports": [
+    "Primes.Digit.Defs",
+    "Resonance.Birth.Defs",
+    "Resonance.Circuit"
+   ],
+   "external": []
+  },
+  "Resonance.Contract": {
+   "sha256": "cb75fae203f1e3c3cd80365c9d893802dd2010c4b2d010ad4bd2813f6f93139d",
+   "imports": [
+    "Comparison.DigitCircuit",
+    "Resonance.Seed.Defs"
+   ],
+   "external": []
+  },
+  "Resonance.Derived": {
+   "sha256": "54ad9b7c1ff4026e4bb4e27058ab5483efdb41546531b607d83440fd88652f47",
+   "imports": [
+    "Resonance.CircuitOps"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.BinGeometry": {
+   "sha256": "fea6bf2e968ac4af1e581df3a5ecf517d18fbfa5a5c17ecb2327fd593b557fa9",
+   "imports": [
+    "Resonance.Geometry.Bins",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.Bins": {
+   "sha256": "cc6f9441cb513b4b681cdc77c28674eca72fc98bd228712fc04d5590aef663d5",
+   "imports": [
+    "Resonance.Params",
+    "Reflection.Fan.Basic"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.Defs": {
+   "sha256": "34694368eb9305c5d5912de4636c1f813e3a78ec6ca187ccbcfb8f6616beaa40",
+   "imports": [
+    "Resonance.Geometry.Bins",
+    "Price.Geometry.Cell"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.Fraction": {
+   "sha256": "afae2141445963c9c7763e52e9296307c2e25e45dc27d0d285345617e23c4d61",
+   "imports": [
+    "Resonance.Geometry.BinGeometry",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.Mirror": {
+   "sha256": "88f2f63cfde1e55a806835bbd63ea81f2b005192b6ca0e60d5e1bb4b98742532",
+   "imports": [
+    "Resonance.Geometry.Defs",
+    "Reflection.Mirror.Data",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.Support": {
+   "sha256": "6d7a8334314ae51a611a5e73de9cc92e01e8483e9dace8e986aaad223e1356e7",
+   "imports": [
+    "Resonance.Geometry.Defs",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Geometry.Tactic": {
+   "sha256": "b117e527083589e24284b89de2928ac2e8f81af560aea07ca0f29199aacce41d",
+   "imports": [
+    "Resonance.Params"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Resonance.Geometry.Wall": {
+   "sha256": "d0d247263934795b3bbabf068e340098d519220880ef6ef5b2e20419803faf6f",
+   "imports": [
+    "Resonance.Geometry.Defs",
+    "Resonance.Geometry.Fraction",
+    "Resonance.Geometry.Tactic",
+    "Reflection.Fan.Tree"
+   ],
+   "external": []
+  },
+  "Resonance.Integration.Digits": {
+   "sha256": "96e5c739ae438a4c419cfd4b0224db93aeb07b9a0047773e56062d093007019b",
+   "imports": [
+    "Resonance.Integration.Realization",
+    "Resonance.Propagate.LowSpec",
+    "Resonance.Contract",
+    "Primes.BandOps",
+    "Comparison.LowBudget",
+    "Comparison.Charge",
+    "Activation.Transfer.Momentum",
+    "Resonance.Seed.Extract"
+   ],
+   "external": []
+  },
+  "Resonance.Integration.Foundation": {
+   "sha256": "33de18e7f5044f9324e39bea5c4abe9dcbc2b23cb9aa9b1c0380445217447636",
+   "imports": [
+    "Resonance.Birth.Defs",
+    "Resonance.Circuit",
+    "Reflection.Mirror.Spec",
+    "Comparison.DigitIndex",
+    "Primes.Digit.Basic",
+    "Primes.Digit.Residue"
+   ],
+   "external": []
+  },
+  "Resonance.Integration.Realization": {
+   "sha256": "4f8cfcff4649d4ce51ac4e0b14551991c1fd45b877c4b5343cb852d3e2711d37",
+   "imports": [
+    "Resonance.Integration.Foundation",
+    "Resonance.CircuitMap",
+    "Resonance.Construct.Spec",
+    "Comparison.Saturation",
+    "Resonance.Secant.Spec",
+    "Resonance.Birth.Ops",
+    "Resonance.Geometry.Mirror",
+    "Label.CenteredPrice",
+    "Price.Geometry.Width"
+   ],
+   "external": []
+  },
+  "Resonance.Params": {
+   "sha256": "3b40543910ef5202687113ce9ffbcb57cea59b8f7b2df7913e8b922ba8dd3c38",
+   "imports": [],
+   "external": [
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Positivity"
+   ]
+  },
+  "Resonance.Propagate.Band": {
+   "sha256": "c0682e09aa4a7d05c4899425cbf97530f34fd8edca35b92ae80946aa4a756958",
+   "imports": [
+    "Resonance.Params",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Resonance.Propagate.Engine": {
+   "sha256": "b7ab68165f7af8c3b2cfa754331c00cad3eab2e4dfbbcec2033b861dedc382d1",
+   "imports": [
+    "Resonance.Propagate.Band",
+    "Resonance.Circuit",
+    "Resonance.Derived",
+    "Resonance.Geometry.Support",
+    "Resonance.Geometry.Wall"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.Low": {
+   "sha256": "acb5f6c7a0f5a3356ec8368a83e3714a8f14aa2a447bab7de0486fe9f2f6aaac",
+   "imports": [
+    "Resonance.Propagate.LowSpec",
+    "Resonance.Propagate.LowBand",
+    "Resonance.Propagate.Engine",
+    "Resonance.Propagate.Tagged",
+    "Resonance.Seed.RigidSupport",
+    "Resonance.Derived",
+    "Read.Polytope",
+    "Activation.Transfer.SpectralAlgebra"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.LowBand": {
+   "sha256": "8831ad29c335270af11e1d3abbb8e2200b56416feac37f50d98c3cf3c3ad12fa",
+   "imports": [
+    "Resonance.Propagate.Band",
+    "Primes.Scale",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.LowSpec": {
+   "sha256": "d198f9f85f79503b8030ea416bd320f1a25090708bd78c1908de468c0b7c2117",
+   "imports": [
+    "Resonance.Circuit",
+    "Comparison.TagTest",
+    "Read.Certificates"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.Potential": {
+   "sha256": "2d5c6ed276af41c7c2542565f12b83d9351bb1ad741285682f749f5dd275a4b3",
+   "imports": [
+    "Resonance.Propagate.Engine",
+    "Resonance.Tangent.Psi",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.Probe": {
+   "sha256": "fcfaac0e12277f346b74baf24ba6ea15eb29a646b920df5af5a32b84a629ead0",
+   "imports": [
+    "Resonance.Propagate.ProbeSpec",
+    "Resonance.Geometry.Support",
+    "Resonance.Propagate.Potential"
+   ],
+   "external": [
+    "Mathlib.FieldTheory.Finite.Basic"
+   ]
+  },
+  "Resonance.Propagate.ProbeSpec": {
+   "sha256": "4379dd8307a497d1daeed6fcccd269d112cea851810726264940000f61a0fc73",
+   "imports": [
+    "Resonance.Propagate.SeedDepth",
+    "Resonance.Circuit"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.SeedDepth": {
+   "sha256": "7c71f4dc8f1c21b652dcf5f6cf7dbe5a94b5197b24d4f4d0c6b1970efbe85ed6",
+   "imports": [
+    "Resonance.Tangent.Psi",
+    "Reflection.Probes.Depth",
+    "Price.Geometry.Cell",
+    "Label.Holds"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.Supports": {
+   "sha256": "58243a6ebceea1d02934ab74f3932f1cc62a854e5df5e784365f7f62f1cbca57",
+   "imports": [
+    "Resonance.Propagate.SeedDepth",
+    "Reflection.Probes.Tariff"
+   ],
+   "external": []
+  },
+  "Resonance.Propagate.Tagged": {
+   "sha256": "7e6cd40c3f5f83984c6bed87986fa2dc60ec9eb0843162f0f27d20337968508f",
+   "imports": [
+    "Resonance.Propagate.Band",
+    "Clock.Geometry.Rigid",
+    "Activation.Transfer.Momentum"
+   ],
+   "external": []
+  },
+  "Resonance.Pulse": {
+   "sha256": "e4d204bc7a67be191e9b010362478430fad41cefb79c0da8d8f9f35d703851d8",
+   "imports": [
+    "Resonance.Contract",
+    "Resonance.Integration.Digits",
+    "Resonance.Construct.Pulse",
+    "Resonance.Propagate.Low",
+    "Resonance.Propagate.Probe",
+    "Resonance.Tangent.Transfer",
+    "Resonance.Secant.Proof",
+    "Resonance.Seed.Localize",
+    "Reflection.Fan.Theorem",
+    "Reflection.Mirror.Main",
+    "Reflection.Probes.Main",
+    "Read.CostBounds",
+    "Pressure.Mask.Theorem"
+   ],
+   "external": []
+  },
+  "Resonance.Secant.Accounting": {
+   "sha256": "1393ffe0b1449485d92370e29695265a416355c39376704384147736769db3bb",
+   "imports": [
+    "Resonance.Secant.Budget",
+    "Resonance.Secant.Cone",
+    "Price.Geometry.Axis",
+    "Comparison.ApertureMass",
+    "Angular.Radial",
+    "Angular.Transform",
+    "Reflection.Mirror.Strip",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Secant.Budget": {
+   "sha256": "5cc5ce892dd3721e1ff2990278009c1ec3dc8781e9164e5731282094a19b1254",
+   "imports": [
+    "Resonance.Tangent.Psi",
+    "Comparison.Aperture",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Secant.Cone": {
+   "sha256": "fca848c9ab331ff00fd2cbd18b7fb845601df3fdd242bb1f152027fd2e35f940",
+   "imports": [
+    "Angular.Defs"
+   ],
+   "external": []
+  },
+  "Resonance.Secant.Proof": {
+   "sha256": "7761554cdd56b7d52816d4ce7fe5271f93ad810a2f6b3a747f47ab468d42b4c6",
+   "imports": [
+    "Resonance.Secant.Spec",
+    "Resonance.Tangent.API",
+    "Reflection.Probes.API",
+    "Resonance.Secant.Accounting",
+    "Resonance.Propagate.Supports",
+    "Resonance.Tangent.PsiPL",
+    "Resonance.Derived",
+    "Resonance.Geometry.Support"
+   ],
+   "external": []
+  },
+  "Resonance.Secant.Spec": {
+   "sha256": "f421788d8f4fde1ff5e1b9d85aef1541485ae2a813f43156f6344e14caf6cf1b",
+   "imports": [
+    "Resonance.Circuit",
+    "Resonance.Secant.Cone",
+    "Comparison.Aperture",
+    "Read.Cost"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Bank": {
+   "sha256": "5b730064a9c81efd55895cfeea02742aa59fc2c2a401ca3b27bf43d3213cbb10",
+   "imports": [
+    "Resonance.Sig",
+    "Resonance.Seed.Endpoint",
+    "Comparison.CoreTest",
+    "Price.Geometry.Cell",
+    "Primes.Digit.Defs"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Basic": {
+   "sha256": "c9da7d2d7af82a8f971edcc16f2ba702735738c38c4c76cf43ae78a1eae2e010",
+   "imports": [
+    "Resonance.Seed.Bank",
+    "Primes.Digit.Width"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Defs": {
+   "sha256": "a018ca9a652b336353a1af3ff14fa238eb6919d67cc792d1f510109c290b645d",
+   "imports": [
+    "Resonance.Seed.Bank",
+    "Comparison.Saturation"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Endpoint": {
+   "sha256": "4c116404eec19e7497dfcd916aa36732bc51816334974be18d8d701451501972",
+   "imports": [
+    "Resonance.Seed.Sector",
+    "Activation.Transfer.Defs"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.EndpointStable": {
+   "sha256": "aeffd49c9c9526bbbdfa560a4fea8f0af248abe53e6e30689db877451579c865",
+   "imports": [
+    "Clock.Geometry.Rigid",
+    "Resonance.Seed.Endpoint"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Extract": {
+   "sha256": "4c88b875b2f3875f6096e6667a5ac6fcfc5001da87584cfb41aed0a5ac45aa74",
+   "imports": [
+    "Resonance.Seed.Bank",
+    "Resonance.Construct.Spec",
+    "Resonance.Seed.EndpointStable",
+    "Resonance.Seed.RigidSupport",
+    "Resonance.Geometry.Wall",
+    "Resonance.Geometry.Tactic",
+    "Activation.Transfer.SpectralAlgebra",
+    "Resonance.CircuitMap",
+    "Primes.Digit.Width"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Localize": {
+   "sha256": "f08a192599712af8c59522fede2916e4b4cc5d0fe54f66d457e2f1c54b258b7d",
+   "imports": [
+    "Resonance.Seed.Defs",
+    "Reflection.Fan.Splitting",
+    "Read.FiniteRead",
+    "Resonance.Seed.Basic",
+    "Resonance.Seed.EndpointStable",
+    "Resonance.Seed.RigidSupport",
+    "Reflection.Fan.Tree",
+    "Activation.Transfer.SpectralAlgebra",
+    "Primes.Digit.Width",
+    "Resonance.Birth.Can",
+    "Resonance.Seed.Saturation"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Scl"
+   ]
+  },
+  "Resonance.Seed.RigidSupport": {
+   "sha256": "063cb2b2cfe1766c84f03ad3c7fff2f270f76b6aa68533d2d7f248db880cf7ce",
+   "imports": [
+    "Comparison.CoreTest",
+    "Clock.Geometry.Rigid",
+    "Price.Geometry.Cell"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Saturation": {
+   "sha256": "e5907e12662b4370342fe457e869be249c2a161110d6df8bff0e7f857f0b264c",
+   "imports": [
+    "Comparison.Saturation",
+    "Read.FiniteRead",
+    "Resonance.Birth.Defs",
+    "Resonance.Birth.Read"
+   ],
+   "external": []
+  },
+  "Resonance.Seed.Sector": {
+   "sha256": "91413afd09ea62dd68fabbe1ce1f9de83464e90a0c347fc6cf88b0ab8f08bbdc",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Resonance.Sig": {
+   "sha256": "06d70c2192b99b9c5233d4a6d7d7b0cf5a04e4423bad1e5fca69c50282ae881d",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.BigOperators.Pi",
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Algebra.Group.End",
+    "Mathlib.Algebra.Ring.Equiv",
+    "Mathlib.Algebra.Ring.Prod"
+   ]
+  },
+  "Resonance.Tangent.API": {
+   "sha256": "edc00bb9f265d9b8ce6e1d8ec81b52d7f1c10e6aad344315ad75a17242eb3f8b",
+   "imports": [
+    "Resonance.Propagate.ProbeSpec",
+    "Resonance.Tangent.Target"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Action": {
+   "sha256": "06166c4a02a56a71f3d641edce4888ed0d3b03a505f37466bf5e7b22d9d4b808",
+   "imports": [
+    "Resonance.Tangent.Split"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Boost": {
+   "sha256": "1dd3608aec95602d59d87db7acd59aeda44d10a5d7fd9f77c40bce4bf0cc6814",
+   "imports": [
+    "Resonance.Tangent.Power",
+    "Resonance.Geometry.Support",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": [
+    "Mathlib.FieldTheory.Finite.Basic"
+   ]
+  },
+  "Resonance.Tangent.Defs": {
+   "sha256": "231aba89f760906087574aaa634d6d7808aea37291fc0b9d5d426dd7addfb05c",
+   "imports": [
+    "Resonance.Params"
+   ],
+   "external": [
+    "Mathlib.Order.Interval.Set.Defs",
+    "Mathlib.Data.Finset.Defs"
+   ]
+  },
+  "Resonance.Tangent.Grades": {
+   "sha256": "6f6c86344a5d1ac22c81b194b721cd86b9483b7c3a2f82b073b604db623e3310",
+   "imports": [
+    "Resonance.Tangent.Locate",
+    "Reflection.Probes.Depth"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Locate": {
+   "sha256": "6b97076b26def61f3cbf3f8bc6c35412ccb4750faf5ad1e310fa76cf35c922e8",
+   "imports": [
+    "Resonance.Tangent.Psi",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price"
+   ]
+  },
+  "Resonance.Tangent.Multiply": {
+   "sha256": "4580fe4eca9aacf5533ebbfeaa07cefea519ec9a83c02f6d5653686414f45fc1",
+   "imports": [
+    "Resonance.Tangent.Split",
+    "Resonance.Tangent.Zones",
+    "Resonance.Geometry.Fraction",
+    "Reflection.Fan.Tree",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Power": {
+   "sha256": "29c1f9b19c3471adaf84acb673ff00e90b692a59755e211e3293da40ec5cf894",
+   "imports": [
+    "Resonance.Tangent.Multiply",
+    "Resonance.Tangent.Action",
+    "Resonance.Circuit",
+    "Resonance.Derived",
+    "Resonance.Geometry.Support",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Psi": {
+   "sha256": "dc804703489c9c96e49f165b5c00809bf524fc1942305002366e774f78e00e5b",
+   "imports": [
+    "Resonance.Tangent.Defs"
+   ],
+   "external": [
+    "Mathlib.Analysis.Convex.Function",
+    "Mathlib.Topology.MetricSpace.Lipschitz",
+    "Mathlib.Topology.Instances.Real.Lemmas",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.LinearCombination"
+   ]
+  },
+  "Resonance.Tangent.PsiPL": {
+   "sha256": "4161822757916114f933d55d865f1b95fda3565abdc90f6cd3e611e08b98a8be",
+   "imports": [
+    "Resonance.Tangent.Psi",
+    "Pressure.PL.Basic"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Split": {
+   "sha256": "53f14b9d25dc4f0533cb9b5f509ab549914c06b3089692afea40176f5139f0dc",
+   "imports": [
+    "Resonance.Tangent.Grades",
+    "Resonance.Geometry.Bins",
+    "Resonance.Sig"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Target": {
+   "sha256": "11ad741b46f4ba96ebd1092dbcd8c484e3ade0d4059dd0be3efda4ac6f5e43e4",
+   "imports": [
+    "Resonance.Tangent.Psi",
+    "Resonance.Geometry.Bins"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Transfer": {
+   "sha256": "860190b8c96e850fb3634bee359935538cb39523971ecbf20592a479d2577727",
+   "imports": [
+    "Resonance.Tangent.API",
+    "Resonance.Tangent.Boost",
+    "Resonance.Derived",
+    "Resonance.Geometry.Support",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "Resonance.Tangent.Zones": {
+   "sha256": "908a81b3b3ed8213cf21b9603eb9ea9e6271d250592faed5eeca80548e036720",
+   "imports": [
+    "Resonance.Tangent.Locate",
+    "Resonance.Tangent.Target",
+    "Resonance.Geometry.Tactic"
+   ],
+   "external": []
+  },
+  "SeriesBlocks": {
+   "sha256": "47175cd194247bd4a27a7a00452d9ee6b290ba5e628d1df61b9a5d4f0a76087f",
+   "imports": [],
+   "external": [
+    "Mathlib.RingTheory.MvPowerSeries.Rename",
+    "Mathlib.RingTheory.PowerSeries.PiTopology"
+   ]
+  },
+  "SpectralPrice.Existence": {
+   "sha256": "f765f742f6d0a8dcee1e8de850a7f6c5125d9b77aa9d00b38c071fe4aeeb2d5d",
+   "imports": [
+    "SpectralPrice.Laws",
+    "TensorRate.Convexity",
+    "TensorRate.Copy.Cost",
+    "TensorRate.Entropy",
+    "TensorRate.FlatLaw",
+    "TensorRate.Triangle",
+    "TensorRate.StrictComparison"
+   ],
+   "external": []
+  },
+  "SpectralPrice.Laws": {
+   "sha256": "96e87cfe5beaab3a3c62d81f21adc0ad80e5ec2d7abcc3c8bbf213a6c19424b3",
+   "imports": [
+    "TensorRate.PriceLaws",
+    "TensorRate.Patch",
+    "TensorRate.CopyLaw",
+    "TensorRate.Space",
+    "TensorRate.Placement",
+    "TensorRate.Comparison",
+    "TensorRate.Normalization"
+   ],
+   "external": []
+  },
+  "SpectralPrice.Polynomial": {
+   "sha256": "6a3748560e54823bc7cf79a89587c67c136959cd3d7647b1a5948915c955819a",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels",
+    "Mathlib.LinearAlgebra.Lagrange"
+   ]
+  },
+  "SpectralPrice.Reveal": {
+   "sha256": "19afc35ffae2c4f0f2276a7bdf43457439b6a028133957b7b0b1e886fa357d7d",
+   "imports": [
+    "Price.Defs",
+    "SpectralPrice.TensorPrice",
+    "Price.Basic",
+    "TensorRate.Copy.Cost",
+    "TensorRate.BaseChange"
+   ],
+   "external": []
+  },
+  "SpectralPrice.Specialization": {
+   "sha256": "517adc65dd6d88c4dcf29c29893af88555c5ba8b4cd88b5cc9e83626db6167df",
+   "imports": [
+    "Price.Defs",
+    "SpectralPrice.TensorPrice",
+    "Price.Basic",
+    "SpectralPrice.Polynomial",
+    "TensorRate.BaseChange"
+   ],
+   "external": []
+  },
+  "SpectralPrice.TensorPrice": {
+   "sha256": "adc281e70022915c28e34e4f27fbf9b572337ffac12aed94c3eee134169b32c5",
+   "imports": [
+    "Price.Defs",
+    "TensorRate.Basic",
+    "Price.Sum",
+    "TensorRate.BaseChange"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry"
+   ]
+  },
+  "TensorRate.BaseChange": {
+   "sha256": "3b4469f038e9d2a1fad59d287edb90cd12633eda9990dcbda81ab2e97b328e2a",
+   "imports": [
+    "TensorRate.Singleton",
+    "TensorRate.PriceImage",
+    "TensorRate.Normalization",
+    "TensorRate.PriceLaws"
+   ],
+   "external": []
+  },
+  "TensorRate.Basic": {
+   "sha256": "4afda38f801b27672d52e83267eda5c5cab128a7fd30e07b4264cc7c67789f9d",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic"
+   ]
+  },
+  "TensorRate.Blocks": {
+   "sha256": "338b818dedae347ba39d67f0925e752bc7bab91d5ba68481fbf354bcea38e2ba",
+   "imports": [
+    "TensorRate.Semiring",
+    "TensorRate.Support"
+   ],
+   "external": []
+  },
+  "TensorRate.CompactApprox": {
+   "sha256": "8be4c075f3811f3d566cb4d81a21d44346cd098ba11cdfd883db1ae75555f12f",
+   "imports": [
+    "TensorRate.Comparison"
+   ],
+   "external": []
+  },
+  "TensorRate.Compactness": {
+   "sha256": "056249f55e9b930efa9f3652eef1ce7b7b8032dd940a6e0505918007fd23a34f",
+   "imports": [
+    "TensorRate.Rank"
+   ],
+   "external": []
+  },
+  "TensorRate.Comparison": {
+   "sha256": "3cc4fa57b2e3c4b42e8e6c575d0fdbd33585892a1d6d4f0e5e29bc99bca11300",
+   "imports": [
+    "TensorRate.Basic"
+   ],
+   "external": []
+  },
+  "TensorRate.Convexity": {
+   "sha256": "3d90755fa094073a433922eb257e9077c0ff621b441e5fdfeef64fe4a0272015",
+   "imports": [
+    "TensorRate.Space",
+    "TensorRate.Dilation",
+    "TensorRate.Hull"
+   ],
+   "external": []
+  },
+  "TensorRate.Coordinates": {
+   "sha256": "e62d3e81037dd0ad068d600b19e839e351764f3feb505e0ea55aed6c3c6fb24c",
+   "imports": [
+    "TensorRate.Layout"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions"
+   ]
+  },
+  "TensorRate.Copy.Basic": {
+   "sha256": "78679b132058cea7846cbf3b9706a5c1c78253ba93da03cf93dd4c7892356b8d",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Price",
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic"
+   ]
+  },
+  "TensorRate.Copy.Cost": {
+   "sha256": "c9a9d7f787d886cbc2c11ae5f0e189200fdbb287b83eff05939cc95b25aa3818",
+   "imports": [
+    "TensorRate.Copy.Mask",
+    "TensorRate.PriceLaws"
+   ],
+   "external": []
+  },
+  "TensorRate.Copy.Estimates": {
+   "sha256": "798413faf3e8d1d01ada7d203b36c22aea0c52c8fdf9b6c9b56037a16ee33f8a",
+   "imports": [
+    "TensorRate.Copy.Basic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "TensorRate.Copy.Mask": {
+   "sha256": "cbb5c2686e63f1811929f4110ef268b24f5e73d9b8d103630aee8234bb292c00",
+   "imports": [
+    "TensorRate.Copy.Packing"
+   ],
+   "external": [
+    "Mathlib.LinearAlgebra.Vandermonde"
+   ]
+  },
+  "TensorRate.Copy.Packing": {
+   "sha256": "ad46ecd22a32023dd0dc77c6aaede54ac43349fe0e623aeba5fbc38e4bab5835",
+   "imports": [
+    "TensorRate.Copy.Estimates"
+   ],
+   "external": []
+  },
+  "TensorRate.CopyCost": {
+   "sha256": "7e8b3427a82971ab3b3c2afa89a0199e0035173d04c67f2bc1d1e23a1b0a04ec",
+   "imports": [
+    "TensorRate.Distance"
+   ],
+   "external": []
+  },
+  "TensorRate.CopyLaw": {
+   "sha256": "19a6cc6b24d45a3bc5195157e40cc2c991cd96e3bfd5765949082bbbce6ac9f8",
+   "imports": [
+    "TensorRate.Basic"
+   ],
+   "external": []
+  },
+  "TensorRate.Crossing": {
+   "sha256": "93e95d343c32818bbab32178d018bec9832ae3cb614eaf2e28d9f1eb70b51825",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels",
+    "OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Extraction",
+    "OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Energy"
+   ]
+  },
+  "TensorRate.Dilation": {
+   "sha256": "45ae5f9ac016c197434dfbd2606e7f5ec8b2f15c90bdf1ecd391347fdbf76e7b",
+   "imports": [
+    "TensorRate.Modular"
+   ],
+   "external": []
+  },
+  "TensorRate.DirectSum": {
+   "sha256": "666aff4089abc3bf88dce01b88790440e90443e02870a9bb13add70ef67ef53b",
+   "imports": [
+    "TensorRate.Blocks"
+   ],
+   "external": [
+    "Mathlib.Algebra.Group.Pointwise.Set.BigOperators"
+   ]
+  },
+  "TensorRate.Distance": {
+   "sha256": "4b3f78cacb06eca7bc20953e4bdb095009937cfa0834ccb774e4654d585f6e5f",
+   "imports": [
+    "TensorRate.Restriction",
+    "TensorRate.BaseChange"
+   ],
+   "external": []
+  },
+  "TensorRate.Entropy": {
+   "sha256": "d6e466b528b892f92d9a27ce48cca29af6f48382ef1e0a7d56492342d574d62d",
+   "imports": [
+    "TensorRate.CopyLaw",
+    "TensorRate.PriceLaws",
+    "TensorRate.CopyCost"
+   ],
+   "external": []
+  },
+  "TensorRate.FlatLaw": {
+   "sha256": "efceffd00af693d37933f4201e0466effc756320f2a438654fab968053d67f28",
+   "imports": [
+    "TensorRate.CopyLaw",
+    "TensorRate.PriceLaws",
+    "TensorRate.Space",
+    "TensorRate.Patch",
+    "TensorRate.Spectrum",
+    "TensorRate.CopyCost",
+    "TensorRate.MeanWidth"
+   ],
+   "external": [
+    "OAI.LinearAlgebra.SpectralBooks.FlatLaw"
+   ]
+  },
+  "TensorRate.FullWidth": {
+   "sha256": "7fde187b029934aa54fc806ac5248e896929f9d02c0e6ff7bcae31574418001f",
+   "imports": [
+    "TensorRate.Rank"
+   ],
+   "external": []
+  },
+  "TensorRate.Hull": {
+   "sha256": "a4539bcf87539483688f18c065df1a70aa99ff2604d3acab17f26b986cf8cd1e",
+   "imports": [
+    "TensorRate.NoFork"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.CAT.LimitGeometry",
+    "all"
+   ]
+  },
+  "TensorRate.Layout": {
+   "sha256": "d3b130417abc8062873a602fbe53bbfbde72b2475e0e46d058c1d6d7090a9eb8",
+   "imports": [],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Tensor.Layout.Basic"
+   ]
+  },
+  "TensorRate.LogApprox": {
+   "sha256": "d4e1c9c38d0e8850de70488f1a1ffebc56b0d21c3dba07885f2bc8832fddd699",
+   "imports": [
+    "TensorRate.Compactness",
+    "TensorRate.CompactApprox"
+   ],
+   "external": [
+    "Mathlib.Topology.UrysohnsLemma",
+    "Mathlib.Topology.ContinuousMap.StoneWeierstrass"
+   ]
+  },
+  "TensorRate.MeanWidth": {
+   "sha256": "149ddfd483f590430fef8f4169d0370cda6ad4a55564bda900ce7fc4e7837f1b",
+   "imports": [
+    "TensorRate.Width"
+   ],
+   "external": [
+    "OAI.LinearAlgebra.SpectralBooks.TriangleWidth",
+    "OAI.LinearAlgebra.SpectralBooks.MinkowskiSupport"
+   ]
+  },
+  "TensorRate.Modular": {
+   "sha256": "1dd4fddddcc6cf400d11740de4d60afb455e68f89865502bbbeb0ace0fa85b6e",
+   "imports": [
+    "TensorRate.Semiring"
+   ],
+   "external": []
+  },
+  "TensorRate.NoFork": {
+   "sha256": "2414a166188e6f7d0cea272b51132eaaedae5278ef9ba6aaf258df232d63513f",
+   "imports": [
+    "TensorRate.Distance",
+    "TensorRate.Crossing"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Extension",
+    "OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic"
+   ]
+  },
+  "TensorRate.Normalization": {
+   "sha256": "fec13ecbc621d54a841d5d34a9cbb7ea73a7a56c71107d70e940d5e000e3ebdf",
+   "imports": [
+    "TensorRate.Basic"
+   ],
+   "external": []
+  },
+  "TensorRate.Patch": {
+   "sha256": "da7d52a8277314e44184676e2893c28425830304c2df2f55e0ef83ee37451cc7",
+   "imports": [
+    "TensorRate.Basic",
+    "TensorRate.Width"
+   ],
+   "external": []
+  },
+  "TensorRate.Placement": {
+   "sha256": "3319d71b56d9ff0b0a5b8ffeda50327ce243bcc7c54bef455b5321cdcd180cf2",
+   "imports": [
+    "TensorRate.Basic"
+   ],
+   "external": []
+  },
+  "TensorRate.Powers": {
+   "sha256": "1e06d3946f11de3c3552ab883614d0e9f6740fe389e9fe5c1be0b847bdd7f6ac",
+   "imports": [
+    "TensorRate.Rank"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Mask"
+   ]
+  },
+  "TensorRate.PriceImage": {
+   "sha256": "eaa2e38d87a09c4c0bc81e04b6af63f48c9ebe4d7751e9520b45c40ea2ad7ef1",
+   "imports": [
+    "TensorRate.Powers",
+    "TensorRate.LogApprox",
+    "TensorRate.FullWidth"
+   ],
+   "external": []
+  },
+  "TensorRate.PriceLaws": {
+   "sha256": "1f876c587b4fd80d02e68c4b539fe88918b1c2dbea84cf2733140edac0545ae7",
+   "imports": [
+    "TensorRate.Basic"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic",
+    "OAI.NumberTheory.Transcendence.PeriodRelations.Score.Sectors"
+   ]
+  },
+  "TensorRate.Rank": {
+   "sha256": "4ab8053e945471cab8842bf9b84a5c7ba4a677f576a58d5cac8d11314ca0e3bd",
+   "imports": [
+    "TensorRate.Spectrum"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "TensorRate.Restriction": {
+   "sha256": "49a4cadfabee2e2a4ce8f85e3880aaa7d15bcba9bcf56f71c5ef0889acd70481",
+   "imports": [
+    "TensorRate.Wiring"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Labels"
+   ]
+  },
+  "TensorRate.Semiring": {
+   "sha256": "87019a1d0238a6670053a495210dba6b107da20d49dd7bf6d3d5367c1daded8c",
+   "imports": [
+    "TensorRate.Basic",
+    "TensorRate.Layout"
+   ],
+   "external": []
+  },
+  "TensorRate.Singleton": {
+   "sha256": "47a888398ce6847df2900227fe9f9815b3d45679f587113c9a566da229cb2643",
+   "imports": [
+    "TensorRate.Basic"
+   ],
+   "external": []
+  },
+  "TensorRate.Space": {
+   "sha256": "a056ece808bb2277539c3f85ff0840b2a4c7190dc24b37d81a20b2f631ad0a0b",
+   "imports": [
+    "TensorRate.Modular"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic"
+   ]
+  },
+  "TensorRate.Spectrum": {
+   "sha256": "3cbf27b7eaff7d7036d1d2aae9d610ff6e4bac28f8e0ecc6acf6fff7b2a256ef",
+   "imports": [
+    "TensorRate.DirectSum"
+   ],
+   "external": []
+  },
+  "TensorRate.StrictComparison": {
+   "sha256": "58c87af1fea4289a431cdd7a854b20bc282c48060fc4487f97f9624de82dd483",
+   "imports": [
+    "TensorRate.PriceImage"
+   ],
+   "external": []
+  },
+  "TensorRate.Support": {
+   "sha256": "231d3318356e86266c91dfc5c21fe2d817899fe5b00db87c739099fda5fed10b",
+   "imports": [
+    "TensorRate.Coordinates"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor"
+   ]
+  },
+  "TensorRate.Triangle": {
+   "sha256": "519b1d054514bf324f3e70de3596ede3e3413e3d46dd4eeb1f97da841981b60a",
+   "imports": [
+    "TensorRate.CopyLaw",
+    "TensorRate.BaseChange"
+   ],
+   "external": [
+    "Mathlib.Combinatorics.Additive.AP.Three.Behrend"
+   ]
+  },
+  "TensorRate.Width": {
+   "sha256": "eb08ffc2b6cf5f0dc94392fdd73c5acea4d26b3d863f4912c014cdb72add96dc",
+   "imports": [],
+   "external": [
+    "Mathlib.Probability.Distributions.Gaussian.Multivariate"
+   ]
+  },
+  "TensorRate.Wiring": {
+   "sha256": "569ca4d3d2caf4a1e6b997c13be0149e9187c1e0ae4307c689e9206ae2ec18bd",
+   "imports": [
+    "TensorRate.Placement"
+   ],
+   "external": []
+  },
+  "Zeta.Continuation": {
+   "sha256": "7f989ee242824fb68f54e4adc75d6c62f0204f1486068331f63aff56d7f62fe0",
+   "imports": [
+    "Zeta.Symmetry",
+    "Zeta.Trivial",
+    "Zeta.Reflection"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory"
+   ]
+  },
+  "Zeta.Principal": {
+   "sha256": "c32cd47636725ddae16bab8bffd00e080f0c70ee30e2d96423569a62a0cf89db",
+   "imports": [
+    "Zeta.PrincipalDefs"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Prime.Density",
+    "OAI.NumberTheory.Transcendence.Arith.Adele.Ideal",
+    "OAI.NumberTheory.Transcendence.Arith.CFT.Dual",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.LTheory"
+   ]
+  },
+  "Zeta.PrincipalDefs": {
+   "sha256": "e0141061d88624e22999dcf2fa00c59a138da95288f12ab9d269f88f635cabc2",
+   "imports": [],
+   "external": [
+    "Mathlib.Algebra.CharZero.Infinite",
+    "Mathlib.NumberTheory.NumberField.Basic",
+    "Mathlib.RingTheory.Ideal.Norm.AbsNorm",
+    "Mathlib.RingTheory.RamificationInertia.Ramification"
+   ]
+  },
+  "Zeta.Reflection": {
+   "sha256": "c619af94efbe4ab2abc95d02b8dae9ae6e18788201ab99cb1dca76103ca33fbf",
+   "imports": [
+    "HolomorphicIntegral"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.L",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.Continuation"
+   ]
+  },
+  "Zeta.RiemannReal": {
+   "sha256": "384798119aed1159975ebf637d544686330d3e2d300e999cd83d3f40e13395af",
+   "imports": [
+    "Rational"
+   ],
+   "external": [
+    "Mathlib.NumberTheory.Harmonic.ZetaAsymp"
+   ]
+  },
+  "Zeta.Symmetry": {
+   "sha256": "f7003f6bd61926f9b13533083b9e1379984a91fda3f1a597305fde31011459ab",
+   "imports": [
+    "DedekindZeta"
+   ],
+   "external": []
+  },
+  "Zeta.Trivial": {
+   "sha256": "bd7124f37c65e65d899a4e9f7ea30e313ade12132568bedaeb20fc44dc20b82b",
+   "imports": [
+    "Zeta.Uniqueness"
+   ],
+   "external": [
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.L",
+    "OAI.NumberTheory.Transcendence.Arith.Artin.AnalyticDedekind",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.Mero"
+   ]
+  },
+  "Zeta.Uniqueness": {
+   "sha256": "52e72687c1fe1e0b479799b1d43adf3a790a4d90007972554c7fb24eb7dfb904",
+   "imports": [
+    "Zeta.Symmetry"
+   ],
+   "external": [
+    "Mathlib.Analysis.Meromorphic.NormalForm",
+    "OAI.NumberTheory.Transcendence.Arith.Thesis.Mero"
+   ]
+  }
+ }
+}
