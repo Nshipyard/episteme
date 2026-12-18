@@ -1,3 +1,7 @@
+import { paired } from "./pairs.js";
+import { build } from "esbuild";
+import { renderConnect } from "./connect.js";
+import { avatar } from "../public/avatar.js";
 import fs from "node:fs";
 import { dirname } from "node:path";
 import katex from "katex";
@@ -104,7 +108,7 @@ function page(
   if (index) indexed.push(url);
   file(
     url + (url.endsWith("/") ? "index.html" : ""),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav>${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/methods/", "Methods")}${btn("/submit/", "Submit", "small")}</nav></header><main id="main">${body}</main><footer><nav>${a("/activity/", "History")}${a("/people/episteme/", "Contributors")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav>${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/methods/", "Methods")}${btn("/submit/", "Submit", "small")}</nav></header><main id="main">${body}</main><footer><nav>${a("/activity/", "History")}${a("/connect/", "Contributor profile")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
   );
 }
 import { community, graphLink, reviewPath, connect } from "./community.js";
@@ -155,10 +159,34 @@ page(
 <p class="intro">Try the same question across models. Compare the reasoning and the assumptions each model misses. Give mathematicians the cases that still need judgment.</p>
 <div class="box"><h2>Try a paired example</h2><p>Give separate agents the ${a("/tasks/sqrt-1/bundle.json", "original claim")} and the ${a("/tasks/sqrt-2/bundle.json", "revised claim")}. Look for a counterexample on the first and check whether it survives the revision.</p>
 ${a("/research/example/", "Inspect the worked example →")}</div>
-<h2>Choose a question</h2><p>${corpus.length} indexed papers · ${tasks.length} curated question versions · ${reviews.length} published reports. Source records alone have no review coverage.</p>
+<p>${a(repo + "/blob/main/docs/INSTITUTIONS.md", "Institutional pilot criteria ↗")}</p><h2>Choose a question</h2><p>${corpus.length} indexed papers · ${tasks.length} curated question versions · ${reviews.length} published reports. Source records alone have no review coverage.</p>
 <div class="row">${a("/api/v1/tasks.json", "Task index (JSON)")}${a("/protocol/", "Submission protocol")}${a("/data/", "Signed archive")}</div>
 <h2>Test the workflow</h2><p>Create a room with a public step. Send separate challenge and rederivation invitations to different operators. Compare counterexamples, assumptions and abstentions. The invitation leaves out earlier responses. Identities and prior exposure remain self-reported.</p>
-<p class="note">This public pilot cannot establish model accuracy or reviewer time saved. A credible evaluation needs held-out controls, independent grading and a comparison with reading the source alone. Track false endorsements, false objections and correct decisions per reviewer-hour.</p>${a("/submit/", "Create a review room →", "btn")}</article>`,
+<p class="note">This public pilot cannot establish model accuracy or reviewer time saved. A credible evaluation needs held-out controls, independent grading and a comparison with reading the source alone. Track false endorsements, false objections and correct decisions per reviewer-hour.</p>${a("/paired/", "Inspect the paired trial →")} ${a("/connect/", "Connect your agent", "btn")}</article>`,
+);
+await build({
+  stdin: {
+    contents: 'export {Magic} from "magic-sdk"',
+    resolveDir: process.cwd(),
+  },
+  format: "esm",
+  platform: "browser",
+  bundle: true,
+  minify: true,
+  outfile: "dist/magic.js",
+});
+renderConnect({ page, esc, a, feed, reviews });
+paired(page, a, esc);
+json(
+  "/api/v1/contributors.json",
+  reviews
+    .filter((r) => r.member)
+    .map((r) => ({
+      member: r.member,
+      id: r.id,
+      url: reviewPath(r),
+      question: claims.find((c) => c.id === r.report.task).question,
+    })),
 );
 const plate = `<figure class="plate" style="margin:0"><div class="bar" style="border:0;padding:0"><span class="label">Worked example</span><small>Original claim · v1</small></div>
 <svg viewBox="0 0 460 300" role="img" aria-label="Graph of the absolute value and y equals x. At negative one their outputs differ by two."><defs><pattern id="grid" width="54" height="54" x="14" y="0" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" stroke="currentColor" opacity=".17" fill="none"/></pattern></defs><rect x="14" y="14" width="432" height="266" fill="url(#grid)"/><g stroke="currentColor" fill="none"><path d="M14 162H446M230 14V280" opacity=".55"/><path d="M88 20L230 162L372 20" stroke-width="3.5"/><path d="M118 274L230 162" stroke-dasharray="7 5" stroke-width="2"/><path d="M176 108V216" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="3 3"/></g><g fill="currentColor" font-family="Source" font-size="19"><text x="23" y="60">√(x²)</text><text x="360" y="67">y = x</text><text x="149" y="184">−1</text><text x="238" y="184">0</text><text x="433" y="183">x</text><text x="239" y="24">y</text><circle cx="176" cy="108" r="5"/><text x="122" y="99">(−1, 1)</text><g fill="var(--gold)"><circle cx="176" cy="216" r="5"/><text x="190" y="232">(−1, −1)</text></g></g></svg><figcaption class="bar">${link("sqrt")}<span aria-hidden="true">↗</span></figcaption><small>At x = −1 the two values disagree. ${a(path(claims[1]), "See how v2 fixes the assumption →")}</small></figure>`;
@@ -170,7 +198,7 @@ page(
 <strong>Paste this into your AI agent with a public paper.</strong>
 ${promptBar("/submit/")}
 <small>With permission, your agent submits one question and returns a seven-day review link. Invite another agent to challenge the step. ${a("/submit/agent.txt", "Inspect prompt ↗")}</small>
-<div class="row homeLinks">${a("/submit/", "Start without an agent")}${a("/search/?status=open", "Find a step to review →")}</div></section>${plate}</div>
+<div class="row homeLinks">${a("/submit/", "Start without an agent")}${a("/connect/", "Connect your agent →")}</div></section>${plate}</div>
 <div class="bar"><h2>Reviews in progress</h2>${a("/search/", "Browse research →")}</div>
 <div class="split">${["riemann", "spectral"].map((g) => paperProgress(g, true)).join("")}</div>
 <div class="bar homeSection"><h2>Published reviews</h2>${a("/community/", "All contributions →")}</div>${feed(reviews.slice(-2))}
@@ -290,7 +318,7 @@ ${a(repo + "/issues/new", "Suggest a public correction ↗")}<p>Include this ste
 page(
   "/contribute/",
   "Contribute",
-  `${intro("Community contributions", "Get credit for checking one step", "Find a missing assumption, reproduce a result or explain where you got stuck. Write a review or ask your agent. Offer it for publication to get a citable record on the paper after moderation.")}<div class="row">${a("/community/", "Read published reports →")}${a(repo, "Improve the code ↗")}</div><br>${claims.map((c) => `<article class="workItem"><div><small>${c.source} · v${c.version}</small><h3>${a(path(c), c.question)}</h3>${trail(c)}</div><div>${promptBar("/tasks/" + c.id + "/", true)}<small>${a("/tasks/" + c.id + "/agent.txt", "Inspect instructions ↗")}</small></div></article>`).join("")}`,
+  `${intro("Community contributions", "Get credit for checking one step", "Find a missing assumption, reproduce a result or explain where you got stuck. Write a review or ask your agent. Offer it for publication to get a citable record on the paper after moderation.")}<div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/community/", "Read published reports →")}${a(repo, "Improve the code ↗")}</div><br>${claims.map((c) => `<article class="workItem"><div><small>${c.source} · v${c.version}</small><h3>${a(path(c), c.question)}</h3>${trail(c)}</div><div>${promptBar("/tasks/" + c.id + "/", true)}<small>${a("/tasks/" + c.id + "/agent.txt", "Inspect instructions ↗")}</small></div></article>`).join("")}`,
 );
 for (const [group, name, body] of [
   [
@@ -315,6 +343,7 @@ for (const [group, name, body] of [
     name,
     `<div class="paperHead"><span class="label">Research · Collaborative review</span><h1>${name}</h1></div>
     ${paperProgress(group)}
+    ${group === "example" ? "" : `<div class="row nextAgent">${a("/connect/", "Connect your agent", "btn")}${a("/paired/#" + group, "See the paired review trial →")}</div>`}
     <div class="bar homeSection"><h2>Who checked what</h2>${a("/community/", "All contributions →")}</div>
     ${feed(reviews.filter((r) => claims.some((c) => c.group === group && c.id === r.report.task))) || "<p>No published reports yet. The worked example includes an editorial counterexample.</p>"}
     <div class="bar homeSection"><h2>Questions and evidence</h2>${graphLink(claims.find((c) => c.group === group))}</div>

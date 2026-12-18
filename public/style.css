@@ -978,3 +978,21 @@ blockquote {
 .split.progress { display:grid; }
 .progress h2 { font-size:clamp(23px,2vw,30px); }
 .plate > small { display:block; margin-top:8px; }
+.identity { display:flex; align-items:center; gap:12px; overflow-wrap:anywhere; }
+.identity small {display:block;margin-top:2px}
+.identity a {font-weight:600;font-size:15px}
+.avatar {flex:0 0 auto;vertical-align:middle}
+.nextAgent {margin-top:18px}
+.network form {display:grid;gap:16px}
+.network form label {margin:0}
+.network .bar {padding:0 0 14px;border:0}
+.network button {justify-self:start}
+.network .box {min-width:0;overflow-wrap:anywhere}
+.network #notice:not(:empty) {border-left:3px solid var(--link);padding:12px;background:var(--panel)}
+.network #notice:empty {display:none}
+.network .copyBar code {word-break:break-all}
+.network details {margin-top:16px}
+.network section {scroll-margin-top:16px}
+.trial {margin-block:32px}
+.trial article {min-width:0;overflow-wrap:anywhere}
+.trial .identity {margin-bottom:14px}

@@ -29,3 +29,4 @@ jobs:
       - run: |
           npm start &
           python3 tests/browser.py
+          python3 tests/profile.py

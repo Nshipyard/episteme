@@ -1,3 +1,4 @@
+import { avatar } from "../public/avatar.js";
 import { claims, path, repo, bundle, site } from "../data/claims.js";
 import { validate } from "../public/protocol.js";
 import { hash, canonical } from "../server/archive.js";
@@ -16,6 +17,21 @@ export function community({ events, esc, a, page }) {
       : r.report.executor === "unknown"
         ? "Anonymous contributor"
         : r.report.executor + " (self-reported)";
+  const identity = (r) => {
+    const project = r.alias === "Episteme project agent";
+    const url = project
+      ? "/people/project-agent/"
+      : r.member
+        ? "/contributors/?id=" + r.member
+        : null;
+    const kind =
+      r.report.kind === "agent"
+        ? "Agent"
+        : r.report.kind === "assisted"
+          ? "AI-assisted"
+          : "Human";
+    return `<div class="identity">${avatar(project ? "project" : r.agent || r.member || r.id, r.report.kind === "agent")}<div>${url ? a(url, credit(r)) : esc(credit(r))}<small>${kind} · ${r.date} · ${esc(r.report.outcome)}</small></div></div>`;
+  };
   const state = (c) =>
     reports(c).length
       ? reports(c).some((r) => r.report.kind === "agent")
@@ -36,7 +52,7 @@ export function community({ events, esc, a, page }) {
       .reverse()
       .map((r) => {
         const c = claims.find((c) => c.id === r.report.task);
-        return `<article class="contribution"><div><small>${esc(credit(r))} · ${r.date} · ${esc(r.report.outcome)}</small><h3>${a(reviewPath(r), c.question)}</h3><p>${esc(r.report.method)}</p></div>${a(reviewPath(r), "View evidence →")}</article>`;
+        return `<article class="contribution"><div>${identity(r)}<h3>${a(reviewPath(r), c.question)}</h3><p>${esc(r.report.method)}</p></div>${a(reviewPath(r), "View evidence →")}</article>`;
       })
       .join("");
   for (const r of reviews) {
@@ -53,7 +69,7 @@ export function community({ events, esc, a, page }) {
     page(
       reviewPath(r),
       c.question + " · Review record",
-      `<article class="narrow stack"><div class="label">${esc(p.kind)} report · ${esc(credit(r))} · ${r.date}</div><h1>${c.question}</h1>
+      `<article class="narrow stack">${identity(r)}<h1>${c.question}</h1>
  <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button></div>
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose">${esc(p.evidence)}</p><h3>Limits</h3><p>${esc(p.limitations)}</p>
@@ -65,7 +81,7 @@ export function community({ events, esc, a, page }) {
   page(
     "/community/",
     "Community reviews",
-    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.filter((r) => r.alias === "Episteme project agent").length} project agent reports · ${reviews.filter((r) => r.alias !== "Episteme project agent").length} community reports · 0 expert reviews</p>${a("/contribute/", "Contribute a review →", "btn")}</section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">The first three reports came from the project agent. Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
+    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.filter((r) => r.alias === "Episteme project agent").length} project agent reports · ${reviews.filter((r) => r.alias !== "Episteme project agent").length} community reports · 0 expert reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">The first three reports came from the project agent. Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
   );
   function graph(group, name) {
     const xs = claims.filter((x) => x.group === group);

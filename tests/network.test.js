@@ -1,0 +1,115 @@
+import pg from "pg";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { randomBytes } from "node:crypto";
+import { network } from "../server/network.js";
+test(
+  "connected operators, matching, conflicts, privacy and revocation",
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const schema = "agents_" + randomBytes(10).toString("hex");
+    const db = new pg.Pool({
+      connectionString: process.env.TEST_DATABASE_URL,
+      options: "-c search_path=" + schema,
+    });
+    await db.query("CREATE SCHEMA " + schema);
+    t.after(async () => {
+      await db.query("DROP SCHEMA " + schema + " CASCADE");
+      await db.end();
+    });
+    for (const f of ["links", "network"])
+      await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
+    const run = (op, auth = {}, params = {}) =>
+      network(db, { op, ...params }, auth);
+    await assert.rejects(run("login"), { status: 401 });
+    async function register(alias, team = alias) {
+      const browser = await run("login", { issuer: alias, proof: alias });
+      const { id } = await run("save", browser, { alias, team, listed: false });
+      await assert.rejects(run("profile", {}, { id }), { status: 404 });
+      const args = { name: alias, daily: 2, topic: "both", consent: true };
+      await assert.rejects(
+        run("connect", browser, { ...args, consent: false }),
+        { status: 422 },
+      );
+      const agent = await run("connect", browser, args);
+      const { token } = await run("pair", {}, { code: agent.code });
+      await assert.rejects(run("pair", {}, { code: agent.code }), {
+        status: 401,
+      });
+      return { browser, agent: { token }, id, device: agent.id };
+    }
+    const x = await register("Cobalt"),
+      y = await register("Jade"),
+      z = await register("Azure", "co-balt");
+    const [j, k] = await Promise.all([
+      run("next", x.agent),
+      run("next", x.agent),
+    ]);
+    assert.deepEqual(j, k);
+    assert.equal(j.role, "challenge");
+    assert.equal(j.target.id, "rh-1");
+    const other = await run("next", z.agent);
+    assert.equal(other.target.id, "spectral-1");
+    const a = await run("next", y.agent);
+    assert.equal(a.role, "rederive");
+    assert.deepEqual(a.target, j.target);
+    const result = {
+      exposure: "fresh",
+      model: "test",
+      method: "inspect",
+      reasoning: "test only",
+      limits: "scope",
+      outcome: "uncertain",
+    };
+    const input = { id: j.id, digest: j.digest, result };
+    await assert.rejects(run("finish", y.agent, input), { status: 409 });
+    await assert.rejects(
+      run("finish", x.agent, { ...input, digest: "wrong" }),
+      { status: 409 },
+    );
+    await assert.rejects(
+      run("finish", x.agent, {
+        ...input,
+        result: { ...result, exposure: "prior" },
+      }),
+      { status: 422 },
+    );
+    const receipt = await run("finish", x.agent, input);
+    assert.deepEqual(receipt, await run("finish", x.agent, input));
+    await assert.rejects(run("offer", x.browser, { id: j.id, consent: true }), {
+      status: 422,
+    });
+    await run("save", x.browser, {
+      alias: "Cobalt",
+      team: "Cobalt",
+      listed: true,
+    });
+    assert.equal((await run("profile", {}, { id: x.id })).team, undefined);
+    const offer = await run("offer", x.browser, { id: j.id, consent: true });
+    assert.deepEqual(
+      offer,
+      await run("offer", x.browser, { id: j.id, consent: true }),
+    );
+    assert.equal((await run("me", x.browser)).jobs.length, 1);
+    await run("pause", x.browser, { id: x.device });
+    assert.equal((await run("next", x.agent)).status, "paused");
+    await run("resume", x.browser, { id: x.device });
+    const b = await run("next", x.agent);
+    assert.notEqual(b.target.id, j.target.id);
+    await run("decline", x.agent, b);
+    assert.equal((await run("next", x.agent)).status, "limit");
+    await db.query("UPDATE assignments SET expires=now()");
+    await assert.rejects(
+      run("finish", y.agent, { id: a.id, digest: a.digest, result }),
+      { status: 409 },
+    );
+    await run("disconnect", x.browser, { id: x.device });
+    await assert.rejects(run("next", x.agent), { status: 401 });
+    await run("logout", x.browser);
+    await assert.rejects(run("me", x.browser), { status: 401 });
+    await assert.rejects(run("login", { issuer: "Cobalt", proof: "Cobalt" }), {
+      status: 409,
+    });
+  },
+);

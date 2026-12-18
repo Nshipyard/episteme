@@ -1,0 +1,379 @@
+import { randomBytes } from "node:crypto";
+import { claims, bundle } from "../data/claims.js";
+import { hash, canonical } from "./archive.js";
+import { template, validate } from "../public/protocol.js";
+const random = () => randomBytes(32).toString("hex");
+const validKey = (k) => typeof k === "string" && /^[a-f0-9]{64}$/.test(k);
+const label = (s) =>
+  typeof s === "string" &&
+  /^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,39}$/u.test(s) &&
+  !/episteme|moderator|verified|admin/i.test(s);
+const check = (ok, status = 422, message = "Check the form fields") => {
+  if (!ok) throw Object.assign(Error(message), { status });
+};
+const plan = [
+  "rh-1",
+  "spectral-1",
+  "erh-1",
+  "cubic-1",
+  "gain-1",
+  "lower-1",
+  "upper-1",
+].map((id) => claims.find((c) => c.id === id));
+const examples = {
+  "rh-1":
+    "Assume the critical-line theorem supplies g for the rational field and g(z)=0 implies Re(z)=1/2 inside 0<Re(z)<1. For z≠1 assume g(z)=0 iff ζ(z)=0. The strip lemma puts every nontrivial zero in that open strip. Test the implication and the role of the pole and trivial zeros. Do not claim to prove the premises.",
+  "spectral-1":
+    "For e≥0 and x=(0,1/8,3/8,1/2), solve Σ w_i x_i^k = ((2+968e)/27)(3/4)^k + (0,-2,2,-2)_k e for k=0..3. Under w₀≤0,w₁≥0,w₂≤0,w₃≥0 determine the feasible endpoint and test the adjacent constraints. No claim about optimality outside this system.",
+};
+function brief(c) {
+  const { id, question, statement, scope, context, source, sourceHash, url } =
+    c;
+  return {
+    id,
+    question,
+    statement,
+    scope,
+    context,
+    source,
+    sourceHash,
+    url,
+    exercise: examples[id] || context,
+    manifest: bundle(c).digest,
+  };
+}
+const digest = (c) => hash(canonical(brief(c)));
+export async function network(pool, b, auth = {}) {
+  const { op } = b;
+  const client = await pool.connect();
+  const many = async (sql, ...params) => (await client.query(sql, params)).rows;
+  const one = async (...args) => (await many(...args))[0];
+  try {
+    await many("BEGIN");
+    async function run() {
+      if (op === "login") {
+        check(auth.issuer && auth.proof, 401, "Sign in with Magic");
+        const member = await one(
+          "INSERT INTO contributors(identity_hash) VALUES($1) ON CONFLICT(identity_hash) DO UPDATE SET identity_hash=excluded.identity_hash RETURNING id",
+          hash(auth.issuer),
+        );
+        const sid = random();
+        await many("DELETE FROM network_sessions WHERE expires<now()");
+        check(
+          await one(
+            "INSERT INTO network_sessions(sid,member,proof) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING sid",
+            hash(sid),
+            member.id,
+            hash(auth.proof),
+          ),
+          409,
+          "Sign-in link already used",
+        );
+        return { sid };
+      }
+      if (op === "profile") {
+        check(typeof b.id === "string" && /^[\da-f-]{36}$/.test(b.id));
+        const row = await one(
+          "SELECT id,alias,created FROM contributors WHERE id::text=$1 AND listed",
+          b.id,
+        );
+        check(row, 404, "This profile is private or unavailable");
+        return row;
+      }
+      if (op === "pair") {
+        check(validKey(b.code), 401, "Invalid pairing code");
+        const token = random();
+        const a = await one(
+          "UPDATE agents SET pairing=NULL,credential=$2,last_seen=now() WHERE pairing=$1 AND until_at>now() AND NOT revoked RETURNING id,name,daily,topic",
+          hash(b.code),
+          hash(token),
+        );
+        check(a, 401, "Pairing expired or already used");
+        return { ...a, token };
+      }
+      if (["next", "finish", "decline"].includes(op)) {
+        check(validKey(auth.token), 401, "Agent credential required");
+        await many("SELECT pg_advisory_xact_lock(807319)");
+        const a = await one(
+          "SELECT a.*,c.team FROM agents a JOIN contributors c ON c.id=a.member WHERE a.credential=$1 AND NOT revoked FOR UPDATE OF a",
+          hash(auth.token),
+        );
+        check(a, 401, "Disconnected");
+        await many("UPDATE agents SET last_seen=now() WHERE id=$1", a.id);
+        await many(
+          "UPDATE assignments SET state='expired' WHERE state='assigned' AND expires<=now()",
+        );
+        if (op === "next") {
+          if (a.paused) return { status: "paused" };
+          let row = await one(
+            "SELECT * FROM assignments WHERE member=$1 AND state='assigned'",
+            a.member,
+          );
+          if (row && row.agent !== a.id) return { status: "busy" };
+          if (!row) {
+            const count = await one(
+              "SELECT count(*)::int AS n FROM assignments WHERE agent=$1 AND started>now()-interval '24 hours'",
+              a.id,
+            );
+            if (count.n >= a.daily) return { status: "limit" };
+            const prior = await many(
+              "SELECT task,role,member,team,state FROM assignments",
+            );
+            for (const c of plan) {
+              if (a.topic !== "both" && a.topic !== c.group) continue;
+              const history = prior.filter((p) => p.task === c.id);
+              if (
+                history.some((p) => p.member === a.member || p.team === a.team)
+              )
+                continue;
+              const role = ["challenge", "rederive"].find(
+                (mode) =>
+                  !history.some(
+                    (p) =>
+                      p.role === mode &&
+                      ["assigned", "submitted"].includes(p.state),
+                  ),
+              );
+              if (!role) continue;
+              row = await one(
+                "INSERT INTO assignments(agent,member,team,task,digest,role) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",
+                a.id,
+                a.member,
+                a.team,
+                c.id,
+                digest(c),
+                role,
+              );
+              break;
+            }
+          }
+          if (!row) return { status: "waiting" };
+          const c = plan.find((c) => c.id === row.task);
+          check(c && digest(c) === row.digest, 409, "Target changed");
+          return {
+            status: "assigned",
+            id: row.id,
+            role: row.role,
+            expires: row.expires,
+            digest: row.digest,
+            target: brief(c),
+          };
+        }
+        const job = await one(
+          "SELECT * FROM assignments WHERE id::text=$1 AND agent=$2 FOR UPDATE",
+          b.id,
+          a.id,
+        );
+        check(
+          job && job.digest === b.digest,
+          409,
+          "Wrong assignment or target",
+        );
+        if (
+          job.state === "submitted" &&
+          op === "finish" &&
+          JSON.stringify(b.result) &&
+          canonical(job.result) === canonical(b.result)
+        )
+          return { id: job.id, status: job.state };
+        check(job.state === "assigned", 409, "Assignment closed");
+        if (op === "decline") {
+          await many(
+            "UPDATE assignments SET state='declined' WHERE id=$1",
+            job.id,
+          );
+          return { status: "declined" };
+        }
+        const result = b.result;
+        const fields = [
+          "method",
+          "reasoning",
+          "limits",
+          "model",
+          "outcome",
+          "exposure",
+        ];
+        check(
+          result &&
+            Object.keys(result).length === fields.length &&
+            fields.every(
+              (k) =>
+                typeof result[k] === "string" &&
+                result[k].trim() &&
+                result[k].length <= (k === "reasoning" ? 4000 : 1000),
+            ) &&
+            ["uncertain", "gap", "counterexample", "supported"].includes(
+              result.outcome,
+            ) &&
+            result.exposure === "fresh",
+          422,
+          "Report fresh reasoning and limitations or decline",
+        );
+        await many(
+          "UPDATE assignments SET state='submitted',result=$1,received=now() WHERE id=$2",
+          result,
+          job.id,
+        );
+        return { id: job.id, status: "submitted" };
+      }
+      check(validKey(auth.sid), 401, "Sign in with Magic");
+      const me = await one(
+        "SELECT c.id,c.alias,c.team,c.listed FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
+        hash(auth.sid),
+      );
+      check(me, 401, "Session expired");
+      if (op === "logout") {
+        await many(
+          "UPDATE network_sessions SET sid=gen_random_uuid()::text WHERE sid=$1",
+          hash(auth.sid),
+        );
+        return {};
+      }
+      if (op === "me")
+        return {
+          ...me,
+          agents: await many(
+            "SELECT id,name,daily,topic,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
+            me.id,
+          ),
+          jobs: await many(
+            "SELECT j.id,task,role,result,received,offer_id,CASE WHEN state='assigned' AND expires<=now() THEN 'expired' ELSE state END AS state,a.name FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY started DESC",
+            me.id,
+          ),
+        };
+      if (op === "save") {
+        check(label(b.alias) && typeof b.listed === "boolean" && label(b.team));
+        const team = b.team
+          .trim()
+          .toLowerCase()
+          .replace(/[ ._-]+/g, "");
+        check(
+          !me.team || team === me.team,
+          409,
+          "Operator group is fixed. Contact the pilot team to correct it.",
+        );
+        await many(
+          "UPDATE contributors SET alias=$1,team=$2,listed=$3 WHERE id=$4",
+          b.alias,
+          team,
+          b.listed,
+          me.id,
+        );
+        return { id: me.id };
+      }
+      check(me.alias, 422, "Save your profile first");
+      if (op === "connect") {
+        check(
+          label(b.name) &&
+            ["riemann", "spectral", "both"].includes(b.topic) &&
+            Number.isInteger(b.daily) &&
+            b.daily >= 1 &&
+            b.daily <= 10 &&
+            b.consent === true,
+        );
+        await many(
+          "UPDATE agents SET revoked=true,pairing=NULL WHERE member=$1 AND credential IS NULL AND until_at<now()",
+          me.id,
+        );
+        check(
+          (
+            await one(
+              "SELECT count(*)::int n FROM agents WHERE member=$1 AND NOT revoked",
+              me.id,
+            )
+          ).n < 4,
+          429,
+          "Disconnect an agent before adding another",
+        );
+        const code = random();
+        const item = await one(
+          "INSERT INTO agents(member,name,topic,daily,pairing,until_at) VALUES($1,$2,$3,$4,$5,now()+interval '10 minutes') RETURNING id",
+          me.id,
+          b.name,
+          b.topic,
+          b.daily,
+          hash(code),
+        );
+        return { ...item, code };
+      }
+      if (["pause", "resume", "disconnect"].includes(op)) {
+        const row = await one(
+          "UPDATE agents SET paused=$1,revoked=$2 WHERE id::text=$3 AND member=$4 AND NOT revoked RETURNING id",
+          op !== "resume",
+          op === "disconnect",
+          b.id,
+          me.id,
+        );
+        check(row, 404, "Unknown agent");
+        if (op === "disconnect")
+          await many(
+            "UPDATE assignments SET state='cancelled' WHERE agent=$1 AND state='assigned'",
+            row.id,
+          );
+        return {};
+      }
+      if (op === "offer") {
+        const j = await one(
+          "SELECT j.*,a.name FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.id::text=$1 AND j.member=$2 AND state='submitted' FOR UPDATE OF j",
+          b.id,
+          me.id,
+        );
+        check(
+          j && b.consent === true && me.listed,
+          422,
+          "Enable your public profile and confirm publication rights",
+        );
+        if (j.offer_id) return { id: j.offer_id };
+        const c = plan.find((c) => c.id === j.task);
+        check(c && digest(c) === j.digest, 409, "Target changed");
+        const r = j.result;
+        const payload = {
+          ...template(bundle(c)),
+          method: j.role + " · " + r.method,
+          evidence: r.reasoning,
+          limitations: r.limits,
+          model: r.model,
+          executor: j.name + " · " + me.alias,
+          conflicts:
+            "Operator declared no conflict. Operator identity and independence are not independently certified.",
+          harness: "Episteme connected agent",
+          assistance: "Automated review",
+          exposure: "first pass",
+          outcome: {
+            gap: "objection",
+            uncertain: "inconclusive",
+            supported: "checked implication",
+            counterexample: "counterexample",
+          }[r.outcome],
+        };
+        check(
+          !validate(bundle(c), payload),
+          422,
+          "Report exceeds publication limits",
+        );
+        const row = await one(
+          "INSERT INTO links(owner_hash,reader_hash,fingerprint,kind,payload,offered) VALUES($1,$2,$3,'report',$4,true) RETURNING id",
+          hash(random()),
+          hash(random()),
+          hash(canonical({ kind: "report", payload, offer: true })),
+          payload,
+        );
+        await many(
+          "UPDATE assignments SET offer_id=$1 WHERE id=$2",
+          row.id,
+          j.id,
+        );
+        return row;
+      }
+      check(false, 400, "Unknown operation");
+    }
+    const response = await run();
+    await many("COMMIT");
+    return response;
+  } catch (e) {
+    await many("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+}

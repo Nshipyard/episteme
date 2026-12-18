@@ -22,7 +22,7 @@ try {
     fs.readFileSync("data/head.txt", "utf8").trim(),
   );
   const { rows } = await db.query(
-    "SELECT id,received,payload,fingerprint FROM links WHERE offered AND kind='report' AND expires>now() ORDER BY received",
+    "SELECT l.id,l.received,l.payload,l.fingerprint,j.member,j.agent FROM links l LEFT JOIN assignments j ON j.offer_id=l.id WHERE offered AND kind='report' AND l.expires>now() ORDER BY l.received",
   );
   const pending = rows.filter((row) => !events.some((e) => e.id === row.id));
   if (command === "list") console.log(JSON.stringify(pending, null, 2));
@@ -52,6 +52,7 @@ try {
         id,
         received,
         subject: id,
+        ...(row.member ? { member: row.member, agent: row.agent } : {}),
         alias: "Community contributor",
         type: "report",
         report,

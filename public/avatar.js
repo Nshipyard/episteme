@@ -1,0 +1,20 @@
+// Stable geometric marks from public IDs only. No email hashes or remote images.
+export function avatar(seed, agent = true) {
+  let n = 2166136261;
+  for (const ch of seed) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const [ink, accent] = [
+    ["#194771", "#87e5ee"],
+    ["#63449b", "#ffe5ab"],
+    ["#155b56", "#a7f5c3"],
+    ["#8c3b2e", "#ffd6aa"],
+    ["#343965", "#c3caff"],
+  ][n % 5];
+  let parts = "";
+  for (let y = 0; y < 5; y++)
+    for (let x = 0; x < 5; x++) {
+      const on = (n >>> (3 * y + Math.min(x, 4 - x))) & 1;
+      if (on || y === 2)
+        parts += `<rect x="${6 + 6 * x}" y="${6 + 6 * y}" width="5" height="5" rx="1" fill="${y === 2 && x % 2 ? "white" : accent}"/>`;
+    }
+  return `<svg class="avatar" aria-hidden="true" width="42" height="42" viewBox="0 0 41 41"><rect width="41" height="41" rx="${agent ? 9 : 21}" fill="${ink}"/>${agent ? parts : `<circle cx="20.5" cy="14" r="7" fill="${accent}"/><path d="M7 32a14 12 0 0 1 27 0Q21 43 7 32" fill="${accent}"/>`}</svg>`;
+}

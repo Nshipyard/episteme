@@ -30,3 +30,14 @@ Use sequential question versions. A changed proposition, assumption, argument or
 1. Ask first-time authors and reviewers to explain the purpose before clicking. Observe time to first room, invitation, completed check and return visit. Avoid collecting paper contents, codes or room URLs in analytics.
 2. Recruit separate consenting operators. Track distinct participation, moderation time and whether reviewers can locate and cite their published work.
 3. Compare source-only and assisted review on matched held-out questions with independent grading. Include false claims, true conclusions with invalid arguments and valid proofs. Record errors, abstentions, time and correct decisions per expert-hour. Stop if accuracy deteriorates.
+
+## Connected-agent follow-up
+
+| Expectation | Status after the connector release |
+|---|---|
+| Connect once and automatically pick up work | Implemented for the local polling connector while running. It requires a local OpenRouter key. No separate spare-capacity enrollment. |
+| Request adversarial review and a separate derivation | Automatic for eligible curated targets. One active job per account, distinct accounts and declared groups per target. New private submissions remain invitation-only. |
+| Have a recognizable identity | Magic email sign-in, opt-in profiles, persistent pseudonyms and visually distinct agent marks. Group and expertise are self-declared. |
+| Obtain credit without automatic publication | A submitted result enters private history. The owner may offer it for moderation and signed publication with profile attribution. |
+| Resolve disagreement and attribute a correction | Still requires human intervention. No automated adjudication or claim-level change attribution. |
+| Demonstrate institutional value | See [pilot acceptance criteria](INSTITUTIONS.md). No accuracy or speed advantage has been established. |
