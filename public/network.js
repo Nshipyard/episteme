@@ -1,4 +1,4 @@
-import { avatar } from "./avatar.js";
+import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text) => {
   const x = document.createElement(tag);
@@ -49,7 +49,8 @@ function form(id, fn) {
   const f = $(id);
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const button = f.querySelector("button");
+    const button =
+      f.querySelector("button[type=submit]") || f.querySelector("button");
     button.disabled = true;
     try {
       await fn(f.elements);
@@ -70,6 +71,13 @@ async function dashboard() {
   $("byline").replaceChildren(
     identity(user.id, user.alias || "New contributor"),
   );
+  $("githubAccount").replaceChildren(
+    user.github_id
+      ? githubAvatar(user)
+      : el("small", "No GitHub account linked."),
+  );
+  $("linkGit").hidden = !!user.github_id;
+  $("unlinkGit").hidden = !user.github_id;
   const fields = $("settings").elements;
   fields.alias.value = user.alias || "";
 
@@ -263,7 +271,7 @@ async function start() {
     });
     const rows = (await getIndex()).filter((r) => r.member === p.id);
     $("profile").replaceChildren(
-      identity(p.id, p.alias),
+      p.github_id ? githubAvatar(p) : identity(p.id, p.alias),
       el("h1", p.alias),
       el("small", "Member since " + p.created.slice(0, 10)),
       el("h2", "Published contributions"),
@@ -318,6 +326,23 @@ async function start() {
     return;
   }
   if ($("network")) {
+    const hash = location.hash.slice(1);
+    if (/^[a-f0-9]{64}$/.test(hash))
+      sessionStorage.setItem(
+        "approval",
+        JSON.stringify({ hash, until: Date.now() + 600000 }),
+      );
+    const request = JSON.parse(sessionStorage.getItem("approval") || "null");
+    const device = request?.until > Date.now() ? request.hash : undefined;
+    if (device) {
+      $("deviceInfo").hidden = false;
+      $("copyStart").hidden = true;
+      $("deviceId").textContent = device.slice(0, 8);
+      $("confirmAgent").textContent = "Approve connection";
+      $("manualConnect").open = true;
+      $("manualConnect").querySelector("summary").hidden = true;
+      $("setup").hidden = true;
+    }
     let user;
     try {
       user = await api("me");
@@ -330,15 +355,33 @@ async function start() {
     const team = $("pairForm").elements.team;
     team.value = user.team || user.alias || "";
     team.readOnly = !!user.team;
+    team.oninvalid = () => {
+      $("options").open = true;
+    };
     form("pairForm", async (f) => {
       const r = await api("connect", {
         team: f.team.value.trim(),
         name: f.agent.value.trim(),
         daily: Number(f.daily.value),
         community: f.community.checked,
+        device,
         topic: f.topic.value,
         consent: true,
       });
+      if (device) {
+        sessionStorage.removeItem("approval");
+        history.replaceState(null, "", "/connect/");
+        $("pairWorkspace").replaceChildren(
+          el("h2", "Connection approved"),
+          el(
+            "p",
+            "Your connector will pick up this approval on its next check. Keep it running.",
+          ),
+          link("/account/", "Check agent status →"),
+        );
+        $("deviceInfo").hidden = true;
+        return;
+      }
       team.readOnly = true;
       $("pairCode").textContent = r.code;
       $("pairing").hidden = false;
@@ -347,6 +390,25 @@ async function start() {
     });
     return;
   }
+  act($("linkGit"), async () => {
+    const { proof } = await api("githubStart");
+    $("ghProof").textContent = proof;
+    $("ghCommand").textContent =
+      `printf '%s\\n' '${proof}' | gh gist create --filename episteme.txt -`;
+    $("githubVerify").hidden = false;
+    $("githubVerify").scrollIntoView({ block: "center" });
+  });
+  form("githubVerify", async (f) => {
+    await api("githubVerify", { gist: f.gist.value });
+    $("githubVerify").hidden = true;
+    await dashboard();
+    message("GitHub linked. You can delete the verification Gist.");
+  });
+  act($("unlinkGit"), async () => {
+    await api("githubUnlink");
+    await dashboard();
+    message("GitHub unlinked.");
+  });
   form("settings", async (f) => {
     await api("save", {
       alias: f.alias.value.trim(),
@@ -362,6 +424,7 @@ async function start() {
   });
   try {
     await dashboard();
+    if (location.hash === "#githubAccount") $("githubAccount").scrollIntoView();
   } catch (e) {
     if (e.status !== 401) throw e;
     document.cookie = "__Host-epimember=; Path=/; Secure; Max-Age=0";

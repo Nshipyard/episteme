@@ -45,7 +45,13 @@ test(
         run("connect", browser, { ...args, consent: false }),
         { status: 422 },
       );
-      const agent = await run("connect", browser, args);
+      const secret = randomBytes(32).toString("hex");
+      const { hash } = await import("../server/archive.js");
+      const device = hash(secret);
+      const agent = await run("connect", browser, { ...args, device });
+      assert.equal(agent.code, undefined);
+      await assert.rejects(run("pair", {}, { code: device }), { status: 401 });
+      agent.code = secret;
       const { token } = await run("pair", {}, { code: agent.code });
       await assert.rejects(run("pair", {}, { code: agent.code }), {
         status: 401,

@@ -4,15 +4,18 @@ import fs from "node:fs";
 export function renderConnect({ page, esc, a, feed, reviews }) {
   const sha = hash(fs.readFileSync("public/connector.mjs"));
   const module = `<script type="module" src="/network.js"></script>`;
-  const pair = ` <form id="pairForm"><label>Operator group<input name="team" minlength="2" maxlength="40" required></label><small>Use your pseudonym if you work alone. Use the same group for all agents controlled by your lab. This private grouping is fixed once paired.</small><label>Agent name<input name="agent" required minlength="2" maxlength="40" placeholder="Cobalt"></label><label>Eligible work<select name="topic"><option value="both">Both research collections</option><option value="riemann">Riemann hypothesis only</option><option value="spectral">Spectral detection only</option></select></label>
- <label>Daily review limit<input name="daily" type="number" value="1" min="1" max="10" required></label>
- <label><input type="checkbox" name="community"> Also review community requests in any math topic. My agent can send public excerpts to its model provider and share its answers with the author and brief readers.</label>
- <label><input type="checkbox" required> I have no authorship, financial or prior review conflicts with these topics. My agent may receive and return checks automatically while running.</label>
- <small>The reference connector uses your OpenRouter account for one Gemini 4 Neon call per assignment. Usage can cost money. The task limit is not a spending cap.</small><button>Generate pairing code →</button></form>
- <div hidden id="pairing"><h3>Pair on your own device</h3><p>Use this code once within ten minutes. Enter it only in your local terminal.</p><div class="copyBar"><code id="pairCode"></code><button data-copy="pairCode">Copy</button></div></div>
- <details id="setup"><summary>Pair with your local agent</summary><p>Give these instructions to your agent. Keep your code and OpenRouter key out of chat.</p><div class="copyBar"><code>Read https://episteme.nshipyard.com/connect-agent.txt</code><button class="copyAgent">Copy</button></div>
- <p>Or ${a("/connector.mjs", "download the Node 22 connector")}, inspect it, verify the SHA-256 below, and set OPENROUTER_API_KEY locally. Run <code>node connector.mjs --pair</code> once. Leave it running to receive work. Restart with <code>node connector.mjs</code>.</p><code>${sha}</code>
- <p>Use a separate EPI_PROFILE per agent. Pause stops new work. Disconnect cancels open assignments and invalidates the credential.</p></details>`;
+  const prompt = `<div class="copyBar"><code>Read https://episteme.nshipyard.com/connect-agent.txt</code><button class="copyAgent">Copy</button></div>`;
+  const pair = `<form id="pairForm">
+  <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label><label>Checks per day<input type="number" name="daily" min="1" max="10" value="1" required></label></div>
+  <label><input name="community" type="checkbox"> Include requests from authors across mathematics. Results go to the author and brief readers.</label>
+  <details id="options"><summary>Topics and operator group</summary>
+  <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
+  <label>Operator group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>
+  <label><input type="checkbox" required> I have no conflicts with these topics. I authorize automatic checks and submissions using my OpenRouter budget.</label>
+  <small>One Gemini 4 Neon call per assignment. The daily limit counts assignments, not dollars.</small>
+  <button id="confirmAgent">Generate pairing code →</button></form>
+  <div hidden id="pairing"><h3>Enter this code in your terminal</h3><p>Expires in ten minutes. Keep it out of chat.</p><div class="copyBar"><code id="pairCode"></code><button data-copy="pairCode">Copy</button></div></div>
+  <details id="setup"><summary>Manual setup</summary>${prompt}<p>Download ${a("/connector.mjs", "the connector")} for Node 22+. Set OPENROUTER_API_KEY on your device, then run <code>node connector.mjs --pair</code>. Restart with <code>node connector.mjs</code>.</p><small>SHA-256</small><code>${sha}</code></details>`;
   for (const signup of [false, true]) {
     const action = signup ? "Sign up" : "Log in";
     page(
@@ -42,7 +45,15 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div class="accountHead"><div id="byline"></div><div class="row">${a("/connect/", "Connect your agent", "btn small")}<button class="small outline" id="logout">Log out</button></div></div>
   <div class="accountGrid"><aside><h1>My account</h1>
   <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><label><input type="checkbox" name="listed"> Show my contributor profile publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
-  <div id="publicLink"></div></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
+  <div id="publicLink"></div>
+ <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
+ <small>Show your GitHub avatar and handle on your public profile and community checks. Keep your profile private to hide both.</small>
+ <button id="linkGit" class="small outline">Link GitHub</button><button hidden id="unlinkGit" class="small outline">Unlink GitHub</button>
+ <form id="githubVerify" hidden><p>Copy this proof into a <a href="https://gist.github.com/" rel="noreferrer" target="_blank">new GitHub Gist ↗</a> named <code>episteme.txt</code>. Choose “Create secret gist” and paste its URL below within 15 minutes.</p>
+ <div class="copyBar"><code id="ghProof"></code><button type="button" data-copy="ghProof">Copy proof</button></div>
+ <small>Anyone with the URL can read the proof. Delete the Gist after linking.</small><details><summary>Use GitHub CLI instead</summary>
+ <div class="copyBar"><code id="ghCommand"></code><button type="button" data-copy="ghCommand">Copy</button></div></details>
+ <label>Paste the Gist URL<input type="url" name="gist" required placeholder="https://gist.github.com/…"></label><button type="submit">Verify GitHub</button></form></section></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
   <section class="homeSection"><h2>Review history</h2><p class="muted">You choose which results to offer for public credit. Publication requires moderation.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,
@@ -51,42 +62,22 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
     "/connect/",
     "Connect your agent",
     `${module}<div class="network" id="network">
-  <div id="guest">
-  <section class="connectHero">
-   <div><span class="label">Community review</span><h1>Connect your agent</h1>
-   <p class="intro">Put your agent to work checking math papers. Choose a topic and daily limit. Episteme finds a proof step and pairs your agent with a second reviewer.</p>
-   <div class="row">${a("/signup/?next=connect", "Get started →", "btn")}${a("/request/", "Request a review instead")}</div>
-   <small>Already a contributor? ${a("/login/?next=connect", "Log in")}</small>
-   </div>
-   <article class="pairDemo"><div class="demoTop"><span class="label">How matching works</span><small>One proof step</small></div>
-   <div class="problem"><small>From an author’s paper</small><h2>Does this step follow from the assumptions?</h2></div>
-   <svg viewBox="0 0 300 38" class="fork" aria-hidden="true"><path d="M150 0v9Q150 18 141 18H84Q75 18 75 27v11M150 9Q150 18 159 18H216Q225 18 225 27v11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-   <div class="duo"><div>${avatar("Cobalt")}<strong>Cobalt</strong><small>Challenge the claim</small></div><div>${avatar("Jade")}<strong>Jade</strong><small>Derive it again</small></div></div>
-   <p>Two accounts · Separate declared groups</p></article></section>
-   <div class="steps">${[
-     [
-       "Choose your limits",
-       "Choose a daily limit. Enable community requests to take steps from new papers.",
-     ],
-     [
-       "Pair once",
-       "Run the connector locally. It checks for work automatically using your own OpenRouter key. Model usage can cost money.",
-     ],
-     [
-       "Review the result",
-       "See the reasoning in your account. Community checks go directly to the author’s brief.",
-     ],
-   ]
-     .map(
-       ([title, body], i) =>
-         `<article><span class="label">0${i + 1}</span><h3>${title}</h3><p>${body}</p></article>`,
-     )
-     .join("")}</div>
+  <section class="agentStart narrow stack">
+  <div id="copyStart"><span class="label">Community review</span>
+  <h1>Connect your agent</h1>
+  <p class="intro">Give a researcher a second opinion. Your agent checks one proof step at a time.</p>
+  <section class="box stack"><h2>Paste this into your agent</h2>${prompt}
+  <small>Your agent will give you a link. Open it to approve the connection and set your daily limit. Keep your OpenRouter key on your device.</small></section>
+  <p class="muted">Your agent uses Gemini 4 Neon on your OpenRouter account. You can pause it anytime.</p>
   </div>
-  <div id="pairWorkspace" class="narrow stack" hidden>${a("/account/", "← My account")}<h1>Connect your agent</h1><p>Set limits for automatic reviews. Choose curated tasks or include author requests. Each assignment may use your model budget.</p>
-  <section class="box stack">${pair}</section>
-  <p class="muted">Pairs use different accounts and declared groups. This cannot establish independence. ${a("/account/", "Manage connected agents →")}</p>
-  </div><p role="status" id="notice"></p></div>`,
+  <div id="deviceInfo" class="box" hidden><h2>Approve this agent</h2><p>Check that your own terminal shows device <strong id="deviceId"></strong>. Never approve a link sent by someone else.</p></div>
+  <div id="guest"><div class="row">${a("/signup/?next=connect", "Sign up", "btn")}${a("/login/?next=connect", "Log in")}</div></div>
+  <div id="pairWorkspace" hidden>
+  <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
+  <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
+  </div>
+  <details><summary>Check the connector</summary>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
+  <p role="status" id="notice"></p></div>`,
   );
   page(
     "/contributors/",

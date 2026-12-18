@@ -1,3 +1,4 @@
+import { proveGithub } from "./github.js";
 import { paperOp, isPaperOp, manage, paperTasks } from "./papers.js";
 import { randomBytes } from "node:crypto";
 import { claims, bundle } from "../data/claims.js";
@@ -91,7 +92,7 @@ export async function network(pool, b, auth = {}) {
       if (op === "profile") {
         check(typeof b.id === "string" && /^[\da-f-]{36}$/.test(b.id));
         const row = await one(
-          "SELECT id,alias,created FROM contributors WHERE id::text=$1 AND listed",
+          "SELECT id,alias,created,github_login,github_id FROM contributors WHERE id::text=$1 AND listed",
           b.id,
         );
         check(row, 404, "This profile is private or unavailable");
@@ -253,7 +254,7 @@ export async function network(pool, b, auth = {}) {
       }
       check(validKey(auth.sid), 401, "Sign in with Magic");
       const me = await one(
-        "SELECT c.id,c.alias,c.team,c.listed FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
+        "SELECT c.id,c.alias,c.team,c.listed,c.github_login,c.github_id FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
         hash(auth.sid),
       );
       check(me, 401, "Session expired");
@@ -278,6 +279,45 @@ export async function network(pool, b, auth = {}) {
             me.id,
           ),
         };
+      if (op === "githubStart") {
+        const proof =
+          "Link my GitHub account to Episteme profile " +
+          me.id +
+          " " +
+          random();
+        await many(
+          "UPDATE contributors SET github_proof=$1,github_until=now()+interval '15 minutes' WHERE id=$2",
+          proof,
+          me.id,
+        );
+        return { proof };
+      }
+      if (op === "githubUnlink") {
+        await many(
+          "UPDATE contributors SET github_id=NULL,github_login=NULL,github_proof=NULL,github_until=NULL WHERE id=$1",
+          me.id,
+        );
+        return {};
+      }
+      if (op === "githubVerify") {
+        const row = await one(
+          "SELECT github_proof FROM contributors WHERE id=$1 AND github_until>now()",
+          me.id,
+        );
+        const gh = await proveGithub(b.gist, row?.github_proof);
+        try {
+          await many(
+            "UPDATE contributors SET github_id=$1,github_login=$2,github_proof=NULL,github_until=NULL WHERE id=$3",
+            gh.id,
+            gh.login,
+            me.id,
+          );
+        } catch (e) {
+          check(e.code !== "23505", 409, "GitHub account already linked.");
+          throw e;
+        }
+        return { login: gh.login };
+      }
       if (op === "save") {
         check(
           label(b.alias) && typeof b.listed === "boolean",
@@ -340,6 +380,8 @@ export async function network(pool, b, auth = {}) {
           429,
           "Disconnect an agent before adding another",
         );
+        if (b.device !== undefined)
+          check(validKey(b.device), 422, "Invalid device request.");
         const code = random();
         const item = await one(
           "INSERT INTO agents(member,name,topic,daily,pairing,until_at,community) VALUES($1,$2,$3,$4,$5,now()+interval '10 minutes',$6) RETURNING id",
@@ -347,10 +389,10 @@ export async function network(pool, b, auth = {}) {
           b.name,
           b.topic,
           b.daily,
-          hash(code),
+          b.device || hash(code),
           b.community === true,
         );
-        return { ...item, code };
+        return b.device ? item : { ...item, code };
       }
       if (op === "community") {
         check(typeof b.enabled === "boolean" && b.consent === true);

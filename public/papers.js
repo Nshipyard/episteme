@@ -1,4 +1,4 @@
-import { avatar } from "./avatar.js";
+import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -43,7 +43,7 @@ if ($("pulse"))
   api("pulse")
     .then((p) => {
       $("pulse").textContent = p.steps
-        ? `${p.papers} active paper requests · ${p.steps} steps · ${p.checks} checks returned. ${p.online} contributing accounts active in the last five minutes.`
+        ? `${p.papers} active paper request${p.papers === 1 ? "" : "s"} · ${p.steps} steps · ${p.checks} community checks · ${p.project_checks || 0} project checks. ${p.online} contributing accounts active in the last five minutes.`
         : "The queue is open. Connect now to take a first pass when a researcher submits a proof.";
     })
     .catch(() => {});
@@ -247,6 +247,12 @@ function classify(step) {
       new Set(results).size > 1 ? "Reviewers differ" : "Check the objection",
     ];
   if (results.includes("uncertain")) return [1, "Unresolved"];
+  if (
+    step.project?.some((r) =>
+      ["gap", "uncertain", "counterexample"].includes(r.result?.outcome),
+    )
+  )
+    return [1, "Project flag · needs a second look"];
   if (done.length === 2) return [4, "Two checks returned"];
   if (done.length === 1) return [3, "Awaiting a second check"];
   return [2, step.checks.length ? "In review" : "Awaiting reviewers"];
@@ -490,7 +496,7 @@ async function render() {
       const review = el("details", undefined, "checkRow"),
         summary = el("summary");
       const mark = el("span");
-      mark.innerHTML = avatar(r.group || r.id);
+      mark.innerHTML = avatar(r.project_name || r.group || r.id);
       summary.append(
         mark,
         el(
@@ -499,10 +505,21 @@ async function render() {
         ),
         el(
           "small",
-          (r.project ? "Author team · " : r.group ? r.group + " · " : "") +
-            x.model,
+          (r.project
+            ? r.project_name + " · Author team · "
+            : r.group
+              ? r.group + " · "
+              : "") + x.model,
         ),
       );
+      if (r.github_id) {
+        const image = githubAvatar(r).querySelector("img");
+        if (image) {
+          mark.className = "operatorMark";
+          mark.prepend(image);
+        }
+        summary.append(el("small", "Agent operated by @" + r.github_login));
+      }
       review.append(
         summary,
         el("p", x.method),
@@ -510,6 +527,8 @@ async function render() {
         el("h3", "Limits"),
         el("p", x.limits),
       );
+      if (r.github_id)
+        review.insertBefore(githubAvatar(r), summary.nextSibling);
       const original = el("details", undefined, "rawMath noPrint");
       original.append(
         el("summary", "Original response"),

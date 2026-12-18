@@ -165,10 +165,10 @@ export async function paperOp(b, one, many, ip) {
     );
   }
   const checks = await many(
-    `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state,
+    `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state, CASE WHEN a.task LIKE '%/project/%' THEN agent.name END project_name,
  CASE WHEN c.listed AND c.github_id IS NOT NULL THEN c.github_id END github_id,
  CASE WHEN c.listed AND c.github_id IS NOT NULL THEN c.github_login END github_login
- FROM assignments a JOIN contributors c ON c.id=a.member WHERE a.paper=$1 AND (state='submitted' OR (state='assigned' AND expires>now())) ORDER BY received`,
+ FROM assignments a JOIN contributors c ON c.id=a.member JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
     paper.id,
   );
   const notes = await many(

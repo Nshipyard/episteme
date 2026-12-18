@@ -1153,3 +1153,23 @@ header nav { gap:24px }
 .mathRun{white-space:nowrap}
 .mathRun:has(.base:nth-child(4)){white-space:normal}
 @media(max-width:640px){.mathRun{white-space:normal}}
+.agentStart{margin:34px auto 84px}
+.agentStart h1{margin:12px 0 18px;letter-spacing:-.04em}
+.agentStart .box{margin:28px 0 16px}
+.agentStart h2,.agentStart .copyBar{margin:0}
+.agentStart #guest{margin-top:10px}
+.githubBox {margin-top:32px;padding-top:22px;border-top:1px solid var(--line);min-width:0}
+.githubBox .copyBar{flex-direction:column;align-items:stretch}
+.githubBox .copyBar code{flex:auto;font-size:12px}
+.gitIdentity img{border-radius:50%}
+.gitIdentity{margin:10px 0;font-size:15px}
+#pairForm .row label{flex:1;min-width:130px}
+.operatorMark{display:inline-block;position:relative}
+.checkRow .operatorMark svg.avatar{position:absolute;width:20px;height:20px;bottom:-5px;right:-2px;border:2px solid var(--paper)}
+.agentStart .box.stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.agentStart .copyBar code{word-break:normal;overflow-wrap:anywhere}
+@media(max-width:520px){
+ .agentStart .copyBar{align-items:stretch;flex-direction:column;padding:12px}
+ .agentStart .copyBar code{flex:auto}
+ .agentStart .copyBar button{justify-content:center}
+}
