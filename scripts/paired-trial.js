@@ -23,7 +23,7 @@ try {
   for (const group of ["Cobalt", "Jade"]) {
     const a = await network(
       db,
-      { op: "login" },
+      { op: "signup", alias: group },
       { issuer: group, proof: group },
     );
     await network(
@@ -33,7 +33,14 @@ try {
     );
     const { code } = await network(
       db,
-      { op: "connect", consent: true, topic: "both", daily: 2, name: group },
+      {
+        op: "connect",
+        consent: true,
+        topic: "both",
+        team: group,
+        daily: 2,
+        name: group,
+      },
       a,
     );
     const { token } = await network(db, { op: "pair", code });

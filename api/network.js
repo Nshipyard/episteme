@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     token: req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1],
   };
   try {
-    if (["config", "login"].includes(op)) {
+    if (["config", "login", "signup"].includes(op)) {
       if (!process.env.MAGIC_SECRET_KEY || !process.env.MAGIC_PUBLISHABLE_KEY)
         return reply(503, { error: "Sign-in is unavailable" });
       const m = await magic();
@@ -68,11 +68,11 @@ export default async function handler(req, res) {
       }
     }
     const result = await network(pool, req.body, auth);
-    if (op === "login" || op === "logout") {
-      res.setHeader(
-        "Set-Cookie",
+    if (["login", "signup", "logout"].includes(op)) {
+      res.setHeader("Set-Cookie", [
         `${cookie}=${result.sid || ""}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${result.sid ? 604800 : 0}`,
-      );
+        `__Host-epimember=1; Secure; SameSite=Lax; Path=/; Max-Age=${result.sid ? 604800 : 0}`,
+      ]);
       return reply(200, { ok: true });
     }
     return reply(200, result);

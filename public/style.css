@@ -996,3 +996,62 @@ blockquote {
 .trial {margin-block:32px}
 .trial article {min-width:0;overflow-wrap:anywhere}
 .trial .identity {margin-bottom:14px}
+#userNav { display:flex;align-items:center;gap:18px;font-size:15px }
+#userNav a { text-decoration:none }
+header nav { gap:24px }
+.authSheet { width:min(430px,100%);margin:5vh auto 0;text-align:center }
+.authSheet h1 { font-size:clamp(31px,4vw,42px);margin:16px 0 12px }
+.authSheet p,.steps p,.pairDemo p { color:var(--faint) }
+.authSheet form {text-align:left; margin:32px auto 16px;gap:16px}
+.authSheet form button {width:100%;justify-content:center}
+.authSheet input,.network form input,.network form select { margin-bottom:0 }
+.authSheet hr {margin:28px 0 20px}
+.accountHead,.demoTop { display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap }
+.accountHead { border-bottom:1px solid var(--line); padding-bottom:22px }
+.accountGrid,.profileHead {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:7%;margin:36px auto}
+.accountGrid h1 {font-size:32px}
+.accountGrid h2 {font-size:28px}
+.accountGrid aside {padding:0 0 20px}
+#publicLink {margin-top:18px}
+.profileHead {grid-template-columns:2fr 1fr;align-items:center}
+.profileHead h1 {font-size:clamp(36px,4vw,56px);margin-top:18px}
+.profileHead .avatar {margin-right:14px;width:56px;height:56px}
+.profileHead aside {display:grid;gap:8px;padding-left:22px;border-left:1px solid var(--line)}
+.connectHero {display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:7%;padding:42px 0 68px}
+.connectHero h1 {font-size:clamp(44px,5vw,72px);letter-spacing:-.045em;margin:16px 0 20px;max-width:11ch}
+.connectHero .intro {max-width:42ch}
+.connectHero .row {gap:22px}
+.connectHero .row + small {display:block;margin-top:18px}
+.pairDemo {padding:28px;background:var(--panel);border-radius:16px;border:1px solid var(--line)}
+.problem,.duo>div {background:var(--paper);border:1px solid var(--line);border-radius:9px;text-align:center;padding:18px}
+.problem {margin-top:20px}
+.problem h2 {font-size:clamp(21px,2vw,27px);margin:8px 0 0}
+.fork {display:block;width:100%;color:var(--link)}
+.duo {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo>div {display:grid;justify-items:center;align-content:start;gap:4px}
+.duo svg {margin-bottom:4px}
+.pairDemo p {text-align:center;margin:17px 0 0;font-size:13px}
+.steps {display:grid;grid-template-columns:repeat(3,1fr);gap:5%;border-top:1px solid var(--line);padding-top:30px}
+.steps h3 {margin:8px 0}
+.steps p {margin:0}
+@media(max-width:1040px){
+ header nav {order:3;width:100%;justify-content:center}
+ header {gap:14px}
+}
+@media(max-width:790px){
+ .accountGrid,.profileHead,.connectHero,.steps {grid-template-columns:100%;gap:26px}
+ .connectHero {padding:18px 0 32px}
+ .connectHero h1 {max-width:15ch}
+ .pairDemo {padding:16px}
+ .duo>div {padding:12px 5px}
+ .steps {gap:22px}
+ .authSheet {margin-top:18px}
+}
+@media(max-width:640px){
+ header nav {justify-content:space-between;gap:8px 12px; font-size:13px}
+ #userNav {font-size:14px;gap:10px}
+ #userNav .btn {font-size:14px;padding:7px 10px}
+ .logo {font-size:22px;gap:5px}
+ .logo img {width:27px}
+}
+@media(max-width:410px){header nav a[href="/contribute/"] {display:none}header nav {font-size:12px;gap:4px}}

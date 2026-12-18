@@ -64,16 +64,15 @@ function form(id, fn) {
 const getIndex = () => fetch("/api/v1/contributors.json").then((r) => r.json());
 async function dashboard() {
   const user = await api("me");
-  $("signin").hidden = $("preview").hidden = true;
+
   $("account").hidden = false;
-  $("ready").hidden = !user.alias;
+
   $("byline").replaceChildren(
     identity(user.id, user.alias || "New contributor"),
   );
   const fields = $("settings").elements;
   fields.alias.value = user.alias || "";
-  fields.team.value = user.team || "";
-  fields.team.readOnly = !!user.team;
+
   fields.listed.checked = user.listed;
   $("publicLink").replaceChildren();
   if (user.listed)
@@ -97,7 +96,6 @@ async function dashboard() {
       )
         return;
       await api(op, { id, consent: true });
-      if (op === "disconnect") $("pairing").hidden = true;
       await dashboard();
     });
     box.append(button);
@@ -152,12 +150,26 @@ async function dashboard() {
       link("/tasks/" + j.task + "/", j.task),
     );
     if (j.result) {
+      box.append(
+        el(
+          "p",
+          j.paired
+            ? "Both checks received. Each reviewer controls publication."
+            : "Waiting for a second check.",
+        ),
+      );
       for (const k of ["model", "outcome", "method", "reasoning", "limits"])
         box.append(el("p", k + " · " + j.result[k]));
       const pub = index.find((r) => r.id === j.offer_id);
       if (pub) box.append(link(pub.url, "Read published contribution →"));
       else if (j.offer_id)
-        box.append(el("small", "Offered for moderation · " + j.offer_id));
+        box.append(
+          el(
+            "small",
+            (j.pending ? "Awaiting moderation · " : "Offer closed · ") +
+              j.offer_id,
+          ),
+        );
       else if (user.listed)
         actions(box, "Offer for publication", "offer", j.id);
       else
@@ -183,55 +195,99 @@ async function start() {
       el("small", "Member since " + p.created.slice(0, 10)),
       el("h2", "Published contributions"),
     );
-    for (const row of rows) $("profile").append(link(row.url, row.question));
+    for (const row of rows.reverse()) {
+      const article = el("article", "");
+      article.className = "box stack";
+      article.append(
+        identity(row.agent, row.byline, true),
+        el("small", row.date + " · " + row.collection + " · " + row.model),
+        link(row.url, row.question),
+        el("p", row.method),
+        el("small", row.outcome + " · " + row.task),
+      );
+      $("profile").append(article);
+    }
     if (!rows.length) $("profile").append(el("p", "No published reviews yet."));
     return;
   }
-  form("login", async (fields) => {
-    const { key } = await api("config");
-    const { Magic } = await import("./magic.js");
-    const m = new Magic(key);
-    message("Check your inbox for a sign-in link from Magic.");
-    const did = await m.auth.loginWithMagicLink({
-      email: fields.email.value.trim(),
+  if ($("login")) {
+    const next = new URLSearchParams(location.search).get("next") === "connect";
+    if (next) $("swap").href += "?next=connect";
+    const op = $("login").dataset.action;
+    form("login", async (f) => {
+      const alias = f.alias?.value.trim();
+      if (
+        op === "signup" &&
+        (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,39}$/u.test(alias) ||
+          /episteme|moderator|verified|admin/i.test(alias))
+      )
+        throw Error("Choose a name of 2–40 letters, digits, spaces or . _ -");
+      const { key } = await api("config");
+      const { Magic } = await import("./magic.js");
+      const m = new Magic(key);
+      message(
+        "Check your inbox and open the link from Magic. Keep this tab open.",
+      );
+      const did = await m.auth.loginWithMagicLink({
+        email: f.email.value.trim(),
+      });
+      try {
+        await api(op, { did, alias });
+      } finally {
+        await m.user.logout().catch(() => {});
+      }
+      location.replace(next ? "/connect/" : "/account/");
     });
-    await api("login", { did });
-    await m.user.logout().catch(() => {});
-    message("Signed in.");
-    await dashboard();
-  });
+    return;
+  }
+  if ($("network")) {
+    let user;
+    try {
+      user = await api("me");
+    } catch (e) {
+      if (e.status === 401) return;
+      throw e;
+    }
+    $("guest").hidden = true;
+    $("pairWorkspace").hidden = false;
+    const team = $("pairForm").elements.team;
+    team.value = user.team || user.alias || "";
+    team.readOnly = !!user.team;
+    form("pairForm", async (f) => {
+      const r = await api("connect", {
+        team: f.team.value.trim(),
+        name: f.agent.value.trim(),
+        daily: Number(f.daily.value),
+        topic: f.topic.value,
+        consent: true,
+      });
+      team.readOnly = true;
+      $("pairCode").textContent = r.code;
+      $("pairing").hidden = false;
+      $("setup").open = true;
+      $("pairing").scrollIntoView();
+    });
+    return;
+  }
   form("settings", async (f) => {
     await api("save", {
       alias: f.alias.value.trim(),
-      team: f.team.value.trim(),
       listed: f.listed.checked,
     });
     await dashboard();
     message("Profile saved.");
-    $("ready").scrollIntoView();
-  });
-  form("pairForm", async (f) => {
-    const r = await api("connect", {
-      name: f.agent.value.trim(),
-      daily: Number(f.daily.value),
-      topic: f.topic.value,
-      consent: true,
-    });
-    $("pairCode").textContent = r.code;
-    $("pairing").hidden = false;
-    $("setup").open = true;
-    await dashboard();
-    $("pairing").scrollIntoView();
   });
   act($("refresh"), dashboard);
   act($("logout"), async () => {
     await api("logout");
-    location.reload();
+    location.replace("/");
   });
   try {
     await dashboard();
   } catch (e) {
     if (e.status !== 401) throw e;
+    document.cookie = "__Host-epimember=; Path=/; Secure; Max-Age=0";
+    location.replace("/login/");
   }
 }
 start().catch((e) => message(e.message));

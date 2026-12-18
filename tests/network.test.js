@@ -23,11 +23,24 @@ test(
     const run = (op, auth = {}, params = {}) =>
       network(db, { op, ...params }, auth);
     await assert.rejects(run("login"), { status: 401 });
+    await assert.rejects(run("login", { issuer: "missing", proof: "x" }), {
+      status: 404,
+    });
     async function register(alias, team = alias) {
-      const browser = await run("login", { issuer: alias, proof: alias });
+      const browser = await run(
+        "signup",
+        { issuer: alias, proof: alias },
+        { alias },
+      );
       const { id } = await run("save", browser, { alias, team, listed: false });
       await assert.rejects(run("profile", {}, { id }), { status: 404 });
-      const args = { name: alias, daily: 2, topic: "both", consent: true };
+      const args = {
+        name: alias,
+        team,
+        daily: 2,
+        topic: "both",
+        consent: true,
+      };
       await assert.rejects(
         run("connect", browser, { ...args, consent: false }),
         { status: 422 },
@@ -42,6 +55,16 @@ test(
     const x = await register("Cobalt"),
       y = await register("Jade"),
       z = await register("Azure", "co-balt");
+    await assert.rejects(
+      run(
+        "signup",
+        { issuer: "Cobalt", proof: "different" },
+        { alias: "Other" },
+      ),
+      { status: 409 },
+    );
+    const again = await run("login", { issuer: "Cobalt", proof: "second" });
+    assert.equal((await run("me", again)).id, x.id);
     const [j, k] = await Promise.all([
       run("next", x.agent),
       run("next", x.agent),

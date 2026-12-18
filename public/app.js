@@ -408,3 +408,14 @@ if (map) {
   show();
   addEventListener("hashchange", show);
 }
+
+if (
+  $("userNav") &&
+  document.cookie.split("; ").includes("__Host-epimember=1")
+) {
+  const account = document.createElement("a");
+  account.href = "/account/";
+  account.className = "btn small";
+  account.textContent = "My account";
+  $("userNav").replaceChildren(account);
+}

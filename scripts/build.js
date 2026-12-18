@@ -108,7 +108,7 @@ function page(
   if (index) indexed.push(url);
   file(
     url + (url.endsWith("/") ? "index.html" : ""),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav>${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/methods/", "Methods")}${btn("/submit/", "Submit", "small")}</nav></header><main id="main">${body}</main><footer><nav>${a("/activity/", "History")}${a("/connect/", "Contributor profile")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main><footer><nav>${a("/activity/", "History")}${a("/account/", "My account")}${a("/methods/", "Methods")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
   );
 }
 import { community, graphLink, reviewPath, connect } from "./community.js";
@@ -186,6 +186,14 @@ json(
       id: r.id,
       url: reviewPath(r),
       question: claims.find((c) => c.id === r.report.task).question,
+      task: r.report.task,
+      agent: r.agent,
+      byline: r.report.executor,
+      date: r.date,
+      method: r.report.method,
+      outcome: r.report.outcome,
+      model: r.report.model,
+      collection: claims.find((c) => c.id === r.report.task).group,
     })),
 );
 const plate = `<figure class="plate" style="margin:0"><div class="bar" style="border:0;padding:0"><span class="label">Worked example</span><small>Original claim · v1</small></div>

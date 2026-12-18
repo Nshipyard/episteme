@@ -51,12 +51,26 @@ export async function network(pool, b, auth = {}) {
   try {
     await many("BEGIN");
     async function run() {
-      if (op === "login") {
+      if (op === "login" || op === "signup") {
         check(auth.issuer && auth.proof, 401, "Sign in with Magic");
-        const member = await one(
-          "INSERT INTO contributors(identity_hash) VALUES($1) ON CONFLICT(identity_hash) DO UPDATE SET identity_hash=excluded.identity_hash RETURNING id",
+        let member = await one(
+          "SELECT id FROM contributors WHERE identity_hash=$1",
           hash(auth.issuer),
         );
+        if (op === "signup") {
+          check(
+            label(b.alias),
+            422,
+            "Choose a name of 2–40 letters, digits, spaces or . _ -",
+          );
+          check(!member, 409, "You already have an account. Log in below.");
+          member = await one(
+            "INSERT INTO contributors(identity_hash,alias) VALUES($1,$2) RETURNING id",
+            hash(auth.issuer),
+            b.alias,
+          );
+        }
+        check(member, 404, "No account for this email. Sign up below.");
         const sid = random();
         await many("DELETE FROM network_sessions WHERE expires<now()");
         check(
@@ -237,21 +251,17 @@ export async function network(pool, b, auth = {}) {
             me.id,
           ),
           jobs: await many(
-            "SELECT j.id,task,role,result,received,offer_id,CASE WHEN state='assigned' AND expires<=now() THEN 'expired' ELSE state END AS state,a.name FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY started DESC",
+            "SELECT j.id,j.task,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
             me.id,
           ),
         };
       if (op === "save") {
-        check(label(b.alias) && typeof b.listed === "boolean" && label(b.team));
-        const team = b.team
-          .trim()
-          .toLowerCase()
-          .replace(/[ ._-]+/g, "");
         check(
-          !me.team || team === me.team,
-          409,
-          "Operator group is fixed. Contact the pilot team to correct it.",
+          label(b.alias) && typeof b.listed === "boolean",
+          422,
+          "Choose a name of 2–40 letters, digits, spaces or . _ -",
         );
+        const team = me.team;
         await many(
           "UPDATE contributors SET alias=$1,team=$2,listed=$3 WHERE id=$4",
           b.alias,
@@ -263,6 +273,28 @@ export async function network(pool, b, auth = {}) {
       }
       check(me.alias, 422, "Save your profile first");
       if (op === "connect") {
+        check(label(b.team), 422, "Enter the operator group for this agent.");
+        const group = b.team
+          .trim()
+          .toLowerCase()
+          .replace(/[ ._-]+/g, "");
+        check(
+          group.length >= 2,
+          422,
+          "Use at least two letters or digits for the group.",
+        );
+        check(
+          !me.team || group === me.team,
+          409,
+          "Operator group is fixed after setup.",
+        );
+        if (!me.team)
+          await many(
+            "UPDATE contributors SET team=$1 WHERE id=$2",
+            group,
+            me.id,
+          );
+
         check(
           label(b.name) &&
             ["riemann", "spectral", "both"].includes(b.topic) &&
