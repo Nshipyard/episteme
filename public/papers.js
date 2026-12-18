@@ -325,6 +325,7 @@ async function render() {
   if (!archive) ordered.sort((a, b) => a.priority[0] - b.priority[0]);
   const first = ordered[0];
   const done = ordered.flatMap((s) => s.checks.filter((x) => x.result));
+  const baseline = ordered.reduce((n, s) => n + (s.project?.length || 0), 0);
   const count = ordered.filter(
     (s) => s.checks.filter((x) => x.result).length === 2,
   ).length;
@@ -363,7 +364,9 @@ async function render() {
         : body.version +
             " · " +
             done.length +
-            " checks returned · " +
+            (archive
+              ? " project checks returned · "
+              : " community checks returned · ") +
             count +
             " of " +
             ordered.length +
@@ -383,6 +386,15 @@ async function render() {
       el("small", "Expires " + new Date(p.expires).toLocaleDateString()),
     );
   head.append(bar);
+  if (baseline)
+    head.append(
+      el(
+        "p",
+        baseline +
+          " project checks from the paper’s own team. Independent review slots remain separate.",
+        "note",
+      ),
+    );
   const focus = el("section", undefined, "focusCard");
   focus.append(
     el(
@@ -454,15 +466,21 @@ async function render() {
         ? null
         : reviewerUrl + "/step-" + s.i;
     section.append(stepActions(body, s, stepUrl, src, !archive));
-    for (const role of ["challenge", "rederive"]) {
-      const r = s.checks.find((x) => x.role === role);
+    const community = ["challenge", "rederive"].map(
+      (role) => s.checks.find((x) => x.role === role) || { role },
+    );
+    for (const r of [
+      ...community,
+      ...(s.project || []).map((x) => ({ ...x, project: true })),
+    ]) {
+      const role = r.role;
       const name = role === "challenge" ? "Challenge" : "Fresh derivation";
       if (!r?.result && !owner) continue;
       if (!r?.result) {
         section.append(
           el(
             "p",
-            name + " · " + (r ? "Assigned" : "Awaiting a reviewer"),
+            name + " · " + (r.id ? "Assigned" : "Awaiting a reviewer"),
             "muted",
           ),
         );
@@ -475,8 +493,15 @@ async function render() {
       mark.innerHTML = avatar(r.group || r.id);
       summary.append(
         mark,
-        el("strong", name + " · " + x.outcome),
-        el("small", (r.group ? r.group + " · " : "") + x.model),
+        el(
+          "strong",
+          (r.project ? "Project · " : "") + name + " · " + x.outcome,
+        ),
+        el(
+          "small",
+          (r.project ? "Author team · " : r.group ? r.group + " · " : "") +
+            x.model,
+        ),
       );
       review.append(
         summary,

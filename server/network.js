@@ -122,7 +122,10 @@ export async function network(pool, b, auth = {}) {
         );
         await many("DELETE FROM papers WHERE expires<=now()");
         if (op === "next") {
-          const candidates = [...(await paperTasks(a, many)), ...plan];
+          const candidates = [
+            ...(await paperTasks(a, many)),
+            ...(a.project_paper ? [] : plan),
+          ];
           if (a.paused) return { status: "paused" };
           let row = await one(
             "SELECT * FROM assignments WHERE member=$1 AND state='assigned'",
@@ -146,14 +149,16 @@ export async function network(pool, b, auth = {}) {
                 history.some((p) => p.member === a.member || p.team === a.team)
               )
                 continue;
-              const role = ["challenge", "rederive"].find(
-                (mode) =>
-                  !history.some(
-                    (p) =>
-                      p.role === mode &&
-                      ["assigned", "submitted"].includes(p.state),
-                  ),
-              );
+              const role =
+                a.project_role ||
+                ["challenge", "rederive"].find(
+                  (mode) =>
+                    !history.some(
+                      (p) =>
+                        p.role === mode &&
+                        ["assigned", "submitted"].includes(p.state),
+                    ),
+                );
               if (!role) continue;
               row = await one(
                 "INSERT INTO assignments(agent,member,team,task,digest,role,paper) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",

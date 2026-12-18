@@ -43,7 +43,10 @@ test(
     await assert.rejects(run("draftPaper", {}, { token: preview }), {
       status: 404,
     });
-    const { reader } = await run("requestPaper", owner, { ...req, token });
+    const { reader, id: paperId } = await run("requestPaper", owner, {
+      ...req,
+      token,
+    });
     await assert.rejects(run("draftPaper", {}, { token }), { status: 404 });
     await assert.rejects(run("previewPaper", {}, { token: preview }), {
       status: 404,
@@ -65,8 +68,11 @@ test(
       await pair(owner, "Author"),
       await pair(await user("Coworker"), "Coworker", "Au-thor"),
       await pair(await user("Other"), "Other", "Other", false),
-    ])
-      assert.notEqual((await run("next", auth)).target.question, q);
+    ]) {
+      const other = await run("next", auth);
+      assert.notEqual(other.target.question, q);
+      await run("decline", auth, { id: other.id, digest: other.digest });
+    }
     const first = await user("First"),
       a = await pair(first, "First");
     const job = await run("next", a);
@@ -83,6 +89,24 @@ test(
     const submit = (auth, j) =>
       run("finish", auth, { id: j.id, digest: j.digest, result });
     await submit(a, job);
+    for (const role of ["challenge", "rederive"]) {
+      const code = randomBytes(32).toString("hex");
+      const { hash } = await import("../server/archive.js");
+      await db.query(
+        "INSERT INTO agents(member,name,topic,daily,pairing,until_at,project_paper,project_role) SELECT owner,'Pilot','both',2,$1,now()+interval '5 minutes',id,$2 FROM papers WHERE id=$3",
+        [hash(code), role, paperId],
+      );
+      const auth = await run("pair", {}, { code });
+      const task = await run("next", auth);
+      assert.equal(task.role, role);
+      assert.equal(task.digest, job.digest);
+      await submit(auth, task);
+      assert.equal((await run("next", auth)).status, "waiting");
+    }
+    const live = await run("readPaper", {}, { token: reader });
+    assert.equal(live.steps[0].project.length, 2);
+    assert.equal(live.steps[0].checks.length, 1);
+    assert.equal((await run("pulse")).project_checks, 2);
     const peer = await pair(await user("Partner"), "Partner", "First");
     assert.notEqual((await run("next", peer)).target.question, q);
     const b = await pair(await user("Second"), "Second");

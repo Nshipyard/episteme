@@ -80,7 +80,8 @@ export async function paperOp(b, one, many, ip) {
     const row =
       await one(`SELECT (SELECT count(*)::int FROM papers WHERE expires>now()) papers,
  (SELECT count(DISTINCT member)::int FROM agents WHERE community AND NOT paused AND NOT revoked AND last_seen>now()-interval '5 minutes') online,
- (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted') checks,
+ (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task NOT LIKE '%/project/%') checks,
+ (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task LIKE '%/project/%') project_checks,
  (SELECT COALESCE(sum(jsonb_array_length(body->'steps')),0)::int FROM papers WHERE expires>now()) steps`);
     return row;
   }
@@ -164,7 +165,10 @@ export async function paperOp(b, one, many, ip) {
     );
   }
   const checks = await many(
-    `SELECT id,task,role,received,result,digest,state FROM assignments WHERE paper=$1 AND (state='submitted' OR (state='assigned' AND expires>now())) ORDER BY received`,
+    `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state,
+ CASE WHEN c.listed AND c.github_id IS NOT NULL THEN c.github_id END github_id,
+ CASE WHEN c.listed AND c.github_id IS NOT NULL THEN c.github_login END github_login
+ FROM assignments a JOIN contributors c ON c.id=a.member WHERE a.paper=$1 AND (state='submitted' OR (state='assigned' AND expires>now())) ORDER BY received`,
     paper.id,
   );
   const notes = await many(
@@ -179,6 +183,11 @@ export async function paperOp(b, one, many, ip) {
       checks: checks
         .filter((r) => r.task === id + "/" + i)
         .map(({ task, ...rest }) => rest),
+      project: checks
+        .filter(
+          (r) => r.task === id + "/" + i + "/project/" + r.role && r.result,
+        )
+        .map(({ task, ...rest }) => rest),
       notes: notes.filter((n) => n.step === i),
     })),
   };
@@ -187,7 +196,7 @@ export async function manage(b, me, one, many) {
   if (b.op === "myPapers") {
     return {
       papers: await many(
-        `SELECT p.id,p.body->>'title' title,p.reader,p.expires,jsonb_array_length(p.body->'steps') steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted') checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
+        `SELECT p.id,p.body->>'title' title,p.reader,p.expires,jsonb_array_length(p.body->'steps') steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%') checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
         me.id,
       ),
     };
@@ -261,15 +270,22 @@ export async function manage(b, me, one, many) {
   );
 }
 export async function paperTasks(a, many) {
-  if (!a.community) return [];
-  const rows = await many(
-    "SELECT id,body,fingerprint FROM papers WHERE owner<>$1 AND team<>$2 AND expires>now() ORDER BY created",
-    a.member,
-    a.team,
-  );
+  if (!a.community && !a.project_paper) return [];
+  const rows = a.project_paper
+    ? await many(
+        "SELECT id,body,fingerprint FROM papers WHERE id=$1 AND owner=$2 AND expires>now()",
+        a.project_paper,
+        a.member,
+      )
+    : await many(
+        "SELECT id,body,fingerprint FROM papers WHERE owner<>$1 AND team<>$2 AND expires>now() ORDER BY created",
+        a.member,
+        a.team,
+      );
   return rows.flatMap((p) =>
     p.body.steps.map((step, i) => ({
-      id: p.id + "/" + i,
+      id:
+        p.id + "/" + i + (a.project_paper ? "/project/" + a.project_role : ""),
       paper: p.id,
       target: {
         id: p.id + "/" + i,

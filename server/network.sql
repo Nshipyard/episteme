@@ -52,3 +52,12 @@ CREATE TABLE IF NOT EXISTS review_debits (
 INSERT INTO review_debits SELECT id,agent,started FROM assignments
  WHERE started>now()-interval '24 hours' ON CONFLICT DO NOTHING;
 CREATE INDEX IF NOT EXISTS review_budget ON review_debits(agent,started);
+
+-- Only the operator's provisioning script can assign a first-pass role.
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS project_paper uuid;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS project_role text;
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_id bigint;
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_login text;
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_proof text;
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_until timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS one_github_account ON contributors(github_id);
