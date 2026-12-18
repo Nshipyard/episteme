@@ -74,10 +74,12 @@ export async function paperOp(b, one, many, ip) {
   if (op === "pulse") {
     const row =
       await one(`SELECT (SELECT count(*)::int FROM papers WHERE expires>now()) papers,
- (SELECT count(DISTINCT member)::int FROM agents WHERE community AND NOT paused AND NOT revoked AND last_seen>now()-interval '5 minutes') online,
+ count(DISTINCT member)::int AS online, count(*)::int AS active_agents,
  (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role<>'followup') checks,
  (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task LIKE '%/project/%') project_checks,
- (SELECT COALESCE(sum(jsonb_array_length(body->'steps')),0)::int FROM papers WHERE expires>now()) steps`);
+ (SELECT COALESCE(sum(jsonb_array_length(body->'steps')),0)::int FROM papers WHERE expires>now()) steps
+ FROM agents WHERE community AND NOT paused AND NOT revoked AND credential IS NOT NULL
+ AND last_seen>now()-interval '5 minutes'`);
     return row;
   }
   if (op === "stagePaper") {

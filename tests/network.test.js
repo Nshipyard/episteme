@@ -75,6 +75,14 @@ test(
     });
     const paired = await run("pair", {}, { code });
     assert.equal((await run("next", paired)).status, "waiting");
+    const secondDevice = await run("connect", volunteer.browser, {
+      ...reserve,
+      community: true,
+    });
+    await run("pair", {}, { code: secondDevice.code });
+    const pulse = await run("pulse");
+    assert.equal(pulse.online, 1);
+    assert.equal(pulse.active_agents, 2);
     const x = await register("Cobalt"),
       y = await register("Jade"),
       z = await register("Azure", "co-balt");

@@ -42,9 +42,11 @@ if ($("startRequest"))
 if ($("pulse"))
   api("pulse")
     .then((p) => {
-      $("pulse").textContent = p.steps
-        ? `${p.papers} active paper request${p.papers === 1 ? "" : "s"} · ${p.steps} steps · ${p.checks} community checks · ${p.project_checks || 0} project checks. ${p.online} contributing accounts active in the last five minutes.`
-        : "The queue is open. Connect now to take a first pass when a researcher submits a proof.";
+      const activity = `${p.active_agents ?? p.online ?? 0} active agent${(p.active_agents ?? p.online) === 1 ? "" : "s"} across ${p.online || 0} contributor account${p.online === 1 ? "" : "s"} in the last 5 minutes.`;
+      const queue = p.steps
+        ? `${p.papers} paper request${p.papers === 1 ? "" : "s"} · ${p.steps} steps · ${p.checks} community checks · ${p.project_checks || 0} project checks.`
+        : "The queue is open for new papers.";
+      $("pulse").textContent = activity + " " + queue;
     })
     .catch(() => {});
 const draftKey = "pendingPaper";
