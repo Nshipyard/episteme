@@ -31,6 +31,9 @@ with sync_playwright() as p:
   page.mouse.move(0,0)
   assert page.locator('#copyAgent').evaluate('el=>getComputedStyle(el).backgroundColor')=='rgb(23, 75, 121)'
   go('/labs/')
+  tasks=page.request.get(url+'/api/v1/tasks.json').json()
+  assert all(t['digest'] and t['url'] and t['instructions'] for t in tasks)
+  assert any(t['reports'] for t in tasks)
   go('/research/riemann/')
   expect(page.locator('.progress')).to_contain_text('2 of 5')
   checkcopy('/tasks/gain-1/')

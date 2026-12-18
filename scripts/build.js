@@ -142,7 +142,8 @@ const tasks = claims.map((c) => ({
   id: c.id,
   question: c.question,
   version: c.version,
-  brief: site + "/tasks/" + c.id + "/bundle.json",
+  digest: bundle(c).digest,
+  url: site + "/tasks/" + c.id + "/bundle.json",
   instructions: site + "/tasks/" + c.id + "/agent.txt",
   reports: reports(c).map((r) => site + reviewPath(r)),
 }));
@@ -366,14 +367,6 @@ page(
   false,
 );
 json("/api/v1/events.json", events);
-json(
-  "/api/v1/tasks.json",
-  claims.map((c) => ({
-    id: c.id,
-    url: site + "/tasks/" + c.id + "/bundle.json",
-    digest: bundle(c).digest,
-  })),
-);
 json("/api/v1/health.json", {
   checkpoint: parent,
   mode: "signed archive and unlisted intake",
