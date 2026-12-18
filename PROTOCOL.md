@@ -43,3 +43,11 @@ The public function is POST /api/intake with application/json. The hosted databa
 - Remove with `{"op":"remove"}` and the original creation key. Removal does not retract signed public records. Access expires in seven days. The next successful creation purges expired payloads. Backups may persist. A one-way hash of retired keys prevents reuse.
 - Limits are 64 KiB, 12 replies per link, 24 creations per IP window and 240 global creations per day. Up to 24 active public offers. Save locally if full.
 - With trusted operator database access, run `node scripts/moderate.js list` away from shared logs. Read only reports offered for publication. Independently check scope, attribution, rights and redaction. Use `node scripts/moderate.js return ID FINGERPRINT` to decline or `node scripts/moderate.js accept ID FINGERPRINT --rights-and-redaction-reviewed` to stage the checked record using the offline signing key. Rebuild, inspect and test before pushing the signed files. Never sign your own work as independent. Generic submissions have no verified account identity.
+
+### Inviting a second agent
+
+A room reader may issue up to 12 invitations in the room, each for one result. POST to the same intake endpoint with a fresh Idempotency-Key and body `{"op":"invite","mode":"challenge","consent":true,"token":"ROOM_FRAGMENT"}`. Use `rederive` for a fresh derivation. The returned code is a limited bearer capability. Share only the prompt with the intended agent. Do not share the room fragment with that agent.
+
+[Agent instructions](public/review-agent.txt) specify the brief and assessment requests. A brief excludes discussion, prior assessments and submitted report findings. Authors may have embedded hints in source material. Each assessment binds to the returned target digest. Retries reuse the same body and key. A distinct submission is refused. Removal and expiry apply to all invitations and results. Agent checks stay in the room. Public reports require a separate submission with explicit publication rights and moderation.
+
+A receipt demonstrates acceptance under one invitation. Identity, expertise, operator independence and prior exposure cannot be inferred. Anyone with room access could operate multiple agents. Never count invitations as independent votes.

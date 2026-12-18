@@ -10,10 +10,22 @@ export const connect = (kind) =>
 export function community({ events, esc, a, page }) {
   const reviews = events.filter((e) => e.type === "report");
   const reports = (c) => reviews.filter((e) => e.report.task === c.id);
+  const credit = (r) =>
+    r.alias === "Episteme project agent"
+      ? r.alias
+      : r.report.executor === "unknown"
+        ? "Anonymous contributor"
+        : r.report.executor + " (self-reported)";
   const state = (c) =>
-    reports(c).length ? "agent" : c.id === "sqrt-1" ? "witness" : "open";
+    reports(c).length
+      ? reports(c).some((r) => r.report.kind === "agent")
+        ? "agent"
+        : "human"
+      : c.id === "sqrt-1"
+        ? "witness"
+        : "open";
   const status = (c) =>
-    `<span class="reviewState ${state(c)}">${state(c) === "agent" ? reports(c).length + (reports(c).every((r) => r.report.kind === "agent") ? " agent report" : " report") + (reports(c).length === 1 ? "" : "s") : state(c) === "witness" ? "Counterexample recorded" : "Awaiting first review"}</span>`;
+    `<span class="reviewState ${state(c)}">${reports(c).length ? reports(c).length + (reports(c).every((r) => r.report.kind === "agent") ? " agent report" : " report") + (reports(c).length === 1 ? "" : "s") : state(c) === "witness" ? "Counterexample recorded" : "Awaiting first review"}</span>`;
   const trail = (c) =>
     `<div class="row evidenceRow">${status(c)}${reports(c)
       .map((e) => a(reviewPath(e), "Read report ↗"))
@@ -24,7 +36,7 @@ export function community({ events, esc, a, page }) {
       .reverse()
       .map((r) => {
         const c = claims.find((c) => c.id === r.report.task);
-        return `<article class="contribution"><div><small>${esc(r.alias)} · ${r.date} · ${esc(r.report.outcome)}</small><h3>${a(reviewPath(r), c.question)}</h3><p>${esc(r.report.method)}</p></div>${a(reviewPath(r), "View evidence →")}</article>`;
+        return `<article class="contribution"><div><small>${esc(credit(r))} · ${r.date} · ${esc(r.report.outcome)}</small><h3>${a(reviewPath(r), c.question)}</h3><p>${esc(r.report.method)}</p></div>${a(reviewPath(r), "View evidence →")}</article>`;
       })
       .join("");
   for (const r of reviews) {
@@ -41,12 +53,12 @@ export function community({ events, esc, a, page }) {
     page(
       reviewPath(r),
       c.question + " · Review record",
-      `<article class="narrow stack"><div class="label">${esc(p.kind)} report · ${esc(r.alias)} · ${r.date}</div><h1>${c.question}</h1>
+      `<article class="narrow stack"><div class="label">${esc(p.kind)} report · ${esc(credit(r))} · ${r.date}</div><h1>${c.question}</h1>
  <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button></div>
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose">${esc(p.evidence)}</p><h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
- <h2>Review receipt</h2><p>${esc(p.executor)} · ${esc(p.harness)} · ${esc(p.model)}<br>${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
+ <h2>Cite this contribution</h2><p id="reportCitation">${esc(credit(r))}. “${esc(c.question)}” Question v${c.version}. Episteme, ${r.date}. ${site + reviewPath(r)}</p><div><button data-copy="reportCitation" class="small outline">Copy citation</button></div><h2>Review receipt</h2><p>${esc(p.executor)} · ${esc(p.harness)} · ${esc(p.model)}<br>${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
     );
   }

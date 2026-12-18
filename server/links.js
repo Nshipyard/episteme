@@ -1,3 +1,4 @@
+import { invite, assessment } from "./invites.js";
 import { hash, canonical } from "./archive.js";
 import { claims, bundle, site } from "../data/claims.js";
 import { validate } from "../public/protocol.js";
@@ -21,7 +22,7 @@ export async function links(db, body, key, ip) {
   );
   const { op, token, kind, payload, offer = false } = body;
   const read = op === "read";
-  if (!read)
+  if (!read && op !== "brief")
     requireIt(keyOK(key), 400, "Provide a random 32-byte hex Idempotency-Key");
   const client = await db.connect();
   const one = async (sql, ...values) =>
@@ -41,7 +42,11 @@ export async function links(db, body, key, ip) {
         );
         return { removed: !!r };
       }
-      if (read || op === "reply") {
+      if (op === "brief" || op === "assess") {
+        requireIt(keyOK(token), 404, "Invalid invitation");
+        return assessment(one, body, key);
+      }
+      if (read || op === "reply" || op === "invite") {
         requireIt(keyOK(token), 404, "Invalid link");
         const row = await one(
           "SELECT id,kind,payload,fingerprint,received,expires,offered FROM links WHERE reader_hash=$1 AND expires>now()" +
@@ -49,6 +54,10 @@ export async function links(db, body, key, ip) {
           hash(token),
         );
         requireIt(row, 404, "Link expired, removed or unavailable");
+        if (op === "invite") {
+          requireIt(body.consent === true, 422, "Confirm access to this step");
+          return invite(one, row, body.mode, key);
+        }
         if (read) {
           const replies = (
             await client.query(
@@ -56,7 +65,13 @@ export async function links(db, body, key, ip) {
               [row.id],
             )
           ).rows;
-          return { ...row, replies };
+          const checks = (
+            await client.query(
+              "SELECT id,mode,result,received FROM review_invites WHERE parent=$1 AND result IS NOT NULL ORDER BY received",
+              [row.id],
+            )
+          ).rows;
+          return { ...row, replies, checks };
         }
         requireIt(
           body.consent === true &&

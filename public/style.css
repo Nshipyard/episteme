@@ -719,9 +719,9 @@ blockquote {
   user-select: all;
 }
 .copyAgent {
-  background: #b43815;
+  background: #174b79;
   color: white;
-  border-color: #b43815;
+  border-color: #174b79;
   border-radius: 6px;
   padding: 12px 18px;
   min-width: 88px;
@@ -729,7 +729,7 @@ blockquote {
 }
 .copyAgent:hover {
   box-shadow: none;
-  background: #962d0f;
+  background: #103859;
 }
 .agentFlow {
   grid-template-columns: 1fr;
@@ -960,3 +960,21 @@ blockquote {
     font-size: 16px;
   }
 }
+.hero > section, .progress > div, .progress { min-width: 0; }
+.homeLinks { margin-top: 18px; font-size: 15px; }
+.homeSection { margin-top: 46px; }
+.paperHead h1 { max-width: 28ch; margin: 14px 0 30px; }
+.progress h2, .progress h3 { margin: 10px 0; }
+.progress p { margin: 14px 0; }
+.progress .copyBar { margin: 15px 0; }
+.progress code, .hero code { font-size: 14px; }
+.hero .copyBar { margin: 12px 0; }
+.hero p { margin-bottom: 18px; }
+.hero h1 { font-size: clamp(38px, 4.5vw, 62px); }
+#invitePanel, #checks, #notesList { overflow-wrap:anywhere; min-width:0; }
+#checks p, #notesList p { white-space:pre-wrap; }
+#invitePanel select { max-width:100%; }
+.plate small a { font: inherit; }
+.split.progress { display:grid; }
+.progress h2 { font-size:clamp(23px,2vw,30px); }
+.plate > small { display:block; margin-top:8px; }

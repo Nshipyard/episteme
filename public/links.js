@@ -35,7 +35,8 @@ export function wireShare(kind, get) {
     const out = $("linkResult"),
       remove = out.querySelector("button.plain");
     // A blur change can fire between pointerdown and click. Keep the target mounted.
-    for (const child of [...out.childNodes]) if (child !== remove) child.remove();
+    for (const child of [...out.childNodes])
+      if (child !== remove) child.remove();
     if (remove) {
       remove.textContent = "Remove previous link";
     }
@@ -161,19 +162,91 @@ if ($("linkView")) {
           ? "Offered for moderation. Public release requires separate approval."
           : "Only visible to people with the link.",
       ),
-      el("h2", "Replies · " + r.replies.length),
     );
-    if (!r.replies.length) view.append(el("p", "No replies yet."));
-    for (const reply of r.replies)
-      view.append(
+    $("invitePanel").hidden = false;
+    const checks = $("checks");
+    checks.hidden = false;
+    checks.replaceChildren(
+      el("h2", "Agent checks · " + r.checks.length),
+      el(
+        "small",
+        "One submission per invitation. Model, prior exposure and relationships are self-reported. These checks stay in this room.",
+      ),
+    );
+    const refresh = el("button", "Refresh results");
+    refresh.className = "small outline";
+    refresh.onclick = () => render().catch(unavailable);
+    checks.append(refresh);
+    for (const item of r.checks) {
+      const x = item.result;
+      checks.append(
+        el(
+          "h3",
+          (item.mode === "challenge" ? "Challenge" : "Rederivation") +
+            " · " +
+            x.outcome,
+        ),
         el(
           "small",
-          "Unverified contributor · " +
-            new Date(reply.received).toLocaleString(),
+          x.model +
+            " · Exposure: " +
+            x.exposure +
+            " · Relationship: " +
+            x.relationship,
+        ),
+        el("p", x.method),
+        el("p", x.reasoning),
+        el("p", "Limits: " + x.limits),
+        el("small", "Received " + item.received + " · " + item.id),
+      );
+    }
+    $("discussion").hidden = false;
+    $("discussion").querySelector("summary").textContent =
+      "Room notes (" + r.replies.length + ") · anyone with the link";
+    const list = $("notesList");
+    list.replaceChildren();
+    for (const reply of r.replies)
+      list.append(
+        el(
+          "small",
+          "Anonymous note · " + new Date(reply.received).toLocaleString(),
         ),
         el("p", reply.message),
       );
-    $("replyLink").hidden = false;
+  };
+  function unavailable(err) {
+    view.textContent = err.message;
+    for (const id of ["invitePanel", "checks", "discussion"])
+      $(id).hidden = true;
+  }
+  let requestKey;
+  $("mode").onchange = () => {
+    requestKey = null;
+    $("invitePrompt").hidden = true;
+    $("inviteStatus").textContent = "";
+  };
+  $("invite").onclick = async () => {
+    const btn = $("invite");
+    btn.disabled = $("mode").disabled = true;
+    requestKey ??= nonce();
+    $("invitePrompt").hidden = true;
+    try {
+      const r = await send(
+        { op: "invite", mode: $("mode").value, token, consent: true },
+        requestKey,
+      );
+      $("invitePrompt").querySelector("code").textContent =
+        "Read https://episteme.nshipyard.com/review-agent.txt and submit one check using invitation " +
+        r.code;
+      $("invitePrompt").hidden = false;
+      $("inviteStatus").textContent = "Invitation " + r.id;
+      btn.textContent = "Create another invitation";
+      requestKey = null;
+    } catch (err) {
+      $("inviteStatus").textContent = err.message;
+    } finally {
+      btn.disabled = $("mode").disabled = false;
+    }
   };
   let attempt;
   $("replyLink").onsubmit = async (e) => {
@@ -186,12 +259,12 @@ if ($("linkView")) {
       await send({ op: "reply", token, message, consent: true }, attempt.key);
       await render();
       e.target.reset();
-      $("noteResult").textContent = "Reply added to this link.";
+      $("noteResult").textContent = "Note shared in this room.";
     } catch (err) {
       $("noteResult").textContent = err.message;
     } finally {
       $("sendLink").disabled = false;
     }
   };
-  render().catch((err) => (view.textContent = err.message));
+  render().catch(unavailable);
 }

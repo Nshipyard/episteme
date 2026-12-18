@@ -242,7 +242,12 @@ if ($("search")) {
       needle.split(/\s+/).every((w) => s.toLowerCase().includes(w));
     document.querySelectorAll("[data-search]").forEach((el) => {
       el.hidden =
-        !!(reviewFilter.value && el.dataset.state !== reviewFilter.value) ||
+        !!(
+          reviewFilter.value &&
+          (reviewFilter.value === "human"
+            ? el.dataset.human !== "true"
+            : el.dataset.state !== reviewFilter.value)
+        ) ||
         !!(group && group !== el.dataset.group) ||
         !match(el.dataset.search);
       if (!el.hidden) count++;
@@ -302,6 +307,15 @@ if ($("task")) {
     document.querySelector('a[href="#response"]').onclick = () => {
       $("response").open = true;
     };
+    function reveal() {
+      if (["#response", "#versions"].includes(location.hash)) {
+        const detail = $(location.hash.slice(1));
+        detail.open = true;
+        detail.scrollIntoView();
+      }
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
     $("recorded-evidence").ontoggle = () => {
       if ($("recorded-evidence").open) {
         form.elements.exposure.value = "prior results seen";
