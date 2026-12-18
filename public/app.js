@@ -247,7 +247,8 @@ if ($("search")) {
           reviewFilter.value &&
           (reviewFilter.value === "human"
             ? el.dataset.human !== "true"
-            : el.dataset.state !== reviewFilter.value)
+            : el.dataset.state !== reviewFilter.value &&
+              el.dataset.finding !== reviewFilter.value)
         ) ||
         !!(group && group !== el.dataset.group) ||
         !match(el.dataset.search);
@@ -298,6 +299,28 @@ if ($("task")) {
   const form = $("reply");
   if (form) {
     store(form, b.id + ":reply");
+    const syncDisclosures = () => {
+      $("disclosures").open =
+        form.elements.kind.value !== "human" ||
+        form.elements.exposure.value === "prior results seen";
+    };
+    syncDisclosures();
+    form.elements.kind.addEventListener("change", syncDisclosures);
+    async function previewMath() {
+      const out = $("mathPreview");
+      const { typeset } = await import("./typeset.js");
+      out.textContent = form.elements.evidence.value;
+      out.hidden = !out.textContent.includes("$");
+      if (!out.hidden) typeset(out);
+    }
+    form.elements.evidence.addEventListener("input", previewMath);
+    form.addEventListener("reset", () =>
+      queueMicrotask(() => {
+        syncDisclosures();
+        previewMath();
+      }),
+    );
+    previewMath();
     function invalidate() {
       $("saveReport").hidden = true;
       current = null;
@@ -450,3 +473,8 @@ if (mainNav) {
     }
   });
 }
+
+if (document.querySelector("[data-math]"))
+  import("./typeset.js").then(({ typeset }) =>
+    document.querySelectorAll("[data-math]").forEach(typeset),
+  );

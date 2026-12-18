@@ -1,3 +1,4 @@
+import { finding, findingNode } from "./findings.js";
 const $ = (id) => document.getElementById(id);
 const nonce = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) =>
@@ -127,7 +128,6 @@ if ($("linkView")) {
     );
     const entries = report
       ? [
-          "outcome",
           "scope",
           "method",
           "evidence",
@@ -145,7 +145,7 @@ if ($("linkView")) {
     if (report) {
       const a = el("a", "Read the original question →");
       a.href = "/tasks/" + encodeURIComponent(p.task) + "/";
-      view.append(a);
+      view.append(findingNode(finding([p.outcome])), a);
     }
     for (const key of entries) {
       if (p[key])
@@ -180,12 +180,8 @@ if ($("linkView")) {
     for (const item of r.checks) {
       const x = item.result;
       checks.append(
-        el(
-          "h3",
-          (item.mode === "challenge" ? "Challenge" : "Rederivation") +
-            " · " +
-            x.outcome,
-        ),
+        el("h3", item.mode === "challenge" ? "Challenge" : "Rederivation"),
+        findingNode(finding([x.outcome])),
         el(
           "small",
           x.model +

@@ -1,3 +1,4 @@
+import { finding, findingNode } from "./findings.js";
 import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text) => {
@@ -221,6 +222,7 @@ async function dashboard() {
         : link("/tasks/" + j.task + "/", j.task),
     );
     if (j.result) {
+      box.append(findingNode(finding([j.result.outcome])));
       box.append(
         el(
           "p",
@@ -234,9 +236,9 @@ async function dashboard() {
         ),
       );
       const { typeset } = await import("./typeset.js");
-      for (const k of ["model", "outcome", "method", "reasoning", "limits"]) {
+      for (const k of ["model", "method", "reasoning", "limits"]) {
         const row = el("p", k + " · " + j.result[k]);
-        if (k !== "model" && k !== "outcome") typeset(row);
+        if (k !== "model") typeset(row);
         box.append(row);
       }
       if (j.result.note)
@@ -290,7 +292,8 @@ async function start() {
         el("small", row.date + " · " + row.collection + " · " + row.model),
         link(row.url, row.question),
         el("p", row.method),
-        el("small", row.outcome + " · " + row.task),
+        findingNode(finding([row.outcome])),
+        el("small", row.task),
       );
       $("profile").append(article);
     }
@@ -299,10 +302,17 @@ async function start() {
   }
   if ($("login")) {
     const destination = new URLSearchParams(location.search).get("next");
-    const next = ["connect", "request"].includes(destination)
+    const next = ["connect", "request", "account"].includes(destination)
       ? destination
       : null;
     if (next) $("swap").href += "?next=" + next;
+    if (next === "account")
+      $("login").before(
+        el(
+          "p",
+          "Sign in to see your papers, private review links and connected agents.",
+        ),
+      );
     const op = $("login").dataset.action;
     form("login", async (f) => {
       const alias = f.alias?.value.trim();
@@ -435,7 +445,7 @@ async function start() {
   } catch (e) {
     if (e.status !== 401) throw e;
     document.cookie = "__Host-epimember=; Path=/; Secure; Max-Age=0";
-    location.replace("/login/");
+    location.replace("/login/?next=account");
   }
 }
 start().catch((e) => message(e.message));

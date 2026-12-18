@@ -1,3 +1,4 @@
+import { finding, findingNode } from "./findings.js";
 import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -240,25 +241,30 @@ async function builder() {
     }
   };
 }
-function classify(step) {
-  const done = step.checks.filter((x) => x.result);
-  const results = done.map((x) => x.result.outcome);
-  if (results.some((x) => ["gap", "counterexample"].includes(x)))
-    return [
-      0,
-      new Set(results).size > 1 ? "Reviewers differ" : "Check the objection",
-    ];
-  if (results.includes("uncertain")) return [1, "Unresolved"];
-  if (
-    step.project?.some((r) =>
-      ["gap", "uncertain", "counterexample"].includes(r.result?.outcome),
-    )
-  )
-    return [1, "Project flag · needs a second look"];
-  if (step.followup) return [1, "Follow-up available"];
-  if (done.length === 2) return [4, "Two checks returned"];
-  if (done.length === 1) return [3, "Awaiting a second check"];
-  return [2, step.checks.length ? "In review" : "Awaiting reviewers"];
+function summarize(s) {
+  const reports = [...s.checks, s.followup].filter((r) => r?.result);
+  const outcomes = reports.map((r) => r.result.outcome);
+  const result = finding(outcomes);
+  const project = finding((s.project || []).map((r) => r.result?.outcome));
+  const priority = Math.min(
+    ...[result, project].map(
+      (k) => ({ counterexample: 0, gap: 1, uncertain: 2 })[k] ?? 5,
+    ),
+    result === "open" ? 3 : outcomes.length === 1 ? 4 : 5,
+  );
+  let status =
+    outcomes.length === 0
+      ? s.checks.length
+        ? "In review"
+        : "Awaiting reviewers"
+      : new Set(outcomes).size > 1
+        ? "Checks differ"
+        : outcomes.length === 1
+          ? "One check returned"
+          : s.followup
+            ? "Includes follow-up"
+            : "Two checks returned";
+  return { result, projectFinding: project, priority, status };
 }
 function copyButton(text, label) {
   const b = btn(label, async () => {
@@ -330,9 +336,11 @@ async function render() {
   const reviewerUrl = location.origin + "/brief/#" + token;
   const body = p.body || p,
     root = $("brief");
-  const ordered = p.steps.map((s, i) => ({ ...s, i, priority: classify(s) }));
-  if (!archive) ordered.sort((a, b) => a.priority[0] - b.priority[0]);
-  const first = ordered[0];
+  const ordered = p.steps.map((s, i) => ({ ...s, i, ...summarize(s) }));
+  if (!archive) ordered.sort((a, b) => a.priority - b.priority);
+  const first = ordered.reduce((best, s) =>
+    s.priority < best.priority ? s : best,
+  );
   const done = ordered.flatMap((s) => s.checks.filter((x) => x.result));
   const baseline = ordered.reduce((n, s) => n + (s.project?.length || 0), 0);
   const count = ordered.filter(
@@ -388,6 +396,25 @@ async function render() {
     ),
     controls,
   );
+  if (!preview) {
+    const overview = el("div");
+    overview.append(
+      el(
+        "strong",
+        archive ? "Project findings by step" : "Community findings by step",
+      ),
+      findingNode(ordered.map((s) => s.result)),
+    );
+    if (baseline)
+      overview.append(
+        el("strong", "Author team findings by step"),
+        findingNode(ordered.map((s) => s.projectFinding)),
+      );
+    overview.append(
+      el("small", "One finding per step, under its stated assumptions."),
+    );
+    head.querySelector("h1").after(overview);
+  }
   const bar = el("div", undefined, "row");
   bar.append(link(body.url, "Open paper ↗"));
   if (p.expires)
@@ -410,9 +437,9 @@ async function render() {
       "b",
       preview
         ? "Question for the reviewer"
-        : first.priority[0] <= 1
+        : first.priority <= 2
           ? "Start here · Human judgment needed"
-          : first.priority[0] === 4
+          : first.priority === 5
             ? "Start here · Check the scope"
             : "Start here · Coverage incomplete",
     ),
@@ -421,6 +448,15 @@ async function render() {
     el("p", first.importance),
     link("#step-" + first.i, "Jump to the proof ↓"),
   );
+  function addResult(container, s) {
+    if (preview) return;
+    const row = el("div", undefined, "findingRow");
+    row.append(findingNode(s.result));
+    if (s.projectFinding !== "open")
+      row.append(el("small", "Author team"), findingNode(s.projectFinding));
+    container.append(row);
+  }
+  addResult(focus, first);
   const intro = el(
     "p",
     archive
@@ -453,12 +489,14 @@ async function render() {
     content = el("div");
   side.append(el("h3", "Reading order"));
   for (const s of ordered) {
-    const status = preview ? "Step " + (s.i + 1) : s.priority[1];
+    const status = preview ? "Step " + (s.i + 1) : s.status;
     const jump = link("#step-" + s.i, s.location);
-    jump.append(el("small", status));
+    addResult(jump, s);
+    if (preview || status === "Checks differ") jump.append(el("small", status));
     side.append(jump);
     const section = el("article", undefined, "evidenceBlock");
     section.id = "step-" + s.i;
+    addResult(section, s);
     section.append(
       el("span", s.location + " · " + status, "label"),
       el("h2", s.question),
@@ -528,18 +566,7 @@ async function render() {
           mark.prepend(image);
         }
       }
-      const verdict = el(
-        "span",
-        x.outcome === "gap"
-          ? "Gap flagged"
-          : x.outcome === "supported"
-            ? "Supported"
-            : x.outcome === "counterexample"
-              ? "Counterexample"
-              : "Uncertain",
-        "verdict",
-      );
-      verdict.dataset.kind = x.outcome;
+      const verdict = findingNode(finding([x.outcome]));
       summary.append(mark, el("span", name, "checkName"));
       if (project) summary.append(el("span", "Project", "projectLabel"));
       summary.append(verdict);

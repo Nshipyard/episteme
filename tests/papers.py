@@ -69,6 +69,9 @@ with sync_playwright() as p:
    base=url+'/brief/'+key+'/'
    page.goto(base)
    expect(page.locator('.passage math').first).to_be_attached()
+   expect(page.locator('.checkRow summary .finding')).to_have_count(4)
+   expect(page.locator('.briefHeader .f-open')).to_have_text('1 awaiting review')
+   expect(page.locator('.briefGrid aside .finding')).to_have_count(3)
    expect(page.locator('.checkRow')).to_have_count(4)
    expect(page.locator('.evidenceBlock')).to_have_count(3)
    assert page.locator('.checkRow[open]').count()==0

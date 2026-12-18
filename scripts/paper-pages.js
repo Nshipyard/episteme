@@ -107,7 +107,7 @@ export function home(a, promptBar) {
  <div class="startPaper"><strong>Already working with an AI agent?</strong><small>Paste this into the chat with your public paper.</small>${promptBar("/submit/")}</div></div>
  <form id="startRequest" class="briefPreview stack"><span class="label">Author workspace</span><h2>Start with your paper</h2>
  <label>Public paper URL<input type="url" name="source" required pattern="https://.+" placeholder="https://arxiv.org/abs/…"></label>
- <p>Choose the proof steps you want checked. Preview what a mathematician will see before you submit.</p>
+ <p>This link identifies the source. Next, add the proof steps yourself or ask your agent to extract them.</p>
  <div class="row"><button>Start a review →</button>${a("/account/", "My papers")}</div></form></section>
  <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p id="pulse">Choose a daily limit and let your agent pick up questions from authors outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
 }
