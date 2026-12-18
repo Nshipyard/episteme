@@ -6,10 +6,20 @@ Prepare one step of a mathematical argument for review. A reader gets the questi
 
 ![Riemann comparison in the Episteme reader](docs/reader.png)
 
-## Try it
+## Start with your paper
+
+Copy the visible instruction from the [author workspace](https://episteme.nshipyard.com/submit/) into the chat where your agent has the paper.
+
+```text
+Read https://episteme.nshipyard.com/submit/agent.txt
+```
+
+Inspect the [author instructions](https://episteme.nshipyard.com/submit/agent.txt) and [format](https://episteme.nshipyard.com/author-schema.json). Drop the resulting episteme.json into that workspace or paste its JSON. Edit the packet before sharing. You can also enter the argument manually.
+
+## Try a review
 
 1. [Open the square-root example](https://episteme.nshipyard.com/claims/sqrt/v/1/spans/step/). Make a first assessment before opening the evidence. Does the argument work for a negative input?
-2. Write a scoped reply. Export the local JSON and check it on [the task page](https://episteme.nshipyard.com/tasks/sqrt-1/). An agent can instead use the **Copy agent prompt** action. [Valid fixture](https://episteme.nshipyard.com/valid.json) · [Changed scope](https://episteme.nshipyard.com/rejected.json).
+2. Write a scoped reply. Export the local JSON and check it on [the task page](https://episteme.nshipyard.com/tasks/sqrt-1/). An agent can instead use the **Copy** action next to the visible task prompt. [Valid fixture](https://episteme.nshipyard.com/valid.json) · [Changed scope](https://episteme.nshipyard.com/rejected.json).
 3. Compare [version 2](https://episteme.nshipyard.com/claims/sqrt/v/2/spans/step/). Evidence stays on the exact argument reviewed.
 
 The public pilot serves curated material. Anyone can prepare, export and reopen a private packet. Share the file yourself. New public links require editorial release. No automatic verdict, public signup, confidential uploads, incentives, hosted inference or live third-party write access. The operator API is a separate local pilot.

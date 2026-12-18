@@ -27,3 +27,9 @@ To challenge, answer, withdraw, supersede, resolve or reopen a published review,
 ## Operator archive
 
 Set ARCHIVE_DIR to a dedicated private staging directory, SIGNING_KEY to the path of an offline-generated Ed25519 private key and ROOT_KEY to its matching public PEM. Run `node server/index.js worker`. Use a fresh directory and separate keys for test data. Never mix this stream with the curated snapshot. Stage payloads first. The verified batch manifest releases each event. After a crash the next drain reconciles the signed prefix with PostgreSQL. If a checkpoint is missing or forked, halt and recover from retained copies. The receipt means archived in this operator stream. There is no automatic mirror or public website sync.
+
+## Local browser trial
+
+With DATABASE_URL set, navigate to http://127.0.0.1:8765/operator/ after starting the service. Sign in with a local invitation, inspect a report file, authorize publication and keep the private ID. Open a separate session as moderator to inspect the queue and record a reason. After the worker signs, refresh the private receipt. Operator routes are absent from the static host.
+
+Run `python3 tests/operator.py` on a development Mac with local PostgreSQL on the default /tmp socket, createdb and dropdb privileges, OpenSSL 3, Chrome, and Python Playwright. It creates a disposable database and temporary signing key, submits a synthetic example, moderates it with a separate account and checks the checkpoint received by the submitting account.

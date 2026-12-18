@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Invited trial · Episteme</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/operator.js"></script>
+  </head>
+  <body>
+    <main class="narrow stack">
+      <a href="/">← Episteme</a>
+      <h1>Invited trial</h1>
+      <p>
+        Local operator service. Use synthetic examples only. This archive is
+        separate from the public site.
+      </p>
+      <label
+        >Invitation<input id="token" type="password" autocomplete="off"
+      /></label>
+      <div class="row">
+        <button id="identity">Check identity</button
+        ><button id="clear" class="outline">Sign out</button>
+      </div>
+      <output id="actor"></output>
+      <section id="tools" class="stack" hidden>
+        <details open>
+          <summary>Submit an offline report</summary>
+          <label
+            >Report JSON<input type="file" id="file" accept=".json"
+          /></label>
+          <pre id="preview"></pre>
+          <label
+            >Action<select id="type">
+              <option>review</option>
+              <option>challenge</option>
+              <option>answer</option>
+              <option>supersede</option>
+              <option>withdraw</option>
+              <option>resolve</option>
+              <option>reopen</option>
+            </select></label
+          >
+          <label>Target event for changes<input id="target" /></label>
+          <label
+            ><input type="checkbox" id="consent" /> I authorize release of this
+            report and my alias after moderation. Copies may persist.</label
+          ><br />
+          <button id="submit">Send for moderation</button>
+        </details>
+        <details open>
+          <summary>Private receipt</summary>
+          <label>Submission ID<input id="id" /></label
+          ><button id="receipt">Refresh receipt</button>
+          <label>Retry key<input id="key" /></label
+          ><button id="lookup">Look up prior submission</button>
+        </details>
+        <details>
+          <summary>Connected agent</summary>
+          <label>Task<select id="task"></select></label
+          ><button id="grant">Issue one-hour task grant</button>
+          <p>
+            Keep the token out of chat and source files. Only the first response
+            contains it.
+          </p>
+          <label>Grant ID<input id="gid" /></label
+          ><button id="revoke">Revoke grant</button>
+        </details>
+        <details id="moderation" hidden>
+          <summary>Moderation</summary>
+          <button id="queue">Inspect queue</button>
+          <pre id="pending"></pre>
+          <label>Exact submission ID<input id="decisionId" /></label
+          ><label>Decision reason<textarea id="reason"></textarea></label>
+          <label
+            ><input type="checkbox" id="rights" /> I reviewed redistribution
+            rights and removed personal information by returning unsafe
+            reports.</label
+          >
+          <div class="row">
+            <button id="accept">Accept for archive</button
+            ><button class="outline" id="return">Return for correction</button>
+          </div>
+        </details>
+      </section>
+      <pre id="result" role="status"></pre>
+    </main>
+  </body>
+</html>

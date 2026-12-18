@@ -1,1 +1,47 @@
-{"url":"http://127.0.0.1:8765/submit/","viewport":{"width":390,"height":844},"steps":[{"fill":"#argument","value":"For every real x, sqrt(x²) = x."},{"fill":"#conclusion","value":"The result equals x."},{"fill":"#assumptions","value":"x is real"},{"fill":"#step","value":"Removing the square root."},{"fill":"#question","value":"What about negative x?"},{"click":"#preview"},{"text":"#previewTitle","expected":"What about negative x?"},{"text":"#previewScope","expected":"x is real"},{"visible":"#export","expected":true}]}
+{
+  "url": "http://127.0.0.1:8765/submit/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "click": "#manual"
+    },
+    {
+      "fill": "#argument",
+      "value": "For every real x, sqrt(x\u00b2) = x."
+    },
+    {
+      "fill": "#conclusion",
+      "value": "The result equals x."
+    },
+    {
+      "fill": "#assumptions",
+      "value": "x is real"
+    },
+    {
+      "fill": "#step",
+      "value": "Removing the square root."
+    },
+    {
+      "fill": "#question",
+      "value": "What about negative x?"
+    },
+    {
+      "click": "#preview"
+    },
+    {
+      "text": "#previewTitle",
+      "expected": "What about negative x?"
+    },
+    {
+      "text": "#previewScope",
+      "expected": "x is real"
+    },
+    {
+      "visible": "#export",
+      "expected": true
+    }
+  ]
+}

@@ -72,6 +72,21 @@ if (cmd) {
         }
         if (!["GET", "HEAD"].includes(req.method))
           return json(405, { error: "Read only" });
+        if (
+          process.env.DATABASE_URL &&
+          ["/operator/", "/operator.js"].includes(url.pathname)
+        ) {
+          const js = url.pathname === "/operator.js";
+          res.writeHead(200, {
+            "Cache-Control": "no-store",
+            "Content-Security-Policy":
+              "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "Content-Type": js ? "text/javascript" : "text/html; charset=utf-8",
+          });
+          return res.end(
+            fs.readFileSync(js ? "server/operator.js" : "server/operator.html"),
+          );
+        }
         let p = "dist" + url.pathname;
         if (
           fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() &&

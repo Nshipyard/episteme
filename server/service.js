@@ -44,6 +44,8 @@ export async function run(
     check(who, 401, "Sign in with a current invitation or grant");
     const owner = who.id;
     const execute = async () => {
+      if (action === "identity" && user)
+        return { alias: user.alias, moderator: user.moderator };
       if (action === "receipt") {
         const receipt = await one(
           "SELECT i.id,state,reason,received,checkpoint FROM intake i LEFT JOIN outbox o USING(id) WHERE i.id::text=$1 AND i.owner=$2 AND ($3::text IS NULL OR i.task=$3)",

@@ -53,45 +53,122 @@ document.querySelectorAll("[data-copy]").forEach(
       }
     }),
 );
+if ($("copyAgent")) {
+  const button = $("copyAgent");
+  let timer;
+  button.onclick = async () => {
+    const line = $("agentLine");
+    try {
+      await navigator.clipboard.writeText(line.textContent);
+      clearTimeout(timer);
+      button.textContent = "Copied";
+      timer = setTimeout(() => (button.textContent = "Copy"), 2200);
+    } catch {
+      const r = document.createRange();
+      r.selectNodeContents(line);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(r);
+      inform("Text selected. Use your device’s Copy action.");
+    }
+  };
+}
 const author = $("author");
 if (author) {
   store(author, "draft");
   author.onsubmit = (e) => e.preventDefault();
-  $("loadDraft").onchange = async (e) => {
+  const values = () => Object.fromEntries(new FormData(author));
+  const edited = () => Object.values(values()).some(Boolean);
+  const openEditor = () => {
+    $("editor").hidden = false;
+    $("editor").scrollIntoView({ block: "start" });
+  };
+  $("manual").onclick = () => {
+    openEditor();
+    $("argument").focus({ preventScroll: true });
+  };
+  if (edited()) {
+    $("editor").hidden = false;
+    $("manual").textContent = "Resume draft →";
+    render();
+  }
+  function parsePacket(text) {
+    $("parseIssue").textContent = "";
+    let v;
     try {
-      const f = e.target.files[0];
-      if (!f || f.size > 200000) throw Error();
-      const v = JSON.parse(await f.text());
-      const keys = Object.keys(values());
-      if (
-        v.version !== 1 ||
-        keys.some(
-          (k) => typeof v[k] !== "string" || v[k].length > $(k).maxLength,
-        )
-      )
-        throw Error();
-      if (
-        Object.values(values()).some(Boolean) &&
-        !confirm("Replace the local draft?")
-      )
-        return;
-      for (const k of keys) $(k).value = v[k];
-      author.dispatchEvent(new Event("input"));
-      render();
-      $("packet").focus();
+      v = JSON.parse(
+        text
+          .trim()
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/, ""),
+      );
     } catch {
-      inform("Choose an exported Episteme packet.");
+      throw Error(
+        "The JSON isn’t complete. Paste the entire object, including the braces.",
+      );
+    }
+    if (!v || v.version !== 1 || v.status !== "No review yet")
+      throw Error(
+        "Use the private author packet from this prompt. Reviewer reports belong on the task page.",
+      );
+    const keys = Object.keys(values());
+    for (const k of keys)
+      if (typeof v[k] !== "string" || v[k].length > $(k).maxLength)
+        throw Error(
+          "Check the " +
+            k +
+            " field. It needs text within " +
+            $(k).maxLength +
+            " characters.",
+        );
+    if (Object.keys(v).length !== keys.length + 2)
+      throw Error("Unexpected fields. Use the exact author schema.");
+    if (edited() && !confirm("Replace the local draft with this packet?"))
+      return;
+    for (const k of keys) $(k).value = v[k];
+    $("raw").value = "";
+    author.dispatchEvent(new Event("input"));
+    openEditor();
+    render();
+    $("packet").focus({ preventScroll: true });
+  }
+  async function load(f) {
+    try {
+      if (!f || f.size > 200000)
+        throw Error("Choose an Episteme JSON packet under 200 KB.");
+      parsePacket(await f.text());
+    } catch (err) {
+      $("parseIssue").textContent = err.message;
+    } finally {
+      $("loadDraft").value = "";
+    }
+  }
+  $("loadDraft").onchange = (e) => load(e.target.files[0]);
+  $("drop").ondragover = (e) => {
+    e.preventDefault();
+    $("drop").classList.add("drag");
+  };
+  $("drop").ondragleave = () => $("drop").classList.remove("drag");
+  $("drop").ondrop = (e) => {
+    e.preventDefault();
+    $("drop").classList.remove("drag");
+    load(e.dataTransfer.files[0]);
+  };
+  $("importText").onclick = () => {
+    try {
+      parsePacket($("raw").value);
+    } catch (err) {
+      $("parseIssue").textContent = err.message;
     }
   };
-  const values = () => Object.fromEntries(new FormData(author));
   function render() {
     const v = values();
     $("packet").hidden = false;
     $("previewTitle").textContent = v.question || "What needs checking?";
     $("previewScope").textContent = v.assumptions || "Assumptions unspecified";
-    $("previewBody").textContent = [v.argument, v.step, v.conclusion, v.source]
-      .filter(Boolean)
-      .join("\n\n");
+    for (const key of ["argument", "step", "conclusion", "source"])
+      $("preview" + key[0].toUpperCase() + key.slice(1)).textContent =
+        v[key] || "Unspecified";
     const missing = [
       "argument",
       "step",
@@ -140,6 +217,7 @@ if (author) {
       source: "",
     }).forEach(([k, v]) => ($(k).value = v));
     author.dispatchEvent(new Event("input"));
+    openEditor();
     render();
   };
 }
