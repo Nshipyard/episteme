@@ -66,7 +66,14 @@ function verify(body) {
   );
 }
 export const isPaperOp = (op) =>
-  ["stagePaper", "draftPaper", "readPaper", "notePaper", "pulse"].includes(op);
+  [
+    "stagePaper",
+    "draftPaper",
+    "previewPaper",
+    "readPaper",
+    "notePaper",
+    "pulse",
+  ].includes(op);
 export async function paperOp(b, one, many, ip) {
   const { op, body } = b;
   if (op === "pulse") {
@@ -107,13 +114,26 @@ export async function paperOp(b, one, many, ip) {
     };
   }
   fail(token(b.token), 404, "Missing or invalid link");
+  if (op === "previewPaper") {
+    // One-way derivative of the claim key grants read-only access until submission.
+    const row = await one(
+      "SELECT body,created+interval '24 hours' expires FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours'",
+      b.token,
+    );
+    fail(
+      row,
+      404,
+      "This draft preview expired or was submitted. Ask the author for the review link.",
+    );
+    return row;
+  }
   if (op === "draftPaper") {
     const row = await one(
       "SELECT body FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours'",
       hash(b.token),
     );
     fail(row, 404, "Draft expired or already submitted");
-    return row;
+    return { ...row, preview: hash(b.token) };
   }
   const paper = await one(
     "SELECT id,body,fingerprint,created,expires FROM papers WHERE reader=$1 AND expires>now() FOR UPDATE",
@@ -205,11 +225,15 @@ export async function manage(b, me, one, many) {
   await many("DELETE FROM papers WHERE expires<=now()");
   const fingerprint = hash(canonical(b.body));
   const prior = await one(
-    "SELECT reader,expires FROM papers WHERE owner=$1 AND fingerprint=$2",
+    "SELECT id,reader,expires FROM papers WHERE owner=$1 AND fingerprint=$2",
     me.id,
     fingerprint,
   );
-  if (prior) return prior;
+  if (prior) {
+    if (token(b.token))
+      await many("DELETE FROM paper_drafts WHERE token=$1", hash(b.token));
+    return prior;
+  }
   fail(
     (await one("SELECT count(*)::int n FROM papers WHERE owner=$1", me.id)).n <
       5,
@@ -228,7 +252,7 @@ export async function manage(b, me, one, many) {
     );
   }
   return one(
-    "INSERT INTO papers(owner,team,body,fingerprint,reader) VALUES($1,$2,$3,$4,$5) RETURNING reader,expires",
+    "INSERT INTO papers(owner,team,body,fingerprint,reader) VALUES($1,$2,$3,$4,$5) RETURNING id,reader,expires",
     me.id,
     team,
     b.body,

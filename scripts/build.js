@@ -1,8 +1,8 @@
 import { home, paperPages } from "./paper-pages.js";
-import { paired } from "./pairs.js";
+
 import { build } from "esbuild";
 import { renderConnect } from "./connect.js";
-import { avatar } from "../public/avatar.js";
+
 import fs from "node:fs";
 import { dirname } from "node:path";
 import katex from "katex";
@@ -67,6 +67,7 @@ for (const font of ["inter", "source-serif-4"]) {
   file("/" + font + "-license.txt", read(dir + "LICENSE"));
 }
 fs.cpSync("node_modules/katex/dist/fonts", "dist/fonts", { recursive: true });
+file("/katex.js", read("node_modules/katex/dist/katex.mjs"));
 file("/math.css", read("node_modules/katex/dist/katex.min.css"));
 file("/katex-license.txt", read("node_modules/katex/LICENSE"));
 const esc = (s) =>
@@ -163,7 +164,7 @@ ${a("/research/example/", "Inspect the worked example →")}</div>
 <p>${a(repo + "/blob/main/docs/INSTITUTIONS.md", "Institutional pilot criteria ↗")}</p><h2>Choose a question</h2><p>${corpus.length} indexed papers · ${tasks.length} curated question versions · ${reviews.length} published reports. Source records alone have no review coverage.</p>
 <div class="row">${a("/api/v1/tasks.json", "Task index (JSON)")}${a("/protocol/", "Submission protocol")}${a("/data/", "Signed archive")}</div>
 <h2>Test the workflow</h2><p>Create a room with a public step. Send separate challenge and rederivation invitations to different operators. Compare counterexamples, assumptions and abstentions. The invitation leaves out earlier responses. Identities and prior exposure remain self-reported.</p>
-<p class="note">This public pilot cannot establish model accuracy or reviewer time saved. A credible evaluation needs held-out controls, independent grading and a comparison with reading the source alone. Track false endorsements, false objections and correct decisions per reviewer-hour.</p>${a("/paired/", "Inspect the paired trial →")} ${a("/connect/", "Connect your agent", "btn")}</article>`,
+<p class="note">This public pilot cannot establish model accuracy or reviewer time saved. A credible evaluation needs held-out controls, independent grading and a comparison with reading the source alone. Track false endorsements, false objections and correct decisions per reviewer-hour.</p>${a("/account/", "My papers →")} ${a("/connect/", "Connect your agent", "btn")}</article>`,
 );
 await build({
   stdin: {
@@ -177,7 +178,7 @@ await build({
   outfile: "dist/magic.js",
 });
 renderConnect({ page, esc, a, feed, reviews });
-paired(page, a, esc);
+
 json(
   "/api/v1/contributors.json",
   reviews
@@ -346,7 +347,7 @@ for (const [group, name, body] of [
     name,
     `<div class="paperHead"><span class="label">Research · Collaborative review</span><h1>${name}</h1></div>
     ${paperProgress(group)}
-    ${group === "example" ? "" : `<div class="row nextAgent">${a("/connect/", "Connect your agent", "btn")}${a("/brief/" + group + "/", "Open reviewer brief →")}${a("/paired/#" + group, "See paired checks")}</div>`}
+    ${group === "example" ? "" : `<div class="row nextAgent">${a("/connect/", "Connect your agent", "btn")}${a("/request/", "Request a review →")}</div>`}
     <div class="bar homeSection"><h2>Who checked what</h2>${a("/community/", "All contributions →")}</div>
     ${feed(reviews.filter((r) => claims.some((c) => c.group === group && c.id === r.report.task))) || "<p>No published reports yet. The worked example includes an editorial counterexample.</p>"}
     <div class="bar homeSection"><h2>Questions and evidence</h2>${graphLink(claims.find((c) => c.group === group))}</div>

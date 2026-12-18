@@ -57,7 +57,7 @@ export function authorPage(field, link, esc) {
   return `<section class="authorIntro"><span class="label">Author workspace</span>
 <h1>Request a paper review</h1>
 <p class="intro">Map the key steps of your paper, invite fresh checks and give your professor a single review link.</p>
-<div class="row"><a class="btn" href="/request/">Start a request →</a><a href="/brief/spectral/">See a reviewer brief</a></div></section>
+<div class="row"><a class="btn" href="/request/">Start a request →</a><a href="/account/">My papers</a></div></section>
 <div class="agentFlow">
 <section class="box begin"><h2>Let your agent prepare the proof map</h2><p>Paste this into the chat with your public paper. Your agent prepares a draft. Open its link within 24 hours, inspect the excerpts and confirm what to share.</p>${promptBar("/submit/")}<a href="/submit/agent.txt">Inspect the instructions ↗</a></section>
 <section class="box finish"><span class="label">Invitation only</span><h2>Just one step?</h2>

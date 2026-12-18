@@ -34,8 +34,20 @@ test(
       "#",
     )[1];
     assert.deepEqual((await run("draftPaper", {}, { token })).body, body);
+    const { preview } = await run("draftPaper", {}, { token });
+    assert.notEqual(preview, token);
+    assert.deepEqual(
+      (await run("previewPaper", {}, { token: preview })).body,
+      body,
+    );
+    await assert.rejects(run("draftPaper", {}, { token: preview }), {
+      status: 404,
+    });
     const { reader } = await run("requestPaper", owner, { ...req, token });
     await assert.rejects(run("draftPaper", {}, { token }), { status: 404 });
+    await assert.rejects(run("previewPaper", {}, { token: preview }), {
+      status: 404,
+    });
     assert.equal((await run("requestPaper", owner, req)).reader, reader);
     async function pair(account, name, team = name, community = true) {
       const { code } = await run("connect", account, {

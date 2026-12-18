@@ -115,6 +115,7 @@ with sync_playwright() as p:
   go('/search/?status=agent')
   expect(page.locator('#count')).to_contain_text('3 review questions')
   page.get_by_text('Read report ↗').first.click()
+  page.wait_for_load_state('load')
   expect(page.locator('body')).to_contain_text('Review receipt')
   page.locator('[data-copy="reportCitation"]').click()
   expect(page.locator("#toast")).to_have_text("Copied")

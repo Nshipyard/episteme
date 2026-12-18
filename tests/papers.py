@@ -10,10 +10,12 @@ def network(route):
  op=data['op']
  if op=='pulse': return route.fulfill(json=dict(steps=0))
  if op=='me': return route.fulfill(json=dict(alias='Test',team='author'))
- if op=='draftPaper': return route.fulfill(json=dict(body=body))
+ if op=='draftPaper': return route.fulfill(json=dict(body=body,preview='d'*64))
+ if op=='previewPaper': return route.fulfill(json=dict(body=body))
+ if op=='myPapers': return route.fulfill(json=dict(papers=[dict(id='mine',reader=token)]))
  if op=='requestPaper':
   assert data['consent'] and data['body']==body and data['team']=='author'
-  return route.fulfill(json=dict(reader=token))
+  return route.fulfill(json=dict(id='mine',reader=token))
  if op=='notePaper': notes.append(dict(created='2026-12-18',note=data['note']))
  assert op in ['readPaper','notePaper'] and data['token']==token
  route.fulfill(json=dict(body=body,expires='2027-01-01',steps=[dict(step,checks=[],notes=notes)]))
@@ -26,25 +28,32 @@ with sync_playwright() as p:
   page.context.grant_permissions(['clipboard-read','clipboard-write'])
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.route('**/api/network',network)
+  page.context.route('**/api/network',network)
   page.goto(url+'/')
-  page.click('[data-switch=riemann]')
-  expect(page.locator('[data-preview=riemann]')).to_be_visible()
-  for key in ['riemann','spectral']:
-   page.goto(url+'/brief/'+key+'/')
-   expect(page.locator('.checkRow')).to_have_count(4)
-   page.evaluate('document.fonts.ready')
-   page.screenshot(path=f'/tmp/brief-{key}{width}.png')
-   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
-   expect(page.locator('.checkRow[open]')).to_have_count(4)
+  page.fill('#startRequest input',body['url'])
+  page.click('#startRequest button')
+  expect(page.locator('#paperForm input[name=url]')).to_have_value(body['url'])
+  page.goto(url+'/paired/#riemann')
+  expect(page.locator('#paperForm')).to_be_visible()
   page.goto(url+'/request/#'+'a'*64)
+  expect(page.locator('input[name=title]')).to_have_value(body['title'])
+  with page.expect_popup() as opened: page.click('#previewTop')
+  preview=opened.value
+  expect(preview.locator('.focusCard')).to_contain_text(step['question'])
+  assert 'preview-' in preview.url and 'a'*64 not in preview.url
+  preview.close()
   page.check('#permission')
   page.click('#sendPaper')
   expect(page.locator('.focusCard')).to_contain_text(step['question'])
   page.get_by_text('Copy request to professor',exact=True).click()
   clip=page.evaluate('navigator.clipboard.readText()')
   assert step['question'] in clip and '/brief/#'+token in clip
+  assert page.url.endswith('/paper/#mine')
+  assert not page.locator('textarea').count()
+  page.get_by_text('Open mathematician view →').click()
+  expect(page.locator('.focusCard')).to_contain_text(step['question'])
+  assert not page.get_by_text('Copy request to professor').count()
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.locator('.focusCard a').click()
   assert page.url.endswith(token)
   page.get_by_text('Leave a note for the author').click()
@@ -53,6 +62,34 @@ with sync_playwright() as p:
   expect(page.get_by_text('Add the domain',exact=True)).to_be_visible()
   page.reload()
   expect(page.get_by_text('Add the domain',exact=True)).to_be_visible()
+  page.get_by_text('Share step',exact=True).click()
+  shared=page.evaluate('navigator.clipboard.readText()')
+  assert shared==url+'/brief/#'+token+'/step-0'
+  page.get_by_text('Copy to agent',exact=True).click()
+  prompt=page.evaluate('navigator.clipboard.readText()')
+  assert step['argument'] in prompt and token not in prompt and 'Add the domain' not in prompt
+  page.goto(shared)
+  expect(page.locator('#step-0')).to_be_visible()
+  for key in ['spectral','riemann']:
+   base=url+'/brief/'+key+'/'
+   page.goto(base)
+   expect(page.locator('.passage math').first).to_be_attached()
+   expect(page.locator('.checkRow')).to_have_count(4)
+   expect(page.locator('.evidenceBlock')).to_have_count(3)
+   page.locator('.checkRow>summary').nth(1).click()
+   expect(page.locator('.reasoning math').first).to_be_attached()
+   page.evaluate('document.fonts.ready')
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   page.get_by_text('Copy to agent',exact=True).first.click()
+   prompt=page.evaluate('navigator.clipboard.readText()')
+   assert 'Proof passage' in prompt and 'Cobalt' not in prompt and 'Jade' not in prompt
+   page.get_by_text('Share step',exact=True).nth(1).click()
+   shared=page.evaluate('navigator.clipboard.readText()')
+   assert shared==base+'#step-1'
+   page.goto(shared)
+   expect(page.locator('#step-1 h2')).to_be_in_viewport()
+   page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+   expect(page.locator('.checkRow[open]')).to_have_count(4)
   assert not errors,errors
   print(width,'paper flow passed')
   page.close()

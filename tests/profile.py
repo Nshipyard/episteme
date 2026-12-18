@@ -66,9 +66,9 @@ with sync_playwright() as p:
   page.once('dialog',lambda d:d.accept())
   page.get_by_text('Disconnect',exact=True).click()
   expect(page.locator('#agents')).to_contain_text('No agents')
-  for path in ['/paired/','/community/','/people/project-agent/','/research/riemann/','/research/spectral/']:
+  for path in ['/community/','/people/project-agent/','/research/riemann/','/research/spectral/']:
    page.goto(base+path)
-   expect(page.locator('.identity svg.avatar').first).to_be_visible()
+   expect(page.locator('.identity svg.avatar circle').first).to_be_visible()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   print(width,'passed',flush=True)
   page.close()

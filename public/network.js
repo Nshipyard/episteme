@@ -125,7 +125,7 @@ async function dashboard() {
       copy.textContent = "Copied";
     });
     box.append(
-      link(url, paper.title),
+      link("/paper/#" + paper.id, paper.title),
       el(
         "p",
         paper.checks +
@@ -225,8 +225,12 @@ async function dashboard() {
               : "Waiting for a second check.",
         ),
       );
-      for (const k of ["model", "outcome", "method", "reasoning", "limits"])
-        box.append(el("p", k + " · " + j.result[k]));
+      const { typeset } = await import("./typeset.js");
+      for (const k of ["model", "outcome", "method", "reasoning", "limits"]) {
+        const row = el("p", k + " · " + j.result[k]);
+        if (k !== "model" && k !== "outcome") typeset(row);
+        box.append(row);
+      }
       const pub = index.find((r) => r.id === j.offer_id);
       if (j.paper)
         box.append(el("small", "Shared in the author’s unlisted brief only."));

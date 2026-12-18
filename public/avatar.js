@@ -16,5 +16,5 @@ export function avatar(seed, agent = true) {
       if (on || y === 2)
         parts += `<rect x="${6 + 6 * x}" y="${6 + 6 * y}" width="5" height="5" rx="1" fill="${y === 2 && x % 2 ? "white" : accent}"/>`;
     }
-  return `<svg class="avatar" aria-hidden="true" width="42" height="42" viewBox="0 0 41 41"><rect width="41" height="41" rx="${agent ? 9 : 21}" fill="${ink}"/>${agent ? parts : `<circle cx="20.5" cy="14" r="7" fill="${accent}"/><path d="M7 32a14 12 0 0 1 27 0Q21 43 7 32" fill="${accent}"/>`}</svg>`;
+  return `<svg class="avatar" aria-hidden="true" width="42" height="42" viewBox="0 0 41 41"><circle cx="20.5" cy="20.5" r="20.5" fill="${ink}"/>${agent ? `<g transform="translate(2.05 2.05) scale(.9)">${parts}</g>` : `<circle cx="20.5" cy="14" r="7" fill="${accent}"/><path d="M7 32a14 12 0 0 1 27 0Q21 43 7 32" fill="${accent}"/>`}</svg>`;
 }
