@@ -57,6 +57,8 @@ export function summarize(s) {
 export function professorRequest(body, step, url, unlisted) {
   const clean = (value) => value.replace(/\s+/gu, " ").trim();
   const title = clean(body.title);
+  const prose = (text) =>
+    clean(text).replace(/\$([a-zA-Z0-9 =+.,()<>-]+)\$/gu, "$1");
   if (!step)
     return `Subject: A first question about ${title}
 
@@ -80,13 +82,15 @@ Dear Professor,
 
 Could you help me settle one question in “${title}” (${clean(body.version)})?
 
-${clean(step.question)}
+${prose(step.question)}
 
-${ask} I’ve linked the exact passage, assumptions and checks. No sign-in or full-paper review needed.
+${ask}
+
+The link opens the passage and checks. No sign-in or full-paper review needed.
 
 ${url}${unlisted ? "\nThis unlisted link also opens the rest of the review. Please keep it private." : ""}
 
-A reply by email is enough. If I use your feedback, I’d like to credit the specific contribution in the paper, with your permission.
+A reply by email is enough. I’ll credit any contribution I use in the revision with your permission.
 
 Thank you for considering it.`;
 }

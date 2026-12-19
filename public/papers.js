@@ -483,7 +483,7 @@ async function render(previous) {
     head.append(
       el(
         "p",
-        "The author’s agents selected and checked these steps. Outside reviews are counted separately.",
+        "Author-run AI review · Findings apply to the listed steps only.",
         "authorNotice",
       ),
     );
@@ -530,24 +530,19 @@ async function render(previous) {
     }
     if (ordered.length) {
       head.append(totals);
-      const gaps = ordered.filter((s) => s.result === "gap").length;
-      const mixed = ordered.filter((s) => s.mixed).length;
-      if (gaps || mixed)
-        head.append(
-          el(
-            "strong",
-            [
-              gaps && (gaps === 1 ? "1 possible gap" : gaps + " possible gaps"),
-              mixed &&
-                (mixed === 1
-                  ? "Different findings on 1 step"
-                  : "Different findings on " + mixed + " steps"),
-            ]
-              .filter(Boolean)
-              .join(" · "),
-            "f-gap",
-          ),
+      if (first.priority < 4) {
+        const focus = el("div", undefined, "scopeLine");
+        const lead =
+          first.result === "counterexample"
+            ? "Check the counterexample"
+            : first.result === "gap"
+              ? "Inspect the possible gap"
+              : "Start here";
+        focus.append(
+          link(anchor("step-" + first.i), lead + " · " + first.location + " →"),
         );
+        head.append(focus);
+      }
     }
     if (local) {
       const outside = ordered.filter((s) => s.communityCount).length;
@@ -557,23 +552,21 @@ async function render(previous) {
       );
       head.append(
         el(
-          "strong",
+          "small",
           "Outside checks on " +
             outside +
             " of " +
             ordered.length +
-            " steps. Findings apply only to the listed questions.",
+            " steps" +
+            (merged
+              ? " · " +
+                merged +
+                (merged === 1 ? " merged question" : " merged questions") +
+                " without separate findings"
+              : ""),
+          "scopeLine",
         ),
       );
-      if (merged)
-        head.append(
-          el(
-            "small",
-            merged +
-              " merged questions have no separate verdict. See the related questions under each step.",
-            "scopeLine",
-          ),
-        );
     }
     const flagged = (p.coverage || []).flatMap((round) =>
       (round.decisions || [])
