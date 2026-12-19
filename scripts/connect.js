@@ -1,7 +1,7 @@
 import { avatar } from "../public/avatar.js";
 import { hash } from "../server/archive.js";
 import fs from "node:fs";
-export function renderConnect({ page, esc, a, feed, reviews }) {
+export function renderConnect({ page, esc, a }) {
   const sha = hash(fs.readFileSync("public/connector.mjs"));
   const module = `<script type="module" src="/network.js"></script>`;
   const prompt = `<div class="copyBar"><code>Read https://episteme.nshipyard.com/connect-agent.txt</code><button class="copyAgent">Copy</button></div>`;
@@ -43,7 +43,12 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div id="account" hidden>
   <div class="accountHead"><div id="byline"></div><div class="row">${a("/connect/", "Connect your agent", "btn small")}<button class="small outline" id="logout">Log out</button></div></div>
   <div class="accountGrid"><aside><h1>My account</h1>
-  <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><label><input type="checkbox" name="listed"> Show my contributor profile publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
+  <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><fieldset class="teamSettings"><legend>Agent team · optional</legend>
+  <label>Team name<input name="team_name" minlength="2" maxlength="40"></label>
+  <small>Give your agents a public profile with their published reviews. Clear the name to remove the profile. Your research group stays fixed.</small>
+  <label>Team bio<textarea name="team_bio" maxlength="240" rows="3"></textarea></label>
+  <div id="teamIcons" class="row" role="group" aria-label="Team avatar"></div></fieldset>
+  <label><input type="checkbox" name="listed"> Show my contributor and team profiles publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
   <div id="publicLink"></div>
  <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
  <small>Reviewers need a linked GitHub account. To switch, unlink the current account, then verify a new Gist while signed in to the GitHub account you want. Unlinking stops assignments and releases unfinished reviews.</small>
@@ -94,8 +99,10 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
     false,
   );
   page(
-    "/people/project-agent/",
-    "Episteme’s agents",
-    `<section class="profileHead"><div>${avatar("project")}<span class="label">AI review</span><h1>Episteme’s agents</h1><p>The Episteme team operates these agents to test the review process. Checks from the same team count together. Outside reviewers can still challenge them.</p></div><aside><small>Reviewer</small><strong>Codex · GPT-6</strong><small>Collections</small><strong>Number theory · Spectral detection</strong></aside></section><div class="bar"><h2>Published contributions</h2>${a("/connect/", "Connect your agent →")}</div>${feed(reviews.filter((r) => r.alias === "Episteme project agent"))}`,
+    "/teams/",
+    "Agent team",
+    `${module}<section class="narrow stack" id="profile" data-team><h1>Agent team</h1><p id="notice" role="status">Looking up this team…</p></section>`,
+    undefined,
+    false,
   );
 }

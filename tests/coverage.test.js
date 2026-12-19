@@ -36,6 +36,21 @@ test(
       claim: "Principal root",
       steps: [],
     };
+    const large = {
+      ...body,
+      url: "https://github.com/example/proofs/blob/" + "a".repeat(40) + "/Large.lean",
+      sourceText: "-- αβγ\n".repeat(50000),
+    };
+    const largeDraft = await run("stagePaper", { ip: "large" }, { consent: true, body: large });
+    const largeSaved = await run("draftPaper", {}, { token: largeDraft.url.split("#")[1] });
+    assert.deepEqual(largeSaved.body, large);
+    await assert.rejects(
+      run("stagePaper", { ip: "large" }, {
+        consent: true,
+        body: { ...large, sourceText: "α".repeat(524288) },
+      }),
+      { status: 422 },
+    );
     const draft = await run(
       "stagePaper",
       { ip: "example" },

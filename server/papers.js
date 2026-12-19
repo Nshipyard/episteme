@@ -1,3 +1,8 @@
+import { erdosRecord } from "../public/erdos.js";
+import { issueStatus } from "./submission-issues.js";
+import { people } from "../public/bibliography.js";
+import { decisions } from "./editorial.js";
+import { draftLimit } from "../public/proof-source.js";
 import { finding } from "../public/findings.js";
 import { validateCheck } from "./check.js";
 import { boardRoles, recordRole } from "./coverage.js";
@@ -49,8 +54,15 @@ export const paperSchema = record({
 export const sourceSchema = record({
   ...paperSchema.properties,
   steps: { type: "array", maxItems: 0 },
-  sourceText: { ...str(43000), minLength: 80 },
+  sourceText: { ...str(draftLimit), minLength: 80 },
 });
+// Optional for drafts and published records created before bylines.
+for (const schema of [paperSchema, sourceSchema])
+  Object.assign(schema.properties, {
+    authors:str(2000), abstract:str(5000), pdf:str(1000),
+    publicationDate:{...str(10),pattern:"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    previous:{...str(36),pattern:"^[a-f0-9-]{36}$"},
+  });
 const validate = new Ajv().compile({ oneOf: [paperSchema, sourceSchema] });
 const fail = (ok, status, message) => {
   if (!ok) throw Object.assign(Error(message), { status });
@@ -59,10 +71,26 @@ const secret = () => randomBytes(32).toString("hex");
 const token = (x) => typeof x === "string" && /^[a-f0-9]{64}$/.test(x);
 function verify(body) {
   fail(
-    validate(body) && Buffer.byteLength(JSON.stringify(body)) <= 48000,
+    validate(body) && Buffer.byteLength(JSON.stringify(body)) <= (body.sourceText ? draftLimit : 48000),
     422,
-    "Include the source passage (at least 80 characters) or complete each step. Keep the draft below 48 KB.",
+    "Include the source passage (at least 80 characters) or complete each step. Source drafts allow 1 MiB of JSON and manual steps allow 48 KB.",
   );
+  const proof = erdosRecord(body.url);
+  if (proof && body.sourceText && hash(body.sourceText) === proof.digest) {
+    fail(body.version === proof.version && body.authors === proof.credit &&
+      !body.title.includes(proof.file.slice(0,-5)),422,
+      "Check the pinned commit, credited contributors and descriptive title against " + proof.result);
+  }
+  try { people(body.authors); } catch(e) { fail(false,422,e.message); }
+  if(body.publicationDate) {
+    const d=new Date(body.publicationDate);
+    fail(Number.isFinite(+d)&&d.toISOString().startsWith(body.publicationDate),422,"Invalid publication date.");
+  }
+  if(body.pdf) {
+    let pdf;
+    try { pdf=new URL(body.pdf); } catch {}
+    fail(pdf?.protocol==="https:" && !pdf.username && !pdf.password && !pdf.search && pdf.hostname.includes("."),422,"Use a permanent public HTTPS manuscript link.");
+  }
   let url;
   try {
     url = new URL(body.url);
@@ -118,12 +146,12 @@ export const isPaperOp = (op) =>
 export async function paperOp(b, one, many, ip) {
   const { op, body } = b;
   if (op === "publicPapers") {
-    const papers = await many(`SELECT id AS "publicId", body->>'title' title, body->>'version' version, published_at,
+    const papers = await many(`SELECT id AS "publicId", body->>'title' title, body->>'version' version, body->>'authors' authors, body->>'url' url, body->>'previous' previous, published_at,
       jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
       (SELECT count(*)::int FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive') AND task NOT LIKE '%/project/%') checks
       ,ARRAY(SELECT jsonb_path_query_array(pair,'$[*].result.outcome') FROM jsonb_array_elements(board->'local') pair) AS local,
       (SELECT jsonb_agg(jsonb_build_array(split_part(a.task,'/',2),a.result->>'outcome')) FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive','followup')) AS reports
-      FROM papers p WHERE published_at IS NOT NULL ORDER BY published_at DESC`);
+      FROM papers p WHERE published_at IS NOT NULL AND delisted_at IS NULL ORDER BY published_at DESC`);
     return {papers:papers.map(({local,reports,...p})=>({...p,findings:Array.from({length:p.steps},(_,i)=>finding([...(local[i]||[]),...(reports||[]).filter(([step])=>Number(step)===i).map(([,outcome])=>outcome)]))}))};
   }
   if (op === "pulse") {
@@ -211,6 +239,7 @@ export async function paperOp(b, one, many, ip) {
   const checks = await many(
     `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state, CASE WHEN a.task LIKE '%/project/%' THEN agent.name END project_name,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.id END profile_id,
+ CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.team_name END team_name,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_id END github_id,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_login END github_login
  FROM assignments a JOIN contributors c ON c.id=a.member JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
@@ -244,7 +273,14 @@ export async function paperOp(b, one, many, ip) {
   }
   return {
     ...out,
-    ...(paper.published_at ? {publicId:id} : {}),
+    ...(paper.published_at ? {publicId:id, issue:await issueStatus(id,one), editorial:await decisions(id,one,many),
+      revisions:await many(`WITH RECURSIVE history AS (
+        SELECT id,body->>'previous' parent FROM papers WHERE id=$1
+        UNION SELECT p.id,p.body->>'previous' FROM papers p JOIN history h ON p.id::text=h.parent WHERE p.published_at IS NOT NULL
+      ), family AS (
+        SELECT id FROM history UNION SELECT p.id FROM papers p JOIN family f ON p.body->>'previous'=f.id::text WHERE p.published_at IS NOT NULL
+      ) SELECT p.id,p.published_at,p.body->>'version' AS version FROM papers p JOIN family f USING(id) ORDER BY published_at`,id)
+    } : {}),
     group: published.get(paper.fingerprint),
     coverage,
     steps: (board?.steps || paper.body.steps).map((step, i) => ({
@@ -329,6 +365,7 @@ export async function manage(b, me, one, many, firstPass) {
     return { round: p.board.rounds.length };
   }
   verify(b.body);
+  if(b.body.previous) fail(await one("SELECT id FROM papers WHERE id::text=$1 AND owner=$2 AND published_at IS NOT NULL AND body->>'version'<>$3",b.body.previous,me.id,b.body.version),422,"Choose your own public predecessor and give this revision a different version.");
   fail(
     b.consent === true && typeof b.team === "string" && b.team.length <= 40,
     422,
@@ -418,7 +455,7 @@ export async function paperTasks(a, many, coverage = false, publicId = null) {
         a.member,
       )
     : await many(
-        `SELECT p.id,p.body,p.fingerprint,p.board FROM papers p WHERE owner<>$1 AND team<>$2 AND expires>now()
+        `SELECT p.id,p.body,p.fingerprint,p.board FROM papers p WHERE delisted_at IS NULL AND owner<>$1 AND team<>$2 AND expires>now()
          AND (($4::text IS NULL AND published_at IS NULL) OR (published_at IS NOT NULL AND id::text=$4))
          AND NOT EXISTS(SELECT 1 FROM papers other WHERE other.expires>now() AND other.body->>'url'=p.body->>'url' AND (other.owner=$1 OR other.team=$2 OR other.author_github=$3 OR other.owner IN (SELECT id FROM contributors WHERE github_id=$3)))
          AND ($3::bigint IS NULL OR NOT EXISTS (SELECT 1 FROM assignments x WHERE x.paper=p.id AND x.operator_github=$3 AND x.member<>$1))

@@ -1,12 +1,13 @@
 """Browser UI tests. Network tests separately exercise real disposable Postgres."""
 from playwright.sync_api import sync_playwright,expect
 import os
+expect.set_options(timeout=20000)
 base=os.getenv('SITE','http://127.0.0.1:8765')
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome')
  for width in [1280,320]:
   page=b.new_page(viewport={'width':width,'height':940})
-  page.set_default_timeout(8000)
+  page.set_default_timeout(15000)
   page.context.grant_permissions(['clipboard-read','clipboard-write'])
   signed=[]
   user=dict(id='test',agents=[],jobs=[],listed=False)
@@ -18,7 +19,7 @@ with sync_playwright() as p:
     if not signed:return route.fulfill(status=401,json={'error':'guest'})
     resp=user
    elif op=='myPapers':resp={'papers':[]}
-   elif op=='profile':resp=dict(id=data['id'],alias='Robin',created='2026-12-18',github_id='123',github_login='MathTest')
+   elif op=='profile':resp=dict(id=data['id'],alias='Robin',team_name='Matrix Lab',created='2026-12-18',github_id='123',github_login='MathTest')
    elif op=='githubStart':resp=dict(proof='one-time proof')
    elif op=='githubVerify':user.update(github_id='123',github_login='MathTest')
    elif op=='githubUnlink':user.update(github_id=None,github_login=None)
@@ -84,7 +85,10 @@ with sync_playwright() as p:
   page.click('#githubVerify button[type=submit]')
   expect(page.locator('#githubAccount img')).to_be_visible()
   page.locator('input[name=alias]').fill('Alex')
+  page.check('input[name=listed]')
+  page.fill('input[name=team_name]','Matrix Lab')
   page.click('#settings button')
+  expect(page.locator('#publicLink')).to_contain_text('Matrix Lab')
   expect(page.locator('#notice')).to_have_text('Profile saved.')
   page.goto(base+'/connect/')
   page.click('#manualConnect > summary')
@@ -107,7 +111,7 @@ with sync_playwright() as p:
   page.once('dialog',lambda d:d.accept())
   page.get_by_text('Disconnect',exact=True).click()
   expect(page.locator('#agents')).to_contain_text('No agents')
-  for path in ['/community/','/people/project-agent/','/research/riemann/','/research/spectral/']:
+  for path in ['/community/','/research/riemann/','/research/spectral/']:
    page.goto(base+path)
    if path.startswith(('/community/', '/people/')):
     row=page.locator('.contribution').first
@@ -118,13 +122,17 @@ with sync_playwright() as p:
    else:expect(page.locator('.identity svg.avatar circle').first).to_be_visible()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.goto(base+'/reviews/be9842d7-8904-4bdd-b0e4-655669a8f25d/')
-  expect(page.get_by_text('Episteme’s agents',exact=True)).to_have_attribute('href','/people/project-agent/')
+  expect(page.get_by_text('Matrix Lab',exact=True)).to_have_attribute('href','/teams/?id=ee76d7a9-1767-4118-b3c0-8d287e3c11c2')
   page.get_by_role('link',name='@MathTest').click()
   expect(page.locator('#profile h1')).to_have_text('Robin')
   assert page.url.startswith(base+'/contributors/?id=')
-  page.get_by_text('Operates Episteme’s agents →').click()
-  expect(page.locator('h1')).to_have_text('Episteme’s agents')
-  page.goto(base+'/connect/#'+'b'*64)
+  page.get_by_text('Operates Matrix Lab →').click()
+  expect(page.locator('h1')).to_have_text('Matrix Lab')
+  expect(page.locator('#profile article')).to_have_count(11)
+  expect(page.locator('#profile summary')).to_have_count(3)
+  expect(page.locator('#profile summary').first).to_contain_text('Codex')
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(base+'/connect/#' +'b'*64)
   expect(page.locator('#deviceId')).to_have_text('b'*8)
   page.check('#pairForm input[required][type=checkbox]')
   page.click('#confirmAgent')

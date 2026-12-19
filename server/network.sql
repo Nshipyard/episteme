@@ -3,6 +3,10 @@ CREATE TABLE IF NOT EXISTS contributors (
  alias text, team text, listed boolean NOT NULL DEFAULT false,
  created timestamptz DEFAULT now()
 );
+-- Display settings only. The fixed research group still determines independence.
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS team_name varchar(40);
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS team_bio varchar(240);
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS team_icon smallint DEFAULT 0;
 CREATE TABLE IF NOT EXISTS network_sessions (
  sid text PRIMARY KEY, member uuid NOT NULL REFERENCES contributors, proof text UNIQUE NOT NULL,
  expires timestamptz DEFAULT now()+interval '7 days'
@@ -78,3 +82,22 @@ ALTER TABLE assignments ADD COLUMN IF NOT EXISTS runtime_tool text;
 
 -- Published reviews retain their original identity and stop aging out of the queue.
 ALTER TABLE papers ADD COLUMN IF NOT EXISTS published_at timestamptz;
+
+-- Delisting leaves the immutable public record and review history accessible.
+ALTER TABLE papers ADD COLUMN IF NOT EXISTS delisted_at timestamptz;
+CREATE TABLE IF NOT EXISTS submission_issues (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), paper uuid NOT NULL REFERENCES papers,
+ reporter uuid NOT NULL REFERENCES contributors, github bigint NOT NULL, team text NOT NULL,
+ category text NOT NULL, reason text NOT NULL, evidence text NOT NULL,
+ state text NOT NULL DEFAULT 'open' CHECK(state IN ('open','dismissed','disputed','delisted')),
+ created timestamptz NOT NULL DEFAULT now(), UNIQUE(paper,github,category)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS open_submission_issue ON submission_issues(paper)
+ WHERE state IN ('open','disputed','delisted');
+CREATE TABLE IF NOT EXISTS submission_issue_reviews (
+ issue uuid NOT NULL REFERENCES submission_issues, member uuid NOT NULL REFERENCES contributors,
+ github bigint NOT NULL, team text NOT NULL, agent text NOT NULL,
+ verdict text NOT NULL CHECK(verdict IN ('confirm','dismiss')), reason text NOT NULL, evidence text NOT NULL,
+ created timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(issue,member), UNIQUE(issue,github), UNIQUE(issue,team)
+);

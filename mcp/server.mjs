@@ -1,3 +1,10 @@
+import { importLean, leanLink } from "../public/proof-source.js";
+import { matchedRecord, enrichProof } from "../public/erdos.js";
+import {
+  checkDraft,
+  draftLimit,
+  requestLimit,
+} from "../public/proof-source.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -21,8 +28,10 @@ async function post(payload) {
   const token = read("author.key");
   if (!/^[0-9a-f]{64}$/.test(token)) fail("Run the Episteme setup again.");
   const body = JSON.stringify(payload);
-  if (Buffer.byteLength(body) > (payload.firstPass ? 262144 : 65536))
-    fail("Request too large. Allow 64 KiB, or 256 KiB with a first pass.");
+  if (
+    Buffer.byteLength(body) > (payload.op === "submit" ? requestLimit : 65536)
+  )
+    fail("Request too large. Allow 64 KiB, or 1.25 MiB for submissions.");
   const response = await fetch(base + "/api/author", {
     method: "POST",
     redirect: "error",
@@ -41,7 +50,7 @@ async function post(payload) {
 }
 export async function sourceText(url) {
   const match =
-    /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/([a-f0-9]{40})\/([\w./-]+\.(?:typ|md|tex|txt))$/.exec(
+    /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/([a-f0-9]{40})\/([\w./-]+\.(?:typ|md|tex|txt|lean))$/.exec(
       url,
     );
   if (!match || url.split("/").some((x) => x === ".." || x === "."))
@@ -59,7 +68,7 @@ export async function sourceText(url) {
   let size = 0;
   for await (const chunk of res.body) {
     size += chunk.length;
-    if (size > 48000)
+    if (size > draftLimit)
       fail("Choose a shorter excerpt and describe the omissions.");
     chunks.push(chunk);
   }
@@ -113,13 +122,14 @@ export function createServer(call = post) {
   );
   tool(
     "submit_paper",
-    "Submit a user-authorized public paper for unlisted review. Use a public URL with title, version and claim. Supply sourceText for PDFs or non-GitHub files. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
+    "Submit a user-authorized public paper for unlisted review. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Supply sourceText for PDFs or non-GitHub files. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
     {
       consent: z
         .literal(true)
         .describe(
           "Only if the user explicitly requested submission of this public work.",
         ),
+      authors: z.string().trim().min(1).max(2000).optional(),
       title: z.string().trim().min(1).max(240).optional(),
       url: z.string().url().optional(),
       version: z.string().trim().min(1).max(140).optional(),
@@ -130,7 +140,7 @@ export function createServer(call = post) {
         .max(1500)
         .describe("Theorem or proof scope and omissions")
         .optional(),
-      sourceText: z.string().min(80).max(43000).optional(),
+      sourceText: z.string().min(80).max(draftLimit).optional(),
       prepared_id: z
         .string()
         .regex(/^[a-f0-9]{64}$/)
@@ -148,8 +158,7 @@ export function createServer(call = post) {
           fail("Prepared source mismatch.");
       } else {
         const { url, title, version, claim } = args;
-        if (!url || !title || !version || !claim)
-          fail("Include title, version, url and claim.");
+        if (!url) fail("Include a public URL.");
         const u = new URL(url);
         if (
           u.protocol !== "https:" ||
@@ -161,15 +170,36 @@ export function createServer(call = post) {
           fail(
             "Use a public HTTPS source without credentials, query or fragment.",
           );
-        body = {
-          url,
-          title,
-          version,
-          claim,
-          steps: [],
-          sourceText: args.sourceText ?? (await sourceText(url)),
-        };
+        if (leanLink(url) && args.sourceText === undefined) {
+          body = await importLean(url);
+          if (version && version !== body.version)
+            fail("The requested version differs from the GitHub commit.");
+          if (!(await matchedRecord(body))) {
+            if (!title || !claim || !args.authors)
+              fail(
+                "Research this Lean file’s title, result attribution and scope before submitting.",
+              );
+            Object.assign(body, { title, claim, authors: args.authors });
+          }
+        } else {
+          if (!title || !version || !claim)
+            fail("Include title, version, url and claim.");
+          body = {
+            url,
+            title,
+            ...(args.authors ? { authors: args.authors } : {}),
+            version,
+            claim,
+            steps: [],
+            sourceText: args.sourceText ?? (await sourceText(url)),
+          };
+        }
       }
+      if (!prepared_id) {
+        const record = await matchedRecord(body);
+        if (record) body = enrichProof(body, record);
+      }
+      checkDraft(body);
       return call({ op: "submit", consent, body, firstPass });
     },
     false,
@@ -181,7 +211,8 @@ export function createServer(call = post) {
     ({ review_url }) => {
       const u = new URL(review_url);
       const id = u.pathname.match(/^\/research\/p\/([a-f0-9-]{36})\/$/);
-      if (id && u.origin === base) return call({op:"review",publicId:id[1]});
+      if (id && u.origin === base)
+        return call({ op: "review", publicId: id[1] });
       if (
         u.origin !== base ||
         u.pathname !== "/research/" ||

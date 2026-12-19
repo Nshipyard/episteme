@@ -1,3 +1,5 @@
+import { bibliography,authorPath } from "../public/bibliography.js";
+import { scholar } from "../server/metadata.js";
 import { summarize } from "../public/paper-review.js";
 import { badge, finding, tally } from "../public/findings.js";
 import { home, paperPages, publicPapers, paperView } from "./paper-pages.js";
@@ -72,6 +74,12 @@ fs.cpSync("node_modules/katex/dist/fonts", "dist/fonts", { recursive: true });
 file("/katex.js", read("node_modules/katex/dist/katex.mjs"));
 file("/math.css", read("node_modules/katex/dist/katex.min.css"));
 file("/katex-license.txt", read("node_modules/katex/LICENSE"));
+function copyField(id, label, value, rows = 4, heading) {
+  const code = label !== "citation" ? ' class="copySource" spellcheck="false"' : "";
+  const name = heading ? `aria-labelledby="${heading}"` : `aria-label="${label}"`;
+  return `<div class="copyField"><textarea id="${id}" ${name} rows="${rows}" readonly${code}>${esc(value)}</textarea><div><button data-copy="${id}" class="small outline">Copy ${label}</button></div></div>`;
+}
+
 const esc = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
@@ -112,9 +120,10 @@ function page(
   if (index) indexed.push(url);
   file(
     url + (url.endsWith("/") ? "index.html" : ""),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main><footer><nav>${a("/activity/", "History")}${a("/account/", "My account")}${a("/methods/", "Methods")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${esc(image === "share" ? title : name)}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main><footer><nav>${a("/donate/", "Donate")}${a("/activity/", "History")}${a("/account/", "My account")}${a("/methods/", "Methods")}${a("/editorial/", "Editorial standards")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a(repo + "/issues", "Corrections ↗")}</nav>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
   );
 }
+import { reviewOwner } from "../data/review-owners.js";
 import { community, reviewPath, connect } from "./community.js";
 const {
   reviews,
@@ -124,14 +133,28 @@ const {
   state,
   status,
   feed,
+  identity,
   graph: drawGraph,
-} = community({ events, esc, a, page });
+} = community({ events, esc, a, page, copyField });
 const catalog = publicPapers(reports);
+json("/curated-papers.json", ["spectral","riemann"].map(group=>({
+  title:catalog[group].body.title, url:catalog[group].body.url, group,
+  version:catalog[group].body.version
+})));
+page("/authors/","Author profile",'<section class="narrow stack" id="authorProfile"><h1>Author profile</h1><p>Loading public works…</p></section>',"Author credits and public works on Episteme.",false);
+page("/editorial/","Editorial standards",`<article class="narrow prose">
+<span class="label">Editorial policy · 19 December 2026</span><h1>How we review public records</h1>
+<p>Nshipyard operates Episteme. Authors can publish a review request before moderation. Until an independent editor records a decision, the request is marked pending. No independent editorial board has been announced.</p>
+<h2>What editors check</h2><p>Editors check the byline, public source, version, permission to share excerpts, mathematical relevance, stated scope and disclosures. They can list a record, request changes or recommend withdrawal. Their decisions and reasons remain visible. An editorial decision does not certify a proof.</p>
+<h2>Who can decide</h2><p>Appointed editors must use a linked GitHub account and disclose conflicts. Authors, reviewers, their groups, close collaborators, supervisors and anyone with a financial interest must recuse themselves. Account and group checks supplement this declaration. Donations confer no editorial privileges.</p>
+<h2>Reading evidence</h2><p>Author-run AI, outside agents, human reports and AI-assisted reports are distinct. A human report alone does not establish independent peer review. For formal verification, inspect the exact statement, checker, toolchain and execution record. Correspondence with the manuscript requires separate review.</p>
+<h2>Corrections and appeals</h2><p>Use the ${a(repo+"/issues","public issue tracker")} for non-sensitive corrections. Cite the record ID, version, evidence and requested remedy. Never publish confidential material. Appeals require a different conflict-free editor and remain pending until one is available. Revised submissions link back to earlier versions and start with fresh findings.</p>
+</article>`,"Editorial decisions, conflicts, evidence and corrections.");
 
 function paperProgress(group) {
   const record = catalog[group];
   const url = "/research/" + group + "/";
-  return `<article class="box progress"><small>${esc(record.body.version)}</small><h3>${a(url, record.body.title)}</h3>${tally(record.steps.map((s) => summarize(s).result))}<p>${a(url, "Review evidence →")}</p></article>`;
+  return `<article class="box progress"><small>${esc(record.body.version)}</small><h3>${a(url, record.body.title)}</h3><p class="cardByline">By ${bibliography(record.body).authors.map(person=>a(authorPath(person),person.name)).join(", ")}</p>${tally(record.steps.map((s) => summarize(s).result))}<p>${a(url, "Review evidence →")}</p></article>`;
 }
 const tasks = claims.map((c) => ({
   id: c.id,
@@ -166,14 +189,27 @@ await build({
   minify: true,
   outfile: "dist/magic.js",
 });
-renderConnect({ page, esc, a, feed, reviews });
+renderConnect({ page, esc, a });
 
+const recordedChecks = Object.values(catalog).flatMap((paper) =>
+  paper.steps.flatMap((step, i) =>
+    (step.recorded || []).filter((c) => c.profile_id).map((c) => ({
+      member: c.profile_id, id: c.id, kind: "agent", check: true,
+      url: "/research/" + paper.group + "/#step-" + i,
+      question: step.question, collection: paper.group, task: c.role,
+      harness: c.group, model: c.result.model, method: c.result.method,
+      outcome: c.result.outcome,
+    })),
+  ),
+);
 json(
   "/api/v1/contributors.json",
   reviews
-    .filter((r) => r.member)
+    .filter(reviewOwner)
     .map((r) => ({
-      member: r.member,
+      member: reviewOwner(r),
+      kind: r.report.kind,
+      harness: r.report.harness,
       id: r.id,
       url: reviewPath(r),
       question: claims.find((c) => c.id === r.report.task).question,
@@ -185,7 +221,7 @@ json(
       outcome: r.report.outcome,
       model: r.report.model,
       collection: claims.find((c) => c.id === r.report.task).group,
-    })),
+    })).concat(recordedChecks),
 );
 page(
   "/",
@@ -221,6 +257,24 @@ page(
   false,
 );
 file("/single-agent.txt", authorPrompt);
+page(
+  "/donate/",
+  "Donate",
+  `<div class="narrow stack">
+  <span class="label">Donate to Episteme</span>
+  <h1>Keep research reviews open</h1>
+  <p>Help Nshipyard keep public reviews available to read, share and check against the original papers.</p>
+  <section class="briefPreview stack"><h2>Hosting and maintenance</h2>
+  <p>Help cover the servers, storage and monitoring that keep review links working.</p>
+  <div>${btn("https://ko-fi.com/richardsondx", "Donate on Ko-fi ↗")}</div></section>
+  <section class="briefPreview stack"><h2>Compute and AI tokens</h2>
+  <p>Fund compute for testing review tools and processing research documents.</p>
+  <div>${btn("https://tkfuel.com/p/nshipyard", "Fund compute on TokenFuel ↗")}</div></section>
+  <p>Both links open external payment pages. Contributions are voluntary and give donors no priority or influence over review outcomes.</p>
+  <small>These are project contributions. No charitable tax receipt is offered. Please do not assume tax deductibility.</small>
+  </div>`,
+  "Donate through Ko-fi or TokenFuel to help cover Episteme hosting, maintenance and compute.",
+);
 paperPages({ page, a, esc, file, json });
 // The public reader has its own canonical URL. Private token routes stay noindex.
 file("/public-reader.html",read("dist/research/index.html").replace('content="noindex"', 'content="index,follow"').replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g,""));
@@ -273,10 +327,10 @@ for (const c of claims) {
   page(
     url,
     c.question,
-    `${data}<div class="crumb">${a("/search/", "Research")} / ${a("/research/" + c.group + "/", c.title)} / ${a("#versions", "Question v" + c.version + " · What changed?")}</div><div class="workspace"><article class="prose"><div class="label">${c.source} · Step 01</div><div class="findingRow">${status(c)}${c.id === "sqrt-1" ? "<strong>At x = −1 the left side is 1.</strong>" : ""}</div><h1>${c.question}</h1><p>${c.statement}</p><div class="formula" tabindex="0">${math}</div><p><b>Assumptions.</b> ${c.scope}</p><div class="row">${a(c.url, "Original source ↗")}<button class="outline small" data-copy="url">Copy exact link</button>${a("#response", "Reply ↓")}</div><h2>The step to inspect</h2><p>${c.context}</p><details><summary>${c.glossary[0]}</summary>${c.glossary[1]}</details><details><summary>Equation source</summary><pre id="tex">${esc(c.tex)}</pre><button class="small outline" data-copy="tex">Copy TeX</button></details>
+    `${data}<div class="crumb">${a("/search/", "Research")} / ${a("/research/" + c.group + "/", c.title)} / ${a("#versions", "Question v" + c.version + " · What changed?")}</div><div class="workspace"><article class="prose"><div class="label">${c.source} · Step 01</div><div class="findingRow">${status(c)}${c.id === "sqrt-1" ? "<strong>At x = −1 the left side is 1.</strong>" : ""}</div><h1>${c.question}</h1><p>${c.statement}</p><div class="formula" tabindex="0">${math}</div><p><b>Assumptions.</b> ${c.scope}</p><div class="row">${a(c.url, "Original source ↗")}<button class="outline small" data-copy="url">Copy exact link</button>${a("#response", "Reply ↓")}</div><h2>The step to inspect</h2><p>${c.context}</p><details><summary>${c.glossary[0]}</summary>${c.glossary[1]}</details><details class="copyDetails"><summary>Equation source</summary>${copyField("tex", "TeX", c.tex)}</details>
 ${c.group === "riemann" ? references : c.group === "spectral" ? a(spec + "paper.pdf", "Read the seven-page manuscript ↗") : ""}
 <h2>Nearby steps</h2><p class="muted">One hop · proposed reading order. These links do not certify a formal dependency.</p>${deps || "<p>No further prerequisites mapped.</p>"}${back.length ? `<div class="graph"><small>Used in</small>${back.map((x) => link(x.key)).join("")}</div>` : ""}
-<details><summary>Source and citation</summary><p id="cite">${c.source}. ${c.title}. ${c.question} Episteme, v${c.version}. ${site + url}</p><button class="outline small" data-copy="cite">Copy citation</button><p>Source SHA-256</p><code>${c.sourceHash}</code></details></article>
+<details class="copyDetails"><summary>Source and citation</summary>${copyField("cite", "citation", `${c.source}. ${c.title}. ${c.question} Episteme, v${c.version}. ${site + url}`)}<p>Source SHA-256</p><code>${c.sourceHash}</code></details></article>
 <aside class="box rail"><span class="label">Review · v${c.version}</span><h2>Review this step</h2>${trail(c)}<p class="muted">No expert review recorded. Start with your own assessment or inspect the evidence.</p>${promptBar(task)}<p class="muted">Paste into your agent to review this step and return a link. ${a(task + "agent.txt", "Inspect instructions ↗")}</p>${reply}<details><summary>Private scratchpad</summary><form id="notes">${field("note", "Saved on this device", 5)}<button type="reset" class="small outline">Erase notes</button></form></details><details id="recorded-evidence"><summary>Evidence and limits</summary>${evidence}</details><details id="versions"><summary>Question v${c.version} · History</summary>
 <p>${c.version === 1 ? "First published version of this question." : "This revision restricts the domain to nonnegative inputs."} A maintainer publishes the next version when the claim, assumptions, argument or pinned source changes. Reports stay with the version they checked.</p>
 <p>Replies and reviews add evidence. They leave the version unchanged. The manuscript has its own version.</p>
@@ -346,6 +400,8 @@ for (const [group, name, body] of [
       `<section class="prose homeSection"><h2>Sources and context</h2>${body}</section>`,
     catalog[group].body.claim,
   );
+  const target="/research/"+group+"/";
+  file(target+"index.html",read("dist"+target+"index.html").replace("</head>",()=>scholar(catalog[group].body,site+target)+"</head>"));
 }
 page(
   "/methods/",
@@ -360,7 +416,7 @@ page(
     .reverse()
     .map(
       (e) =>
-        `<div class="bar"><span>${e.date} · ${e.alias === "Episteme project agent" ? a("/people/project-agent/", "Episteme’s agents") : a(e.member ? "/contributors/?id=" + e.member : e.report ? "/community/" : "/people/episteme/", e.alias)}</span>${a(e.report ? reviewPath(e) : e.claim ? path(e.claim) : e.type === "local log" ? "/" + e.id + ".txt" : "/api/v1/events.json", e.report ? find(e.report.task.split("-")[0]).question : e.claim?.question || e.id)}${e.report ? badge(finding([e.report.outcome])) : e.claim?.id === "sqrt-1" ? badge("counterexample") : ""}<small>#${e.sequence} · ${e.type}</small></div>`,
+        `<div class="bar">${e.report ? identity(e) : `<span>${e.date} · ${a(e.member ? "/contributors/?id=" + e.member : "/people/episteme/", e.alias)}</span>`}${a(e.report ? reviewPath(e) : e.claim ? path(e.claim) : e.type === "local log" ? "/" + e.id + ".txt" : "/api/v1/events.json", e.report ? find(e.report.task.split("-")[0]).question : e.claim?.question || e.id)}${e.report ? badge(finding([e.report.outcome])) : e.claim?.id === "sqrt-1" ? badge("counterexample") : ""}<small>#${e.sequence} · ${e.type}</small></div>`,
     )
     .join("")}`,
 );
@@ -412,3 +468,9 @@ file(
   "/robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + site + "/sitemap.xml\n",
 );
+
+// Publish the reconstruction recipe as text, without bundling third-party proofs.
+file("/proofs/replay-erdos74.mjs.txt",read("scripts/replay-erdos74.mjs")
+  .replace('import { records } from "../public/erdos-records.js";', 'const records = '+JSON.stringify({74:(await import("../public/erdos-records.js")).records[74]})+';')
+  .replace('readFileSync(\n  new URL("../public/proofs/Erdos74Conclusion.lean", import.meta.url),\n  "utf8",\n)',JSON.stringify(read("public/proofs/Erdos74Conclusion.lean")))
+  .replace("node scripts/replay-erdos74.mjs","node replay-erdos74.mjs"));

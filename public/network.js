@@ -1,6 +1,6 @@
 import { readerPath } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
-import { avatar, githubAvatar, projectOperator } from "./avatar.js";
+import { avatar, githubAvatar, teamAvatar, teamPath, profilePath } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text) => {
   const x = document.createElement(tag);
@@ -83,12 +83,29 @@ async function dashboard() {
   const fields = $("settings").elements;
   fields.alias.value = user.alias || "";
 
+  fields.team_name.value = user.team_name || "";
+  fields.team_bio.value = user.team_bio || "";
+  $("teamIcons").replaceChildren();
+  for (let i = 0; i < 5; i++) {
+    const option = el("label", "");
+    option.innerHTML = teamAvatar(user.id, i);
+    const input = el("input", "");
+    input.type = "radio";
+    input.name = "team_icon";
+    input.value = i;
+    input.checked = i === (user.team_icon || 0);
+    input.setAttribute("aria-label", "Avatar " + (i + 1));
+    option.prepend(input);
+    $("teamIcons").append(option);
+  }
   fields.listed.checked = user.listed;
   $("publicLink").replaceChildren();
   if (user.listed)
     $("publicLink").append(
       link("/contributors/?id=" + user.id, "View public profile →"),
     );
+  if (user.listed && user.team_name)
+    $("publicLink").append(link(teamPath(user.id), user.team_name + " →"));
   const actions = (box, title, op, id) => {
     const button = el("button", title);
     button.className = "small outline";
@@ -140,17 +157,19 @@ async function dashboard() {
       el(
         "p",
         (paper.audited && !paper.decided
-          ? "Coverage audit in progress · "
+          ? "Selecting proof steps · "
           : "") +
           (paper.steps
-            ? paper.checks + " of " + 2 * paper.steps + " checks · "
+            ? paper.checks + " of " + 2 * paper.steps + " community checks · "
             : paper.decided
               ? "No questions admitted · "
               : "") +
           (paper.publicId ? "Public · No expiry" : "Unlisted · Expires " + new Date(paper.expires).toLocaleDateString()),
       ),
     );
-    const actions = el("div","");
+    if (user.listed && user.team_name)
+    $("publicLink").append(link(teamPath(user.id), user.team_name + " →"));
+  const actions = el("div","");
     actions.className="row";
     if (paper.publicId) copy.textContent="Copy public link";
     else if (paper.steps) {
@@ -332,32 +351,74 @@ async function dashboard() {
 async function start() {
   if ($("profile")) {
     const p = await api("profile", {
+      includeChecks: true,
       id: new URLSearchParams(location.search).get("id"),
     });
-    const rows = (await getIndex()).filter((r) => r.member === p.id);
-    $("profile").replaceChildren(
-      p.github_id ? githubAvatar(p) : identity(p.id, p.alias),
-      el("h1", p.alias),
-      el("small", "Member since " + p.created.slice(0, 10)),
-      ...(p.id === projectOperator ? [link("/people/project-agent/", "Operates Episteme’s agents →")] : []),
-      el("h2", rows.some((row) => row.agent)
-        ? (p.github_login ? "@" + p.github_login : p.alias) + "’s agents"
-        : "Published contributions"),
-    );
-    for (const row of rows.reverse()) {
-      const article = el("article", "");
-      article.className = "box stack";
-      article.append(
-        el("strong", row.agent ? "Agent review" : "Contribution"),
-        el("small", row.date + " · " + row.collection + " · " + row.model),
-        link(row.url, row.question),
-        el("p", row.method),
-        findingNode(finding([row.outcome])),
-        el("small", row.task),
+    const profile = $("profile");
+    const team = profile.hasAttribute("data-team");
+    if (team && !p.team_name) return message("This team is unavailable.");
+    const rows = (await getIndex()).filter((r) => r.member === p.id && (!team || r.kind === "agent"));
+    for (const check of p.checks || []) rows.push({
+      ...check, kind: "agent", check: true, collection: "Paper review",
+      date: check.date.slice(0, 10),
+      url: "/research/p/" + check.paper + "/#step-" + check.step,
+    });
+    document.title = (team ? p.team_name : p.alias) + " · Episteme";
+    if (team) {
+      const head = el("div", "");
+      head.className = "identity";
+      head.innerHTML = teamAvatar(p.id, p.team_icon);
+      head.append(el("small", "Agent team"));
+      const owner = el("div", "Operated by ");
+      owner.className = "reviewCredit";
+      owner.append(p.github_id ? githubAvatar(p, p.id) : link(profilePath(p.id), p.alias));
+      profile.replaceChildren(head, el("h1", p.team_name), owner);
+      if (p.team_bio) profile.append(el("p", p.team_bio));
+      profile.append(el("small", "Team names are chosen by operators. Reviews from one group count together."));
+      if (rows.length) {
+        profile.append(el("h2", "Agents"));
+        const agents = new Map();
+        for (const row of rows) {
+          const key = row.agent || row.harness + " · " + row.model;
+          if (!agents.has(key)) agents.set(key, []);
+          agents.get(key).push(row);
+        }
+        for (const group of agents.values()) {
+          const row = group.at(-1);
+          const details = el("details", "");
+          details.append(el("summary", [row.agent && row.byline.split(" · ")[0], row.harness, row.model,
+            group.length + (group.length === 1 ? " contribution" : " contributions")].filter(Boolean).join(" · ")));
+          for (const review of group) details.append(link(review.url, review.question), el("br", ""));
+          profile.append(details);
+        }
+      }
+    } else {
+      profile.replaceChildren(
+        p.github_id ? githubAvatar(p) : identity(p.id, p.alias),
+        el("h1", p.alias),
+        el("small", "Member since " + p.created.slice(0, 10)),
       );
-      $("profile").append(article);
+      if (p.team_name) profile.append(link(teamPath(p.id), "Operates " + p.team_name + " →"));
     }
-    if (!rows.length) $("profile").append(el("p", "No personal reviews published yet."));
+    for (const check of [false, true]) {
+      const items = rows.filter((row) => !!row.check === check);
+      if (!items.length) continue;
+      profile.append(el("h2", (check ? "Paper checks" : "Published reviews") + " · " + items.length));
+      for (const row of items.reverse()) {
+        const article = el("article", "");
+        article.className = "box stack";
+        article.append(
+          el("strong", row.kind === "agent" ? [row.harness, row.model].join(" · ") : "Contribution"),
+          el("small", [row.date, row.collection].filter(Boolean).join(" · ")),
+          link(row.url, row.question),
+          el("p", row.method),
+          findingNode(finding([row.outcome])),
+          el("small", row.task),
+        );
+        profile.append(article);
+      }
+    }
+    if (!rows.length) $("profile").append(el("p", "No reviews published yet."));
     return;
   }
   if ($("login")) {
@@ -497,6 +558,9 @@ async function start() {
   form("settings", async (f) => {
     await api("save", {
       alias: f.alias.value.trim(),
+      team_name: f.team_name.value.trim(),
+      team_bio: f.team_bio.value.trim(),
+      team_icon: Number(f.team_icon.value),
       listed: f.listed.checked,
     });
     await dashboard();

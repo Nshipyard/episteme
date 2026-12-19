@@ -1,3 +1,4 @@
+import { requestLimit } from "../public/proof-source.js";
 import pg from "pg";
 import { author } from "../server/author.js";
 const db = new pg.Pool({
@@ -16,10 +17,10 @@ export default async function handler(req, res) {
     !/^application\/json(;|$)/i.test(req.headers["content-type"] || "") ||
     !req.body ||
     Buffer.byteLength(JSON.stringify(req.body)) >
-      (req.body.op === "submit" && req.body.firstPass ? 262144 : 65536)
+      (req.body.op === "submit" ? requestLimit : 65536)
   )
     return reply(400, {
-      error: "JSON limit is 64 KiB, or 256 KiB with a first pass.",
+      error: "JSON limit is 64 KiB, or 1.25 MiB for paper submissions.",
     });
   const sid =
     req.headers.origin === "https://episteme.nshipyard.com"

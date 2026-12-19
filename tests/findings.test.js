@@ -63,7 +63,7 @@ test("Request one check with a direct link and permission for credit", () => {
   const url = "https://example.org/research/#reader/step-4";
   const email = professorRequest(body, s, url, true);
   assert.equal(email.split(url).length, 2);
-  assert.match(email, /Lemma 4 part 3/);
+  assert.match(email.split("\n")[0], /Paper.*v1.*Lemma 4 part 3/);
   assert.match(email, /Does equality hold\?/);
   assert.match(email, /different verdicts/);
   assert.match(email, /keep it private/);
@@ -73,4 +73,35 @@ test("Request one check with a direct link and permission for credit", () => {
     professorRequest(body, undefined, url, true),
     /undefined/,
   );
+});
+
+test("Separate findings from the two community review slots", () => {
+  const report = { result: { outcome: "supported" } };
+  const step = { checks: [report, { result: null }], followup: report, project: [report] };
+  assert.equal(summarize(step).communityCount, 1);
+  assert.equal(summarize({ ...step, checks: [] }).communityCount, 0);
+  assert.equal(summarize({ checks: [{ result: null }] }).result, "open");
+  assert.equal(summarize({ ...step, checks: [report, report] }).communityCount, 2);
+});
+
+test("Professor email keeps the source name and omits the commit and reply instructions", () => {
+  const email = professorRequest(
+    { title: "Paper", version: "OpenAI Math · 0a7d702ba75d" },
+    { location: "Lemma 4", question: "Do both bounds agree?" },
+    "https://example.org/research/#step-2",
+    false,
+  );
+  assert.match(email, /“Paper” \(OpenAI Math\)/);
+  assert.match(email, /whether this step follows as written/);
+  assert.doesNotMatch(email, /0a7d702ba75d|The link opens|No sign-in|reply by email/i);
+});
+
+import { passageSource } from "../public/paper-review.js";
+test("Link only explicit PDF page indices and preserve existing source anchors", () => {
+  const body = { url: "https://arxiv.org/pdf/0908.2324v3" };
+  const step = { location: "PDF page 3" };
+  assert.equal(passageSource(body, step).src, body.url + "#page=3");
+  assert.equal(passageSource(body, { location: "p. 3" }).src, body.url);
+  const source = body.url + "#theorem";
+  assert.equal(passageSource(body, { ...step, source }).src, source);
 });

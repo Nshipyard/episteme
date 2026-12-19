@@ -148,6 +148,20 @@ test(
       listed: true,
     });
     assert.equal((await run("profile", {}, { id: x.id })).team, undefined);
+    const settings = {alias: "Cobalt", listed: true, team_name: "Matrix Lab", team_icon: 3, team_bio: "We check proofs."};
+    const group = (await run("me", x.browser)).team;
+    await run("save", x.browser, settings);
+    const view = await run("profile", {}, {id:x.id});
+    assert.equal(view.team_name, settings.team_name);
+    assert.equal(view.team_bio, settings.team_bio);
+    assert.equal(view.team_icon, 3);
+    assert.deepEqual(await run("profile", {}, {id:x.id,offer:j.id}), {});
+    await assert.rejects(run("save", x.browser, {...settings, team_name:"<bad>"}), {status:422});
+    await run("save", x.browser, {...settings, team_name:"New Lab", listed:false});
+    await assert.rejects(run("profile", {}, {id:x.id}), {status:404});
+    await run("save", x.browser, {...settings, team_name:""});
+    assert.equal((await run("profile", {}, {id:x.id})).team_name, null);
+    assert.equal((await run("me", x.browser)).team, group);
     const offer = await run("offer", x.browser, { id: j.id, consent: true });
     assert.deepEqual(
       offer,

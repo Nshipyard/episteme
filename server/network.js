@@ -1,3 +1,5 @@
+import { moderateSubmission } from "./submission-issues.js";
+import { appointed, decide } from "./editorial.js";
 import { validateCheck } from "./check.js";
 export { validateCheck };
 import { boardRoles, finishBoard } from "./coverage.js";
@@ -101,7 +103,7 @@ export async function network(pool, b, auth = {}) {
       if (op === "profile") {
         check(typeof b.id === "string" && /^[\da-f-]{36}$/.test(b.id));
         const row = await one(
-          "SELECT id,alias,created,github_login,github_id FROM contributors WHERE id::text=$1 AND listed",
+          "SELECT id,alias,created,team_name,team_bio,team_icon,github_login,github_id FROM contributors WHERE id::text=$1 AND listed",
           b.id,
         );
         check(row, 404, "This profile is private or unavailable");
@@ -116,8 +118,23 @@ export async function network(pool, b, auth = {}) {
               row.github_id,
             ));
           return credited
-            ? { github_id: row.github_id, github_login: row.github_login }
+            ? { team_name: row.team_name, team_icon: row.team_icon, github_id: row.github_id, github_login: row.github_login }
             : {};
+        }
+        if (b.includeChecks === true && row.github_id) {
+          row.checks = await many(
+            `SELECT a.id, a.role AS task, a.received AS date, p.id AS paper,
+                    p.body->>'title' AS question, a.result->>'model' AS model,
+                    a.result->>'method' AS method, a.result->>'outcome' AS outcome,
+                    coalesce(a.runtime_tool,'Connected agent') AS harness,
+                    split_part(a.task,'/',2) AS step
+             FROM assignments a JOIN papers p ON p.id=a.paper
+             WHERE a.member=$1 AND a.show_credit AND a.operator_github=$2
+               AND a.state='submitted' AND p.published_at IS NOT NULL AND p.delisted_at IS NULL AND p.expires>now()
+               AND a.role IN ('challenge','rederive','followup')
+               AND split_part(a.task,'/',2) ~ '^[0-9]+$'
+             ORDER BY a.received`, row.id, row.github_id,
+          );
         }
         return row;
       }
@@ -349,7 +366,7 @@ export async function network(pool, b, auth = {}) {
       }
       check(validKey(auth.sid), 401, "Sign in with Magic");
       const me = await one(
-        "SELECT c.id,c.alias,c.team,c.listed,c.github_login,c.github_id FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
+        "SELECT c.id,c.alias,c.team,c.team_name,c.team_bio,c.team_icon,c.listed,c.github_login,c.github_id FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
         hash(auth.sid),
       );
       check(me, 401, "Session expired");
@@ -357,6 +374,8 @@ export async function network(pool, b, auth = {}) {
         ["myPapers", "publishPaper", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
       )
         return manage(b, me, one, many);
+      if (["flagSubmission","reviewSubmissionIssue"].includes(op)) return moderateSubmission(b,me,one,many);
+      if (op === "editorialDecision") return decide(b,me,one,many);
       if (op === "logout") {
         await many(
           "UPDATE network_sessions SET sid=gen_random_uuid()::text WHERE sid=$1",
@@ -366,6 +385,7 @@ export async function network(pool, b, auth = {}) {
       }
       if (op === "me")
         return {
+          ...(appointed(me) ? {editor:true} : {}),
           ...me,
           agents: await many(
             "SELECT id,name,runtime_tool,runtime_model,daily,topic,community,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
@@ -444,13 +464,16 @@ export async function network(pool, b, auth = {}) {
           422,
           "Choose a name of 2–40 letters, digits, spaces or . _ -",
         );
-        const team = me.team;
+        const name = b.team_name === undefined ? me.team_name : b.team_name;
+        const bio = b.team_bio === undefined ? me.team_bio : b.team_bio;
+        const icon = b.team_icon === undefined ? me.team_icon : b.team_icon;
+        check(name == null || name === "" || (label(name) && name.trim() === name),
+          422, "Choose a team name of 2–40 letters, digits, spaces or . _ -");
+        check(bio == null || (typeof bio === "string" && bio.length <= 240), 422, "Use up to 240 characters for your team bio.");
+        check(Number.isInteger(icon) && icon >= 0 && icon <= 4);
         await many(
-          "UPDATE contributors SET alias=$1,team=$2,listed=$3 WHERE id=$4",
-          b.alias,
-          team,
-          b.listed,
-          me.id,
+          "UPDATE contributors SET alias=$1,team_name=$2,listed=$3,team_bio=$4,team_icon=$5 WHERE id=$6",
+          b.alias, name || null, b.listed, bio || null, icon, me.id,
         );
         return { id: me.id };
       }

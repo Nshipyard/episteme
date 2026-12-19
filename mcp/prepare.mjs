@@ -1,3 +1,4 @@
+import { draftLimit } from "../public/proof-source.js";
 // Optional local first pass. No provider API keys or server inference.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { Worker } from "node:worker_threads";
@@ -19,7 +20,7 @@ if (process.argv[2] !== "--codex" || !process.argv[3])
 const body = JSON.parse(readFileSync(process.argv[3], "utf8"));
 if (
   !new Ajv().validate(sourceSchema, body) ||
-  Buffer.byteLength(JSON.stringify(body)) > 48000
+  Buffer.byteLength(JSON.stringify(body)) > draftLimit
 )
   throw Error("Invalid source draft");
 const id = hash(canonical(body));

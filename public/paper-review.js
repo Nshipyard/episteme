@@ -51,7 +51,22 @@ export function summarize(s) {
       : outcomes.length === 1
         ? "1 finding"
         : outcomes.length + " findings";
-  return { result, priority, status, mixed, communityCount: community.length };
+  // Follow-ups contribute evidence but never fill a second review slot.
+  const communityCount = s.checks.filter((r) => r.result).length;
+  return { result, priority, status, mixed, communityCount };
+}
+
+export function nextAction(s) {
+  if (s.mixed) return "Compare the conflicting checks";
+  if (s.warning) return "Check the prerequisite";
+  return {
+    counterexample: "Test the counterexample against the assumptions",
+    gap: "Identify the missing justification",
+    uncertain: "Clarify the unresolved question",
+    comment: "Check the inference independently",
+    open: "Check the reasoning",
+    supported: "Inspect the supporting argument",
+  }[s.result];
 }
 
 // One focused request. Keep unlisted URLs out of public citations.
@@ -70,28 +85,41 @@ I’m looking for the step in “${title}” that most needs scrutiny. If you ha
 ${url}
 
 Thank you for considering it.`;
+  const version = clean(body.version).replace(/(?:^| · )[a-f0-9]{7,40}$/i, "");
+  const source = version ? ` (${version})` : "";
   const ask = step.mixed
     ? "The checks reached different verdicts. A sentence on what the assumptions allow would help me revise the statement."
     : step.result === "counterexample"
       ? "A check flagged a possible counterexample. I’d value your judgment on whether it meets the assumptions."
       : step.result === "gap"
         ? "A check flagged a possible gap. One sentence on the missing justification would help me revise this step."
-        : "A short reply saying whether the inference holds, or naming one missing assumption, would help.";
-  return `Subject: One proof step in ${clean(step.location)}
+        : "Could you tell me whether this step follows as written? If it needs another assumption, could you please point it out?";
+  return `Subject: ${title}${source} — ${clean(step.location)}
 
 Dear Professor,
 
-Could you help me settle one question in “${title}” (${clean(body.version)})?
+Could you help me settle one question in “${title}”${source}?
 
 ${prose(step.question)}
 
 ${ask}
 
-The link opens the passage and checks. No sign-in or full-paper review needed.
-
 ${url}${unlisted ? "\nThis unlisted link also opens the rest of the review. Please keep it private." : ""}
 
-A reply by email is enough. I’ll credit any contribution I use in the revision with your permission.
+I’ll credit any contribution I use in the revision with your permission.
 
 Thank you for considering it.`;
+}
+
+// Printed page numbers and PDF indices can differ. Only use explicit PDF indices.
+export function passageSource(body, step) {
+  const src = step.source || body.url;
+  const page = /^PDF page ([1-9]\d*)\b/i.exec(step.location)?.[1];
+  if (!page || src.includes("#")) return { src };
+  const url = new URL(src, body.url);
+  if (!/\.pdf$/i.test(url.pathname) &&
+      !(url.hostname === "arxiv.org" && url.pathname.startsWith("/pdf/")))
+    return { src };
+  url.hash = "page=" + page;
+  return { src: url.href, page };
 }

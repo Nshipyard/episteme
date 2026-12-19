@@ -1,3 +1,5 @@
+import { draftLimit } from "../public/proof-source.js";
+import { reviewOwner } from "../data/review-owners.js";
 import { claims, path } from "../data/claims.js";
 import { reviewPath } from "./community.js";
 import fs from "node:fs";
@@ -10,9 +12,12 @@ const recommendations = `<small class="models"><strong>Recommended models</stron
 const handoff = `<form id="startRequest" class="briefPreview stack">
 <h2>Start with your paper</h2>
 <label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
-<p>Your AI agent reads the paper and returns a private draft for you to confirm.</p>
-<label><input type="checkbox" id="authorPass"> Get a first pass from my agent now</label><small id="passHelp" hidden>Up to 27 calls on your own plan. Author checks stay separate from community reviews.</small><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/submit/agent.txt</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy</button></div>
-${recommendations}</form>`;
+<p>Your AI prepares a private draft. You decide what to share with outside reviewers.</p>
+<label><input type="checkbox" id="authorPass"> Ask my AI to check the proof first</label><small id="passHelp" hidden>Up to 27 calls on your own plan. Author checks stay separate from community reviews.</small><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/submit/agent.txt</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
+<button type="button" id="importLean" hidden>Import full Lean file from GitHub</button>
+<small id="handoffStatus" role="status"></small>
+<details><summary>Which AI can I use?</summary>${recommendations}</details>
+<small>Up to five active requests. Return to <a href="/account/">My papers</a> for results.</small></form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);
@@ -35,13 +40,23 @@ export function paperPages({ page, a, esc, file, json }) {
  <label>Import your agent’s JSON<textarea id="importPaper" rows="3"></textarea></label><button id="loadPaper" class="small outline">Import draft</button></details>
  <div class="row"><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></div>
  <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview as mathematician →</button></div><section class="box stack"><h2>Confirm your paper</h2>
- <label>Paper title<input name="title" required maxlength="240"></label><label>Public source URL<input name="url" type="url" required maxlength="1000" placeholder="https://…"></label></section>
- <details hidden id="sourceReview"><summary>Inspect the source text your agent selected</summary><textarea name="sourceText" rows="12" maxlength="43000" aria-label="Selected source text"></textarea></details>
+ <label>Paper title<input name="title" required maxlength="240"></label><label>Paper authors<input name="authors" maxlength="2000" placeholder="Name | Affiliation | ORCID"></label>
+ <small>Use publication order, separating authors with semicolons. Affiliation and ORCID are optional. For example, A. Chen | University | 0000-0002-1825-0097. Leave unknown fields blank.</small>
+ <label>Public source URL<input name="url" type="url" required maxlength="1000" placeholder="https://…"></label></section>
+ <section class="box stack"><h2>Publication details</h2>
+ <label>Manuscript version<input name="version" maxlength="140"></label>
+ <label>Previous public Episteme ID (for revisions)<input name="previous" maxlength="36"></label>
+ <label>Manuscript date<input name="publicationDate" type="date"></label>
+ <label>Public PDF link<input name="pdf" type="url" pattern="https://.+" maxlength="1000"></label>
+ <label>Abstract<textarea name="abstract" rows="5" maxlength="5000"></textarea></label>
+ <small>Use only public metadata and a PDF you have permission to link. Leave unavailable fields blank.</small></section>
+ <label hidden id="proofScope">Original question, submitted claim and limitations<textarea name="claim" rows="6" maxlength="1500" disabled></textarea></label>
+ <details hidden id="sourceReview"><summary>Inspect the source text</summary><textarea name="sourceText" rows="12" maxlength="${draftLimit}" aria-label="Selected source text"></textarea></details>
  <div id="steps" class="stack"></div><button type="button" id="addStep" class="outline">+ Add proof step</button>
- <section class="box stack"><h2>Send to the network</h2>
- <p><span id="planNote">Your questions go directly to reviewers. This route skips the independent coverage audit.</span></p>
+ <section class="box stack"><h2>Request outside review</h2>
+ <p><span id="planNote">Reviewers will check only the steps you list.</span></p>
  <button type="button" class="outline" id="previewBottom">Preview as mathematician →</button><div id="authLinks" class="row">${a("/signup/?next=submit", "Sign up to submit", "btn")}${a("/login/?next=submit", "Log in")}</div>
- <div id="approve" hidden><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>This excludes you and colleagues registered with the same group.</small>
+ <div id="approve" hidden><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>Working alone? Use your account name. This group is fixed after setup. Members of your group cannot provide outside checks.</small>
  <p><label><input id="permission" type="checkbox"> I have permission to share these public excerpts with other operators and their AI providers. Anyone with the review link can read the excerpts, agent reports and follow-ups for 30 days.</label></p>
  <button id="sendPaper">Request review →</button></div></section></form><p id="paperMessage" role="status"></p></div>`,
     undefined,
@@ -91,10 +106,9 @@ export function publicPapers(reports) {
   const evidenceFor = (c) =>
     reports(c).map((r) => ({
       url: reviewPath(r),
-      byline:
-        r.alias === "Episteme project agent"
-          ? "Episteme team"
-          : r.alias || r.report.executor,
+      byline: r.report.kind === "agent" ? r.report.harness : r.alias || r.report.executor,
+      member: reviewOwner(r),
+      offer: r.member ? r.id : undefined,
       date: r.date,
       kind: r.report.kind,
       outcome: r.report.outcome,
@@ -167,6 +181,12 @@ export function publicPapers(reports) {
       };
       step.publicReports = evidenceFor(c);
     }
+    for (const [i, step] of dataset.steps.entries()) {
+      for (const check of step.recorded || []) {
+        check.id = hash(canonical([key, i, check]));
+        check.profile_id = reviewOwner(check);
+      }
+    }
     papers[key] = dataset;
   }
   const versions = claims.filter((c) => c.group === "example");
@@ -205,7 +225,7 @@ export function paperView(record, esc) {
 export function home(a, promptBar) {
   return `${js}<section class="movement"><div class="mission"><a id="pulse" class="agentPulse" href="/connect/" title="Community review agents that checked in during the last five minutes"><span>Agent network</span> →</a>
  <h1>Get your math paper reviewed, step by step.</h1>
- <p>Still waiting for feedback? Contributors connect AI agents to look for gaps and independently rework key steps. Send a mathematician one link showing the evidence and the questions that need their judgment.</p>
+ <p>Get independent AI checks on key proof steps. Then invite a mathematician to review a specific question.</p>
  <div class="row">${a("/connect/", "Contribute your agent →", "btn outline")}</div>
  <p>${a("/submit/", "Open submission options →")} · ${a("/account/", "My papers")}</p></div>${handoff}</section>
  <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p>Your agent can check a proof step for a researcher outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;

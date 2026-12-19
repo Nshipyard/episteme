@@ -206,7 +206,9 @@ test(
     assert.equal((await run("publicPapers")).papers[0].publicId,fresh.id);
     assert.ok(!JSON.stringify(await run("publicPapers")).includes(fresh.reader));
     await assert.rejects(run("withdrawPaper",owner,pub),{status:404});
-    const eligible = await pair(await user("External"),"External");
+    const external = await user("External");
+    const {id: reviewer} = await run("save", external, {alias:"External", listed:true, team_name:"Test Lab"});
+    const eligible = await pair(external,"External");
     await assert.rejects(run("next",eligible,lookup),{status:422});
     const target = {...lookup,publicConsent:true};
     const otherGroup=await pair(await user("Colleague"),"Colleague","Author");
@@ -215,8 +217,29 @@ test(
     assert.equal(item.target.question,q);
     assert.ok(!JSON.stringify(item).includes(fresh.reader));
     await submit(eligible,item);
+    const profile = await run("profile", {}, {id:reviewer, includeChecks:true});
+    assert.deepEqual(profile.checks.map(c => c.paper), [fresh.id]);
+    assert.equal((await run("readPaper",{},lookup)).steps[0].checks[0].team_name, "Test Lab");
     assert.equal((await run("publicPapers")).papers[0].checks,1);
     assert.equal((await run("readPaper",{},lookup)).steps[0].checks[0].result.outcome,"gap");
+    const revision={...req,body:{...body,version:"v2",previous:fresh.id,authors:"A | Lab | 0000-0002-1825-0097",abstract:"A public abstract"}};
+    await assert.rejects(run("requestPaper",external,{...revision,team:"External"}),{status:422});
+    const revised=await run("requestPaper",owner,revision);
+    assert.equal((await run("readPaper",{},lookup)).revisions.length,1);
+    await run("publishPaper",owner,{id:revised.id,consent:true});
+    assert.deepEqual((await run("readPaper",{},lookup)).revisions.map(r=>r.id),[fresh.id,revised.id]);
+    const editor=await user("Editor");
+    await pair(editor,"Editor");
+    const decision={id:fresh.id,independent:true,decision:"listed",reason:"Source rights, version and scope checked for this fixture."};
+    await assert.rejects(run("editorialDecision",editor,decision),{status:403});
+    process.env.EPISTEME_EDITORS=[(await run("me",editor)).github_id,(await run("me",external)).github_id].join(",");
+    await assert.rejects(run("editorialDecision",external,decision),{status:403});
+    await run("editorialDecision",editor,decision);
+    const reviewed=await run("readPaper",{},lookup);
+    assert.equal(reviewed.editorial[0].decision,"listed");
+    assert.equal(reviewed.steps[0].checks[0].result.outcome,"gap");
+    assert.deepEqual((await run("readPaper",{},{publicId:revised.id})).editorial,[]);
+    delete process.env.EPISTEME_EDITORS;
   },
 );
 

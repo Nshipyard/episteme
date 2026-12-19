@@ -1,3 +1,4 @@
+import { bibliography,authorPath } from "./bibliography.js";
 import { wireShare } from "./links.js";
 import { validate, template } from "./protocol.js";
 const $ = (id) => document.getElementById(id);
@@ -63,6 +64,8 @@ for (const button of document.querySelectorAll(".copyAgent")) {
       await navigator.clipboard.writeText(line.textContent);
       clearTimeout(timer);
       button.textContent = "Copied";
+      if (button.id === "copyAgent" && $("handoffStatus"))
+        $("handoffStatus").textContent = "Paste into your AI chat, then open the draft link it returns.";
       timer = setTimeout(() => (button.textContent = original), 2200);
     } catch {
       const r = document.createRange();
@@ -241,14 +244,28 @@ async function loadPublicReviews() {
   for(const p of list){
     const row=document.createElement("div"),a=document.createElement("a"),meta=document.createElement("small");
     row.className="result";
-    row.dataset.search=p.title+" "+p.version;
+    const {authors}=bibliography(p);
+    row.dataset.search=[p.title,p.version,p.authors,...authors.map(a=>a.name)].join(" ");
     row.dataset.group="published";
     row.dataset.state=p.checks<2*p.steps?"outside":"complete";
     row.dataset.outcomes=p.findings.join(" ");
     a.href="/research/p/"+p.publicId+"/";
     a.textContent=p.title;
     meta.textContent=p.version+" · "+p.steps+" steps · "+p.checks+" of "+(2*p.steps)+" outside checks";
-    row.append(a,meta);
+    row.append(a);
+    if(authors.length){
+      const line=document.createElement("p");
+      line.className="cardByline";
+      line.append("By ");
+      authors.forEach((person,i)=>{
+        const author=document.createElement("a");
+        author.href=authorPath(person);author.textContent=person.name;
+        if(i)line.append(", ");
+        line.append(author);
+      });
+      row.append(line);
+    }
+    row.append(meta);
     const {findingNode}=await import("./findings.js");
     row.append(findingNode(p.findings));
     section.append(row);
@@ -520,32 +537,26 @@ if (document.querySelector("[data-math]"))
   );
 
 // Archived executor text is never treated as proof of a GitHub identity.
-const creditRequests = new Map();
 for (const slot of document.querySelectorAll(".reviewOperator[data-member]")) {
-  const body = JSON.stringify({
-    op: "profile",
-    id: slot.dataset.member,
-    offer: slot.dataset.offer,
-  });
-  if (!creditRequests.has(body))
-    creditRequests.set(
-      body,
-      fetch("/api/network", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .catch(() => null),
-    );
-  creditRequests
-    .get(body)
-    .then(async (operator) => {
-      if (!operator?.github_id) return;
-      const { githubAvatar } = await import("./avatar.js");
-      slot.replaceChildren(githubAvatar(operator, slot.dataset.member));
-    })
-    .catch(() => {});
+  const { member, offer, kind } = slot.dataset;
+  import("./avatar.js").then(async ({ publicCredit, githubAvatar, profilePath, teamPath, teamAvatar }) => {
+    const operator = await publicCredit(member, offer);
+    if (!operator?.github_id && !operator?.alias) return;
+    const owner = operator.github_id ? githubAvatar(operator, member) : document.createElement("a");
+    if (!operator.github_id) {
+      owner.href = profilePath(member);
+      owner.textContent = operator.alias;
+    }
+    slot.replaceChildren(owner);
+    if (kind === "agent" && operator.team_name) {
+      const team = document.createElement("a");
+      team.href = teamPath(member);
+      team.innerHTML = teamAvatar(member, operator.team_icon);
+      team.append(operator.team_name);
+      slot.before(team, " · Operated by ");
+      slot.parentElement.querySelector(".reviewKind").remove();
+    }
+  }).catch(() => {});
 }
 
 // Delegate so badges added after the page loads get the same explanation.
@@ -575,3 +586,31 @@ document.addEventListener("keydown", (e) => {
 });
 window.addEventListener("scroll", () => findingTip.remove(), true);
 window.addEventListener("resize", () => findingTip.remove());
+
+async function authorProfile(root) {
+  const query=new URLSearchParams(location.search);
+  const [curated,live]=await Promise.all([
+    fetch("/curated-papers.json").then(r=>r.json()),
+    fetch("/api/network",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"publicPapers"})}).then(r=>r.json()).catch(()=>null)
+  ]);
+  const works=[...curated,...(live?.papers||[])].flatMap(p=>{
+    const person=bibliography(p).authors.find(a=>query.get("orcid")?a.orcid===query.get("orcid"):!a.orcid&&a.name===query.get("name"));
+    return person?[{p,person}]:[];
+  });
+  root.replaceChildren();
+  const add=(tag,text)=>{const element=document.createElement(tag);element.textContent=text;root.append(element);return element};
+  if(!works.length){add("h1","No public works found");return}
+  const {name,orcid}=works[0].person;
+  document.title=name+" · Episteme";
+  add("span","Author profile").className="label";
+  add("h1",name);
+  if(orcid)add("a","ORCID "+orcid+" ↗").href="https://orcid.org/"+orcid;
+  add("small",orcid?"ORCID and affiliations are supplied with submissions. Ownership has not been authenticated.":"Grouped by exact byline. Different authors may share this name.");
+  add("h2","Public reviews");
+  for(const {p,person} of works){
+    add("a",p.title).href=p.group?"/research/"+p.group+"/":"/research/p/"+p.publicId+"/";
+    add("small",[person.affiliation,p.version].filter(Boolean).join(" · "));
+  }
+  if(!live?.papers)add("p","Some public reviews could not be loaded.");
+}
+if($("authorProfile"))authorProfile($("authorProfile")).catch(()=>{$("authorProfile").textContent="Author profile unavailable."});

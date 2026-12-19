@@ -1,3 +1,4 @@
+import { requestLimit } from "../public/proof-source.js";
 import pg from "pg";
 import { Magic } from "@magic-sdk/admin";
 import { network } from "../server/network.js";
@@ -24,10 +25,10 @@ export default async function handler(req, res) {
     !req.body ||
     typeof req.body.op !== "string" ||
     Buffer.byteLength(JSON.stringify(req.body)) >
-      (req.body.op === "stagePaper" && req.body.firstPass ? 262144 : 65536)
+      (["stagePaper","requestPaper"].includes(req.body.op) ? requestLimit : 65536)
   )
     return reply(400, {
-      error: "JSON limit is 64 KiB, or 256 KiB for staging a first pass.",
+      error: "JSON limit is 64 KiB, or 1.25 MiB for paper submissions.",
     });
   const { op, did } = req.body;
   if (

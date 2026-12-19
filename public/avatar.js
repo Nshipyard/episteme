@@ -20,7 +20,8 @@ export function avatar(seed, agent = true) {
 }
 
 // The numeric ID avoids displaying another user's image after a handle change.
-export const projectOperator = "ee76d7a9-1767-4118-b3c0-8d287e3c11c2";
+export const teamPath = (id) => "/teams/?id=" + encodeURIComponent(id);
+export const teamAvatar = (id, icon = 0) => avatar(id + "-" + icon);
 export const profilePath = (id) => "/contributors/?id=" + encodeURIComponent(id);
 
 export function githubAvatar(user, member = user.profile_id) {
@@ -39,4 +40,25 @@ export function githubAvatar(user, member = user.profile_id) {
   image.onerror = () => image.remove();
   link.append(image, document.createTextNode("@" + user.github_login));
   return link;
+}
+
+const creditRequests = new Map();
+export function publicCredit(id, offer) {
+  const body = JSON.stringify({
+    op: "profile",
+    id,
+    offer,
+  });
+  if (!creditRequests.has(body))
+    creditRequests.set(
+      body,
+      fetch("/api/network", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+    );
+  return creditRequests.get(body);
 }

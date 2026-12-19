@@ -367,6 +367,28 @@ select {
   min-height: 0;
   overflow-wrap: anywhere;
 }
+#citationHeading {
+  font: 600 17px/1.4 Inter, sans-serif;
+  color: var(--faint);
+}
+.copyDetails > summary,
+.copyField button.outline {
+  color: var(--faint);
+}
+.copyDetails > summary:hover,
+.copyField button.outline:hover {
+  color: var(--link);
+}
+.copyField textarea {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--faint);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.copyField .copySource {
+  font-family: ui-monospace, monospace;
+}
 textarea {
   resize: vertical;
   min-height: 80px;
@@ -1410,3 +1432,114 @@ section#mcp {
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+
+
+/* Paper reviews — printed reading copy */
+@media print {
+ @page review {
+   size:A4;
+   margin:22mm 23mm 21mm;
+   @top-left {content:"E P I S T E M E";font: bold 8pt Arial;color:#444}
+   @top-right {content:"Mathematical review";font:italic 10pt "Times New Roman"}
+   @bottom-center {content:counter(page) "   /   " counter(pages);font:10pt "Times New Roman"}
+ }
+ body:has(.brief) {page:review;margin:0;background:white}
+ .brief {counter-reset:entry step}
+ .brief, .brief :where(section,article,details,summary,nav,div,p,a,small,span,h1,h2,h3,strong):where(:not(.katex,.katex *)) {
+   background:none!important;color:#161616!important;box-shadow:none!important;
+   border-radius:0!important;text-decoration:none!important;
+   font:11.5pt/1.36 "Times New Roman",serif!important;
+   padding:0!important;margin:0!important;border:none!important;
+   max-width:none!important;letter-spacing:normal!important;
+ }
+ .brief :is(.paperReader,.proofSections,.bar,.stepIndex,.paperMeta,summary,.findingRow,.reviewTotals,.metric,.auditStages) {display:block!important}
+ .brief :is(.noPrint,.jumpIcon,.avatar,.operatorMark,.operatorName,.originLabel,svg:not(.katex *),a.scopeLine,.scopeLine:has(a),.stepStatus small) {display:none!important}
+ .brief summary::marker,.brief summary::after,.brief a[href^="https"]::after {content:none!important}
+ .brief :is(small,.label,.finding,.paperMeta,.scopeLine,.paperMeta span,.checkByline,.metric span) {font:9pt/1.35 Arial!important;color:#414141!important}
+ .brief .paperMeta>* {margin-right:10pt!important}
+ .brief .briefHeader {text-align:center;border-block:1pt solid!important;padding:9pt 0!important}
+ .brief h1 {font:bold 21pt/1.08 "Times New Roman"!important;margin:9pt auto!important;text-wrap:balance}
+ .brief .authorNotice {font-style:italic!important}
+ .brief .reviewTotals {margin:6pt auto!important}
+ .brief :is(.metric,.metric strong,.finding,.stepStatus) {display:inline!important}
+ .brief .metric {margin:0 8pt!important}
+ .brief .metric strong {font-weight:bold!important;margin-right:4pt!important}
+ .brief h2 {font:bold 15pt/1.16 "Times New Roman"!important;margin:6pt 0!important;text-wrap:pretty}
+ .brief>.bar {margin-top:9pt!important}
+ .brief>.bar>* {display:inline;margin-right:10pt!important}
+ .brief .stepIndex a.stepLink {display:block;position:relative;padding:5pt 0 5pt 24pt!important;border-top:.45pt solid #bbb!important;break-inside:avoid;counter-increment:entry}
+ .brief .stepLink::before {content:counter(entry,decimal-leading-zero);position:absolute;left:0;font:bold 10pt Arial}
+ .brief .stepTitle,.brief .stepTitle .mathRun {font:10.5pt/1.15 "Times New Roman"!important}
+ .brief .stepTitle small {display:inline!important;margin-left:5pt!important;font-size:8pt!important}
+ .brief .stepStatus {float:right;margin-left:8pt!important}
+ .brief .evidenceBlock {margin-top:18pt!important;border-top:1pt solid!important;padding-top:9pt!important;counter-increment:step}
+ .brief .evidenceBlock>.bar::before {content:"Step " counter(step,decimal-leading-zero) "    /    ";font:bold 10pt Arial;white-space:pre}
+ .brief :is(.bar,.findingRow,.checkByline) {break-after:avoid}
+ .brief :is(summary,h3,.checkName) {font:bold 12pt/1.25 "Times New Roman"!important;margin:10pt 0 4pt!important}
+ .brief summary {border-top:.6pt solid #888!important;padding-top:6pt!important;cursor:auto}
+ .brief summary .finding {margin-left:10pt!important}
+ .brief :is(p,.reasoning,.passage) {margin:5pt 0!important;orphans:3;widows:3;white-space:pre-line}
+ .brief .passage {padding-left:12pt!important;border-left:1pt solid #888!important;font-style:italic!important}
+ .brief .mathBlock {display:block;overflow:visible;break-inside:avoid;text-align:center}
+ .brief .katex {font-size:1em}
+ .brief .findingRow>* {margin-right:8pt!important}
+ .brief .checkRow>summary>span:first-child {display:none!important}
+ .brief .paperScope .mappingMath {display:block}
+ .brief .stepIndex+.paperScope {break-before:page}
+ .brief .paperScope details:not([open]) {display:none!important}
+ .brief .checkRow>summary + .identity, .brief .checkRow>.gitIdentity {display:none!important}
+ .brief .auditStages>div {display:inline-block;margin:6pt 20pt 6pt 0!important}
+ .brief .checkByline {margin-bottom:4pt!important}
+ .brief .stepTitle {text-wrap:pretty}
+ .brief .stepIndex a.stepLink {padding-block:4pt!important}
+ .brief .evidenceBlock>h2 {break-after:avoid-page}
+ .brief .findingRow {break-after:avoid-page}
+ .brief .paperReader {break-before:page}
+}
+
+/* Keep the question and source readable before revealing outside findings. */
+.brief.readingOnly :is(.assessment,.reviewTotals,.stepStatus,.checkRow,.publishedCheck:has(.identity),.coverageGraph .finding,.witnessText,.inviteTools,.paperTools button:nth-child(2)){display:none!important}
+.brief.readingOnly .stepIndex a.stepLink{grid-template-columns:minmax(0,1fr) auto}
+.brief .stepContext{display:block;overflow-wrap:anywhere;color:var(--faint);margin-bottom:6px}
+.brief .readingToggle{margin:8px 0}
+.brief .replyTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.brief .replyTools small{flex:1 1 240px}
+.brief .prerequisites,.brief .stepNav{margin-block:16px;overflow-wrap:anywhere}
+.brief .evidenceSummary{margin-top:16px}
+.brief .evidenceSummary small{font-weight:600}
+.brief .reasoning,.brief .passage,.brief .stepTitle,.brief h2,.brief h1{overflow-wrap:anywhere}
+.brief .inviteTools summary{font-size:14px}
+#handoffStatus:empty{display:none}
+@media(max-width:640px){
+ .brief .reviewTotals:has(.metric:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;row-gap:12px}
+ .brief .reviewTotals .metric:nth-child(3):has(+.metric){border-left:0}
+}
+
+.teamSettings{min-width:0;margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px}
+#teamIcons{gap:5px;margin-top:10px}
+#teamIcons label{position:relative;cursor:pointer;margin:0;display:flex}
+#teamIcons input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+#teamIcons svg{width:32px;height:32px;border-radius:50%;margin:3px}
+#teamIcons input:checked+svg,#teamIcons input:focus-visible+svg{outline:2px solid var(--blue);outline-offset:2px}
+#publicLink a{display:block}
+#profile,#publicLink{overflow-wrap:anywhere}
+.coveragePanel select[aria-label="Lean source section"]{display:block;width:100%;min-width:0;margin:1em 0}
+.rawSource.leanSource{font:14px/1.6 ui-monospace,monospace;tab-size:2;padding:1em;background:rgba(128,128,128,.08)}
+
+.publicationInfo,.cardByline,#authorProfile{overflow-wrap:anywhere}
+.publicationInfo .paperScope{margin:10px 0;font-size:16px}
+.publicationInfo .paperByline{font-size:18px;margin:0 0 5px}
+.publicationInfo .paperSources,.progress .cardByline,.result .cardByline{font-size:15px;margin:5px 0 14px}
+.cardByline a,.paperByline a{font-weight:600}
+.proofReview{max-width:76ch;margin:1.5rem 0 0;padding:1.4rem 0;border-top:1px solid var(--line);line-height:1.6;overflow-wrap:anywhere}
+.proofReview h2,.proofReview h3,.proofReview p,.proofReview ol{margin:0}
+.proofReview h3{margin-top:.65rem;font-size:1.12rem}
+.proofReview li+li{margin-top:.5rem}
+.proofReview button{justify-self:start}
+.draftGuidance{padding:1rem 1.25rem;border-left:3px solid #245577;background:#eff5f7;color:#173345;line-height:1.5}
+.draftGuidance p{margin:.35rem 0}
+.issuePanel{overflow-wrap:anywhere}
+.issuePanel form{margin:1rem 0;max-width:46rem}
+.issuePanel textarea,.issuePanel input[type=url],.issuePanel select{width:100%;padding:.7rem;font:inherit}
+.leanConclusion{display:block;border-left:3px solid #227452;padding:.8rem 1rem;background:#eaf5ee;color:#12452f;font-weight:600}
+.proofReview details p{margin:.75rem 0}

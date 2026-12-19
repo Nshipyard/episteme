@@ -1,3 +1,4 @@
+import { leanLink, leanSections } from "../public/proof-source.js";
 // A board has an append-only list of rounds. Its source stays in papers.body.
 // Only admitted steps are visible to the ordinary blind review queue.
 import Ajv from "ajv";
@@ -90,6 +91,7 @@ export function boardTask(p) {
     version,
     claim,
     sourceText,
+    ...(leanLink(url) ? { sourceSections: leanSections(sourceText) } : {}),
     manifest: p.fingerprint,
     ...(r.focus ? { focus: r.focus } : {}),
   };

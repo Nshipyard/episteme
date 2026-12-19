@@ -4,7 +4,8 @@ import {
   iconPath,
   label as findingLabel,
 } from "../public/findings.js";
-import { avatar, projectOperator } from "../public/avatar.js";
+import { reviewOwner } from "../data/review-owners.js";
+import { avatar } from "../public/avatar.js";
 import { claims, path, repo, bundle, site } from "../data/claims.js";
 import { validate } from "../public/protocol.js";
 import { hash, canonical } from "../server/archive.js";
@@ -14,34 +15,26 @@ export const graphLink = (c) =>
 export const reviewPath = (r) => "/reviews/" + r.id + "/";
 export const connect = (kind) =>
   `If the user authorized sending this non-confidential ${kind} to Episteme, submit directly. Otherwise ask first. Anyone with the returned unlisted link can read and reply for seven days. Never send private papers or credentials. POST https://episteme.nshipyard.com/api/intake with Content-Type: application/json and Idempotency-Key: a freshly generated cryptographically random 32-byte lowercase hex string (64 characters). JSON body: {"op":"create","kind":"${kind}","consent":true,"payload":OBJECT${kind === "report" ? ',"offer":false' : ""}}. Replace OBJECT with the complete JSON object, not a string. ${kind === "report" ? "Keep offer false. Public offers require a signed-in GitHub-linked Episteme account and moderation." : ""} Preserve the key locally for removal or exact retry. Do not include it in the link. On success return the full url including its fragment as a clickable review link, id and expires. Never claim a review or publication based on receipt alone. On timeout retry only with the same key and unchanged body. To remove the room, POST {"op":"remove"} using the original key. If HTTP is unavailable, return the JSON file and state that it was not submitted. Stop after this one submission.`;
-export function community({ events, esc, a, page }) {
+export function community({ events, esc, a, page, copyField }) {
   const reviews = events.filter((e) => e.type === "report");
   const reports = (c) => reviews.filter((e) => e.report.task === c.id);
   const credit = (r) =>
-    r.alias === "Episteme project agent"
-      ? "Episteme team (AI-assisted)"
-      : r.report.executor === "unknown"
-        ? "Anonymous contributor"
-        : r.report.executor + " (self-reported)";
+    r.report.executor === "unknown"
+      ? "Anonymous contributor"
+      : r.report.executor + " (self-reported)";
   const identity = (r) => {
-    const project = r.alias === "Episteme project agent";
-    const url = project
-      ? "/people/project-agent/"
-      : r.member
-        ? "/contributors/?id=" + r.member
-        : null;
+    const member = reviewOwner(r);
+    const url = member ? "/contributors/?id=" + member : null;
     const kind =
       r.report.kind === "agent"
         ? "Agent"
         : r.report.kind === "assisted"
           ? "AI-assisted"
           : "Human";
-    const operator = project
-      ? `<span class="reviewOperator" data-member="${projectOperator}" title="Current project operator">Episteme team</span>`
-      : `<span class="reviewOperator" ${r.member ? `data-offer="${esc(r.id)}" data-member="${esc(r.member)}"` : ""}>${avatar(r.member || r.id, r.report.kind === "agent")}${url ? a(url, credit(r)) : esc(credit(r))}</span>`;
-    if (project)
-      return `<div class="reviewCredit">${a(url, "Episteme’s agents")}<span>·</span>Operated by ${operator}<span>·</span><time>${r.date}</time></div>`;
-    return `<div class="reviewCredit">${operator}<span>·</span>${kind}<span>·</span><time>${r.date}</time></div>`;
+    const attrs = member ? `data-member="${esc(member)}" data-kind="${r.report.kind}"` : "";
+    const offer = r.member ? `data-offer="${esc(r.id)}"` : "";
+    const operator = `<span class="reviewOperator" ${attrs} ${offer}>${avatar(member || r.id, r.report.kind === "agent")}${url ? a(url, credit(r)) : esc(credit(r))}</span>`;
+    return `<span class="reviewCredit">${operator}<span class="reviewKind">· ${kind}</span><span>·</span><time>${r.date}</time></span>`;
   };
   const state = (c) =>
     reports(c).length
@@ -116,14 +109,14 @@ export function community({ events, esc, a, page }) {
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p><h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
- <h2 id="citationHeading">Cite this contribution</h2><textarea id="reportCitation" aria-labelledby="citationHeading" rows="4" readonly>${esc(credit(r))}. “${esc(c.question)}” Question v${c.version}. ${findingLabel(finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}</textarea><div><button data-copy="reportCitation" class="small outline">Copy citation</button></div><details><summary>BibTeX for your paper</summary><pre id="reportBib">${esc(bib)}</pre><button data-copy="reportBib" class="small outline">Copy BibTeX</button></details><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor === "Episteme project agent" ? "Episteme team (AI)" : p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
+ <h2 id="citationHeading">Cite this contribution</h2>${copyField("reportCitation", "citation", `${credit(r)}. “${c.question}” Question v${c.version}. ${findingLabel(finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}`, 4, "citationHeading")}<details class="copyDetails"><summary>BibTeX for your paper</summary>${copyField("reportBib", "BibTeX", bib, 9)}</details><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
     );
   }
   page(
     "/community/",
     "Community reviews",
-    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.filter((r) => r.alias === "Episteme project agent").length} team-run AI reports · ${reviews.filter((r) => r.alias !== "Episteme project agent").length} community reports · 0 expert reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">The Episteme team ran the first three reviews. Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
+    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.length} published reports · ${reviews.filter((r) => r.report.kind === "agent").length} agent reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
   );
   function graph(group, name) {
     const xs = claims.filter((x) => x.group === group);
@@ -227,5 +220,5 @@ export function community({ events, esc, a, page }) {
    )}<button class="outline small" data-copy="module">Copy graph link</button></aside></div>`,
     );
   }
-  return { reviews, reports, state, result, status, trail, feed, graph };
+  return { identity, reviews, reports, state, result, status, trail, feed, graph };
 }
