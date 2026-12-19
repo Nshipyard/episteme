@@ -51,6 +51,12 @@ function brief(c) {
 const digest = (c) => hash(canonical(brief(c)));
 export async function network(pool, b, auth = {}) {
   const { op } = b;
+  const requireGithub = (user) =>
+    check(
+      user.github_id,
+      403,
+      "Link GitHub in your Episteme account before reviewing.",
+    );
   const client = await pool.connect();
   const many = async (sql, ...params) => (await client.query(sql, params)).rows;
   const one = async (...args) => (await many(...args))[0];
@@ -119,21 +125,42 @@ export async function network(pool, b, auth = {}) {
         check(validKey(b.code), 401, "Invalid pairing code");
         const token = random();
         const a = await one(
-          "UPDATE agents SET pairing=NULL,credential=$2,last_seen=now() WHERE pairing=$1 AND until_at>now() AND NOT revoked RETURNING id,name,daily,topic",
+          "UPDATE agents SET pairing=NULL,credential=$2,last_seen=now() WHERE pairing=$1 AND until_at>now() AND NOT revoked AND EXISTS(SELECT 1 FROM contributors c WHERE c.id=agents.member AND c.github_id IS NOT NULL) RETURNING id,name,daily,topic",
           hash(b.code),
           hash(token),
         );
         check(a, 401, "Pairing expired or already used");
         return { ...a, token };
       }
-      if (["next", "finish", "decline"].includes(op)) {
+      if (["agentStatus", "next", "finish", "decline"].includes(op)) {
         check(validKey(auth.token), 401, "Agent credential required");
         await many("SELECT pg_advisory_xact_lock(807319)");
         const a = await one(
-          "SELECT a.*,c.team,c.github_id,c.listed FROM agents a JOIN contributors c ON c.id=a.member WHERE a.credential=$1 AND NOT revoked FOR UPDATE OF a",
+          "SELECT a.*,c.team,c.github_id,c.github_login,c.listed FROM agents a JOIN contributors c ON c.id=a.member WHERE a.credential=$1 AND NOT revoked FOR UPDATE OF a",
           hash(auth.token),
         );
         check(a, 401, "Disconnected");
+        if (op === "agentStatus")
+          return {
+            name: a.name,
+            github: a.github_login,
+            publicCredit: !!(a.github_id && a.listed),
+            daily: a.daily,
+            community: a.community,
+            coverage: a.coverage,
+            status: !a.github_id
+              ? "github_required"
+              : a.paused
+                ? "paused"
+                : "connected",
+            account: "https://episteme.nshipyard.com/account/#githubAccount",
+          };
+        if (op === "next" && !a.github_id)
+          return {
+            status: "github_required",
+            account: "https://episteme.nshipyard.com/account/#githubAccount",
+          };
+        if (op === "finish") requireGithub(a);
         await many("UPDATE agents SET last_seen=now() WHERE id=$1", a.id);
         await many(
           "UPDATE assignments SET state='expired' WHERE state='assigned' AND expires<=now()",
@@ -287,6 +314,12 @@ export async function network(pool, b, auth = {}) {
         )
           return { id: job.id, status: job.state };
         check(job.state === "assigned", 409, "Assignment closed");
+        if (op === "finish")
+          check(
+            job.operator_github === a.github_id,
+            403,
+            "The GitHub account changed. Decline this assignment.",
+          );
         if (op === "decline") {
           await many(
             "UPDATE assignments SET state='declined' WHERE id=$1",
@@ -348,6 +381,15 @@ export async function network(pool, b, auth = {}) {
         return { proof };
       }
       if (op === "githubUnlink") {
+        await many("SELECT pg_advisory_xact_lock(807319)");
+        await many(
+          "UPDATE assignments SET state='declined' WHERE member=$1 AND state='assigned'",
+          me.id,
+        );
+        await many(
+          "UPDATE agents SET pairing=NULL WHERE member=$1 AND credential IS NULL",
+          me.id,
+        );
         await many(
           "UPDATE contributors SET github_id=NULL,github_login=NULL,github_proof=NULL,github_until=NULL WHERE id=$1",
           me.id,
@@ -360,6 +402,11 @@ export async function network(pool, b, auth = {}) {
           me.id,
         );
         const gh = await proveGithub(b.gist, row?.github_proof);
+        check(
+          !me.github_id || String(me.github_id) === String(gh.id),
+          409,
+          "Unlink your current GitHub account before switching.",
+        );
         check(
           !(await one(
             "SELECT 1 FROM assignments WHERE operator_github=$1 AND member<>$2 UNION ALL SELECT 1 FROM papers WHERE author_github=$1 AND owner<>$2 LIMIT 1",
@@ -400,6 +447,7 @@ export async function network(pool, b, auth = {}) {
       }
       check(me.alias, 422, "Save your profile first");
       if (op === "connect") {
+        requireGithub(me);
         check(label(b.team), 422, "Enter the operator group for this agent.");
         const group = b.team
           .trim()
@@ -495,6 +543,7 @@ export async function network(pool, b, auth = {}) {
         return {};
       }
       if (op === "offer") {
+        requireGithub(me);
         const j = await one(
           "SELECT j.*,a.name FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.id::text=$1 AND j.member=$2 AND state='submitted' FOR UPDATE OF j",
           b.id,

@@ -22,7 +22,14 @@ test(
       await pool.end();
     });
     await pool.query(fs.readFileSync("server/links.sql", "utf8"));
-    const call = (data, k) => links(pool, data, k, "local");
+    await pool.query(fs.readFileSync("server/network.sql", "utf8"));
+    const sid = key();
+    const { hash } = await import("../server/archive.js");
+    await pool.query(
+      "WITH c AS (INSERT INTO contributors(identity_hash,github_id) VALUES('fixture',123) RETURNING id) INSERT INTO network_sessions(sid,member,proof) SELECT $1,id,'fixture' FROM c",
+      [hash(sid)],
+    );
+    const call = (data, k) => links(pool, data, k, "local", sid);
     const k = key();
     const data = {
       op: "create",
@@ -108,6 +115,7 @@ test(
       ),
       { status: 422 },
     );
+    await assert.rejects(links(pool, report, key(), "local"), { status: 403 });
     assert.equal((await call(report, key())).status, "awaiting moderation");
     const reportRoom = await call(report, key());
     const grant2 = await call(

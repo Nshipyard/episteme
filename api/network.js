@@ -30,6 +30,7 @@ export default async function handler(req, res) {
   if (
     ![
       "stagePaper",
+      "agentStatus",
       "next",
       "finish",
       "decline",

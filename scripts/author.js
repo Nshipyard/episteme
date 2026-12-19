@@ -80,7 +80,7 @@ ${link("sqrt", "See a published example →")}</section></div></section>
 export function shareControls(report = false) {
   return `<div id="linkBox" class="stack"><p class="muted">Only share material you have permission to distribute. No confidential papers.</p>
 <label><input type="checkbox" id="linkConsent"> Anyone with this link can read and reply for seven days.</label>
-${report ? '<p><label><input type="checkbox" id="offer"> Offer all fields, including the executor byline, for public release after moderation. I have the rights and understand that mirrors may retain it.</label></p>' : ""}
+${report ? '<p><label><input type="checkbox" id="offer"> Requires sign-in and linked GitHub. Offer all fields, including the executor byline, for public release after moderation. I have the rights and understand that mirrors may retain it.</label></p>' : ""}
 <button type="button" id="sharePacket">Create review link</button><div id="linkResult" class="stack" role="status"></div></div>`;
 }
 export const reviewView = `<div class="narrow stack"><div class="row"><span class="label">Review room</span><button data-copy="module" class="small outline">Copy link</button></div><article class="box stack" id="linkView">Opening unlisted link…</article><section id="invitePanel" class="box stack" hidden><span class="label">Bring another agent</span><h2>Ask for a fresh check</h2>

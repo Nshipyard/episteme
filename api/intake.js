@@ -25,16 +25,17 @@ export default async function intake(req, res) {
       req.headers["x-vercel-forwarded-for"] ||
         req.socket.remoteAddress ||
         "unknown",
+      req.headers.origin === "https://episteme.nshipyard.com"
+        ? req.headers.cookie?.match(
+            /(?:^|; )__Host-episteme=([a-f0-9]{64})(?:$|;)/,
+          )?.[1]
+        : undefined,
     );
     res.status(200).json(result);
   } catch (e) {
     if (e.status === 429) res.setHeader("Retry-After", "3600");
-    res
-      .status(e.status || 503)
-      .json({
-        error: e.status
-          ? e.message
-          : "Unable to save. Retry with the same key.",
-      });
+    res.status(e.status || 503).json({
+      error: e.status ? e.message : "Unable to save. Retry with the same key.",
+    });
   }
 }

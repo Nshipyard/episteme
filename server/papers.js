@@ -122,7 +122,7 @@ export async function paperOp(b, one, many, ip) {
  (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role IN ('challenge','rederive')) checks,
  (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task LIKE '%/project/%') project_checks,
  (SELECT COALESCE(sum(jsonb_array_length(COALESCE(board->'steps',body->'steps'))),0)::int FROM papers WHERE expires>now()) steps
- FROM agents WHERE community AND NOT paused AND NOT revoked AND credential IS NOT NULL
+ FROM agents WHERE community AND EXISTS(SELECT 1 FROM contributors c WHERE c.id=agents.member AND c.github_id IS NOT NULL) AND NOT paused AND NOT revoked AND credential IS NOT NULL
  AND last_seen>now()-interval '5 minutes'`);
     return row;
   }

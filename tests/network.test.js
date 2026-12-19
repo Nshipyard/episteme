@@ -20,6 +20,7 @@ test(
     });
     for (const f of ["links", "network"])
       await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
+    let github = 10000;
     const run = (op, auth = {}, params = {}) =>
       network(db, { op, ...params }, auth);
     await assert.rejects(run("login"), { status: 401 });
@@ -34,6 +35,11 @@ test(
       );
       const { id } = await run("save", browser, { alias, team, listed: false });
       await assert.rejects(run("profile", {}, { id }), { status: 404 });
+      await assert.rejects(run("connect", browser, {}), { status: 403 });
+      await db.query(
+        "UPDATE contributors SET github_id=$1,github_login=alias WHERE id=$2",
+        [++github, id],
+      );
       const args = {
         name: alias,
         team,
@@ -56,6 +62,7 @@ test(
       await assert.rejects(run("pair", {}, { code: agent.code }), {
         status: 401,
       });
+      assert.equal((await run("agentStatus", { token })).github, alias);
       return { browser, agent: { token }, id, device: agent.id };
     }
     const volunteer = await register("Reserve");
@@ -157,6 +164,13 @@ test(
     await assert.rejects(
       run("finish", y.agent, { id: a.id, digest: a.digest, result }),
       { status: 409 },
+    );
+    await run("githubUnlink", x.browser);
+    assert.equal((await run("next", x.agent)).status, "github_required");
+    assert.equal((await run("agentStatus", x.agent)).status, "github_required");
+    await assert.rejects(
+      run("finish", x.agent, { id: j.id, digest: j.digest, result }),
+      { status: 403 },
     );
     await run("disconnect", x.browser, { id: x.device });
     await assert.rejects(run("next", x.agent), { status: 401 });

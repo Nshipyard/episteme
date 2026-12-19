@@ -20,6 +20,7 @@ test(
     });
     for (const f of ["links", "network"])
       await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
+    let github = 10000;
     const run = (op, auth = {}, params = {}) =>
       network(db, { op, ...params }, auth);
     const register = (alias) =>
@@ -50,6 +51,11 @@ test(
     });
     async function agent(name, team = name) {
       const user = await register(name);
+      const me = await run("me", user);
+      await db.query(
+        "UPDATE contributors SET github_id=coalesce(github_id,$1),github_login=alias WHERE id=$2",
+        [++github, me.id],
+      );
       const { code } = await run("connect", user, {
         team,
         name,

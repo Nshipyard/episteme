@@ -9,7 +9,7 @@ function requireIt(ok, status, message) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
 const keyOK = (k) => typeof k === "string" && /^[a-f0-9]{64}$/.test(k);
-export async function links(db, body, key, ip) {
+export async function links(db, body, key, ip, sid) {
   requireIt(
     body && typeof body === "object" && !Array.isArray(body),
     400,
@@ -161,6 +161,16 @@ export async function links(db, body, key, ip) {
         requireIt(existing.expires > Date.now(), 410, "Expired");
         return result(existing);
       }
+      if (offer)
+        requireIt(
+          keyOK(sid) &&
+            (await one(
+              "SELECT 1 FROM network_sessions s JOIN contributors c ON c.id=s.member WHERE s.sid=$1 AND s.expires>now() AND c.github_id IS NOT NULL",
+              hash(sid),
+            )),
+          403,
+          "Sign in and link GitHub before offering a report publicly.",
+        );
       await client.query(
         "INSERT INTO retired_links SELECT owner_hash FROM links WHERE expires<=now() ON CONFLICT DO NOTHING",
       );

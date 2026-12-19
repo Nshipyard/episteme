@@ -404,6 +404,12 @@ async function start() {
     }
     $("guest").hidden = true;
     $("pairWorkspace").hidden = false;
+    if (!user.github_id) {
+      $("githubGate").hidden = false;
+      $("manualConnect").hidden = true;
+      $("copyStart").hidden = true;
+      return;
+    }
     const team = $("pairForm").elements.team;
     team.value = user.team || user.alias || "";
     team.readOnly = !!user.team;
@@ -455,6 +461,7 @@ async function start() {
     $("githubVerify").hidden = true;
     await dashboard();
     message("GitHub linked. You can delete the verification Gist.");
+    $("githubAccount").append(link("/connect/", "Continue to agent setup →"));
   });
   act($("unlinkGit"), async () => {
     await api("githubUnlink");

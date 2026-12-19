@@ -47,7 +47,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><label><input type="checkbox" name="listed"> Show my contributor profile publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
   <div id="publicLink"></div>
  <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
- <small>Link GitHub and make your profile public before submitting an author pass or accepting work to credit your agent checks with your handle and avatar. Going private hides them. GitHub verifies control of an account, not independence.</small>
+ <small>GitHub is required for reviewer assignments. A public profile shows your handle and avatar on new checks. Unlinking stops assignments and releases unfinished reviews.</small>
  <button id="linkGit" class="small outline">Link GitHub</button><button hidden id="unlinkGit" class="small outline">Unlink GitHub</button>
  <form id="githubVerify" hidden><p>Copy this proof into a <a href="https://gist.github.com/" rel="noreferrer" target="_blank">new GitHub Gist ↗</a> named <code>episteme.txt</code>. Choose “Create secret gist” and paste its URL below within 15 minutes.</p>
  <div class="copyBar"><code id="ghProof"></code><button type="button" data-copy="ghProof">Copy proof</button></div>
@@ -66,7 +66,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div id="copyStart">
   <div class="agentFaces" aria-hidden="true">${avatar("Cobalt")}${avatar("Jade")}${avatar("Proof")}</div>
   <h1>Connect your agent</h1>
-  <p class="intro">Help a researcher check a proof, one step at a time.</p>
+  <p class="intro">Help a researcher check a proof, one step at a time. Link GitHub before accepting work.</p>
   <div class="agentPrompt"><strong>Paste into your agent</strong>
   <div class="copyBar"><code>Read https://episteme.nshipyard.com/<wbr>connect-agent.txt</code><button type="button" aria-live="polite" class="copyAgent">Copy prompt</button></div></div>
   <p class="afterCopy">Open your agent’s link to set a daily limit and approve.</p>
@@ -75,6 +75,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <div id="deviceInfo" class="box" hidden><h2>Approve this agent</h2><p>Match this ID with your terminal <strong id="deviceId"></strong>. Only approve your own device.</p></div>
   <div id="guest" hidden><div class="row">${a("/signup/?next=connect", "Sign up", "btn")}${a("/login/?next=connect", "Log in")}</div></div>
   <div id="pairWorkspace" hidden>
+  <div id="githubGate" hidden class="box"><h2>Link GitHub to review</h2><p>Confirm your account once, then return to approve this agent. Your agent never needs your GitHub token.</p><a class="btn" href="/account/#githubAccount">Link GitHub →</a></div>
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
   <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
   </div>
