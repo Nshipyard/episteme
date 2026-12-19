@@ -207,9 +207,15 @@ test(
       }),
       { status: 422 },
     );
+    await db.query(
+      "UPDATE contributors SET github_id=987,github_login='Author',listed=true WHERE alias='Writer'",
+    );
     const saved = await run("requestPaper", owner, request);
     const view = () => run("readPaper", {}, { token: saved.reader });
     assert.equal((await view()).coverage[0].author, true);
+    assert.equal((await view()).steps[0].project[0].github_login, "Author");
+    await db.query("UPDATE contributors SET listed=false WHERE alias='Writer'");
+    assert.equal((await view()).steps[0].project[0].github_login, undefined);
     assert.equal((await view()).steps[0].project.length, 2);
     assert.equal((await run("pulse")).checks, 0);
     assert.equal(

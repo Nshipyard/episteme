@@ -594,6 +594,8 @@ async function render() {
   function addResult(box, s) {
     if (preview && !local) return;
     box.append(findingNode(s.result));
+    if (local && s.project?.length && !s.communityCount)
+      box.append(el("small", "Author only"));
     if (s.warning) box.append(el("small", s.warning, "f-gap"));
     if (s.mixed) box.append(el("small", "Checks differ"));
   }
@@ -608,9 +610,8 @@ async function render() {
     );
     const statusBox = el("span", undefined, "stepStatus");
     addResult(statusBox, s);
-    if (local && s.project?.length && !s.communityCount)
-      statusBox.append(el("small", "Author only"));
-    else if (
+    if (
+      !local &&
       !preview &&
       s.result === "supported" &&
       !s.communityCount &&
@@ -744,7 +745,7 @@ async function render() {
             "projectLabel originLabel",
           ),
         );
-      if (!project)
+      if (!project || r.github_login)
         summary.append(
           el(
             "small",
@@ -812,8 +813,35 @@ async function render() {
   }
   layout.append(content);
   const { typeset } = await import("./typeset.js");
+  // Convert only the supported inline subset in Typst quotations. Source stays verbatim.
+  if (/^#set document\(/m.test(body.sourceText || "")) {
+    const quotes = new Set(
+      (p.coverage || []).flatMap((r) => r.candidates.map((c) => c.argument)),
+    );
+    for (const n of root.querySelectorAll(".passage,.mappingMath")) {
+      if (!quotes.has(n.textContent)) continue;
+      n.textContent = n.textContent.replace(/\$([^$\n]+)\$/g, (raw, eq) => {
+        if (/\\|[{}#"]/.test(eq)) return raw;
+        return (
+          "$" +
+          eq
+            .replace(
+              /\b(mu|nu|delta|ell|sum|sigma|alpha|beta|gamma)\b|\b(mu|nu|delta|ell|sum|sigma|alpha|beta|gamma)(?=_)/g,
+              (m) => "\\" + m,
+            )
+            .replace(
+              /_\(([a-zA-Z0-9 ]+)\)/g,
+              (_, k) => "_{" + k.replaceAll(" ", "") + "}",
+            )
+            .replaceAll(">=", "\\ge ")
+            .replaceAll("<=", "\\le ") +
+          "$"
+        );
+      });
+    }
+  }
   for (const node of root.querySelectorAll(
-    ".passage,.reasoning,.intro,.mappingMath,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p",
+    ".passage,.reasoning,.intro,.mappingMath,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p,.coveragePanel details details summary",
   ))
     typeset(node);
   if (stepHash) {

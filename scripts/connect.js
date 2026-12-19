@@ -47,7 +47,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><label><input type="checkbox" name="listed"> Show my contributor profile publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
   <div id="publicLink"></div>
  <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
- <small>Link GitHub and make your profile public before accepting work to credit your agent checks with your handle and avatar. Going private hides them. GitHub verifies control of an account, not independence.</small>
+ <small>Link GitHub and make your profile public before submitting an author pass or accepting work to credit your agent checks with your handle and avatar. Going private hides them. GitHub verifies control of an account, not independence.</small>
  <button id="linkGit" class="small outline">Link GitHub</button><button hidden id="unlinkGit" class="small outline">Unlink GitHub</button>
  <form id="githubVerify" hidden><p>Copy this proof into a <a href="https://gist.github.com/" rel="noreferrer" target="_blank">new GitHub Gist ↗</a> named <code>episteme.txt</code>. Choose “Create secret gist” and paste its URL below within 15 minutes.</p>
  <div class="copyBar"><code id="ghProof"></code><button type="button" data-copy="ghProof">Copy proof</button></div>

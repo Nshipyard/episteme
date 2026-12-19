@@ -204,6 +204,13 @@ export async function paperOp(b, one, many, ip) {
     paper.id,
   );
   const { id, board, ...out } = paper;
+  const credit =
+    board?.local && board.credit
+      ? await one(
+          "SELECT c.github_id,c.github_login FROM papers p JOIN contributors c ON c.id=p.owner WHERE p.id=$1 AND c.github_id=p.author_github AND c.listed",
+          id,
+        )
+      : null;
   const coverage = publicBoard(board);
   for (const [i, r] of (coverage || []).entries()) {
     for (const t of r.receipts) {
@@ -211,6 +218,7 @@ export async function paperOp(b, one, many, ip) {
         (c) =>
           c.task === id + "/board/" + (i + 1) && c.role === t.role && c.result,
       );
+      if (r.author && credit) Object.assign(t, credit);
       if (receipt)
         Object.assign(t, {
           github_id: receipt.github_id,
@@ -235,13 +243,15 @@ export async function paperOp(b, one, many, ip) {
             (r) => r.task === id + "/" + i && r.role === "followup" && r.result,
           )
           .map(({ task, ...row }) => row)[0] || null,
-      project: (board?.local?.[i] || []).concat(
-        checks
-          .filter(
-            (r) => r.task === id + "/" + i + "/project/" + r.role && r.result,
-          )
-          .map(({ task, ...rest }) => rest),
-      ),
+      project: (board?.local?.[i] || [])
+        .map((x) => ({ ...x, ...credit }))
+        .concat(
+          checks
+            .filter(
+              (r) => r.task === id + "/" + i + "/project/" + r.role && r.result,
+            )
+            .map(({ task, ...rest }) => rest),
+        ),
       notes: checks
         .filter((r) => r.task.split("/")[1] === String(i) && r.result?.note)
         .map((r) => ({ receipt: r.id, role: r.role, ...r.result.note })),
@@ -323,6 +333,7 @@ export async function manage(b, me, one, many) {
         "The first pass is tied to the exact draft. Rerun it after editing.",
       );
       local = draft.local_board;
+      local.credit = !!(me.github_id && me.listed);
     }
   }
   const prior = await one(
