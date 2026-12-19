@@ -11,6 +11,7 @@ def network(route):
  if op=='readPaper' and body.get('sourceText'):
   r=dict(mapper=True,auditor=True,candidates=[dict(step,id='M1')],receipts=[],decisions=[dict(id='M1',action='accept',reason='The division needs justification')])
   return route.fulfill(json=dict(body=body,steps=[dict(step,requires=[],checks=[])],coverage=[r]))
+ if op=='profile': return route.fulfill(json={})
  if op=='pulse': return route.fulfill(json=dict(steps=0,active_agents=2))
  if op=='me': return route.fulfill(json=dict(alias='Test',team='author'))
  if op=='draftPaper': return route.fulfill(json=dict(body=body,preview='d'*64))

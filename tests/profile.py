@@ -18,6 +18,7 @@ with sync_playwright() as p:
     if not signed:return route.fulfill(status=401,json={'error':'guest'})
     resp=user
    elif op=='myPapers':resp={'papers':[]}
+   elif op=='profile':resp=dict(github_id='123',github_login='MathTest')
    elif op=='githubStart':resp=dict(proof='one-time proof')
    elif op=='githubVerify':user.update(github_id='123',github_login='MathTest')
    elif op=='githubUnlink':user.update(github_id=None,github_login=None)
@@ -97,7 +98,7 @@ with sync_playwright() as p:
    if path.startswith(('/community/', '/people/')):
     row=page.locator('.contribution').first
     expect(row.locator('.reviewHeading .finding')).to_be_visible()
-    expect(row.locator('.reviewCredit .reviewOperator')).to_have_text('@Nshipyard')
+    expect(row.locator('.reviewCredit .reviewOperator')).to_have_text('@MathTest')
     assert row.locator('h3').bounding_box()['y']<row.locator('.reviewCredit').bounding_box()['y']
     assert row.locator('.reviewCredit img').bounding_box()['width']<=20
    else:expect(page.locator('.identity svg.avatar circle').first).to_be_visible()

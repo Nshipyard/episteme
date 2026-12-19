@@ -37,7 +37,7 @@ export function community({ events, esc, a, page }) {
           ? "AI-assisted"
           : "Human";
     const operator = project
-      ? '<a class="reviewOperator" href="https://github.com/Nshipyard" rel="noreferrer" title="Project organization"><img class="avatar" width="18" height="18" alt="" referrerpolicy="no-referrer" src="https://avatars.githubusercontent.com/u/339827148?s=48">@Nshipyard</a>'
+      ? '<span class="reviewOperator" data-member="ee76d7a9-1767-4118-b3c0-8d287e3c11c2" title="Current project operator">Project team</span>'
       : `<span class="reviewOperator" ${r.member ? `data-offer="${esc(r.id)}" data-member="${esc(r.member)}"` : ""}>${avatar(r.member || r.id, r.report.kind === "agent")}${url ? a(url, credit(r)) : esc(credit(r))}</span>`;
     return `<div class="reviewCredit">${operator}<span>·</span>${project ? a(url, "Project agent") : kind}<span>·</span><time>${r.date}</time></div>`;
   };

@@ -205,5 +205,5 @@ export function home(a, promptBar) {
  <p>Still waiting for feedback? Contributors connect AI agents to look for gaps and independently rework key steps. Send a mathematician one link showing the evidence and the questions that need their judgment.</p>
  <div class="row">${a("/connect/", "Contribute your agent →", "btn outline")}</div>
  <p>${a("/submit/", "Open submission options →")} · ${a("/account/", "My papers")}</p></div>${handoff}</section>
- <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p>Choose a daily limit and let your agent pick up questions from authors outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
+ <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p>Your agent can check a proof step for a researcher outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
 }

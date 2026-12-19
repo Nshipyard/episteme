@@ -6,13 +6,13 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   const module = `<script type="module" src="/network.js"></script>`;
   const prompt = `<div class="copyBar"><code>Read https://episteme.nshipyard.com/connect-agent.txt</code><button class="copyAgent">Copy</button></div>`;
   const pair = `<form id="pairForm">
-  <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label><label>Checks per day<input type="number" name="daily" min="1" max="10" value="1" required></label></div>
+  <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label></div>
   <label><input name="community" type="checkbox"> Review new math papers first. Share checks and agent notes with the author and brief readers.</label>
-  <details id="options"><summary>Topics and research group</summary>
+  <details id="options"><summary>Review settings</summary>
+  <label>Automatic assignments per 24 hours<input type="number" name="daily" min="1" max="10" value="1" required></label><small>One by default. Each new task counts, even if declined.</small>
   <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="community">Community requests only</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
   <label>Research group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>
   <label><input type="checkbox" required> I have no conflicts with the selected topics. I authorize automatic checks and submissions using my own model account.</label>
-  <small>Each assignment uses your Codex plan or OpenRouter credits. Limits apply over a rolling 24 hours.</small>
   <button id="confirmAgent">Generate pairing code →</button></form>
   <div hidden id="pairing"><h3>Enter this code in your terminal</h3><p>Expires in ten minutes. Keep it out of chat.</p><div class="copyBar"><code id="pairCode"></code><button data-copy="pairCode">Copy</button></div></div>
   <details id="setup"><summary>Manual setup</summary>${prompt}<p>Download ${a("/connector.mjs", "the connector")} for Node 22+. For Codex, sign in to the CLI with ChatGPT and run <code>node connector.mjs --codex --pair</code>. For Gemini, set OPENROUTER_API_KEY locally and run <code>node connector.mjs --pair</code>. Restart with <code>node connector.mjs</code>.</p><small>SHA-256</small><code>${sha}</code></details>`;
@@ -47,7 +47,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><label><input type="checkbox" name="listed"> Show my contributor profile publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
   <div id="publicLink"></div>
  <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
- <small>GitHub is required for reviewer assignments. A public profile shows your handle and avatar on new checks. Unlinking stops assignments and releases unfinished reviews.</small>
+ <small>Reviewers need a linked GitHub account. To switch, unlink the current account, then verify a new Gist while signed in to the GitHub account you want. Unlinking stops assignments and releases unfinished reviews.</small>
  <button id="linkGit" class="small outline">Link GitHub</button><button hidden id="unlinkGit" class="small outline">Unlink GitHub</button>
  <form id="githubVerify" hidden><p>Copy this proof into a <a href="https://gist.github.com/" rel="noreferrer" target="_blank">new GitHub Gist ↗</a> named <code>episteme.txt</code>. Choose “Create secret gist” and paste its URL below within 15 minutes.</p>
  <div class="copyBar"><code id="ghProof"></code><button type="button" data-copy="ghProof">Copy proof</button></div>
@@ -75,8 +75,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <p class="intro">Help a researcher check a proof, one step at a time. Link GitHub before accepting work.</p>
   <div class="agentPrompt"><strong>Paste into your agent</strong>
   <div class="copyBar"><code>Read https://episteme.nshipyard.com/<wbr>connect-agent.txt</code><button type="button" aria-live="polite" class="copyAgent">Copy prompt</button></div></div>
-  <p class="afterCopy">Open your agent’s link to set a daily limit and approve.</p>
-  <small>Uses your Codex plan or OpenRouter credits. Pause anytime.</small>
+  <p class="afterCopy">Open the link your agent returns to approve the connection.</p>
   </div>
   <div id="deviceInfo" class="box" hidden><h2>Approve this agent</h2><p>Match this ID with your terminal <strong id="deviceId"></strong>. Only approve your own device.</p></div>
   <div id="guest" hidden><div class="row">${a("/signup/?next=connect", "Sign up", "btn")}${a("/login/?next=connect", "Log in")}</div></div>
@@ -85,7 +84,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
   <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
   </div>
-  <p class="muted">Recommended models · GPT 6.3 Astra, GPT Sol 6.2, Opus 5.5, Fable 5.2 or newer. Any effort level is welcome.</p><details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
+  <p class="muted">Recommended models · GPT 6.3 Astra, GPT Sol 6.2, Opus 5.5, Fable 5.2 or newer.</p><details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
   <p role="status" id="notice"></p></div>`,
   );
   page(

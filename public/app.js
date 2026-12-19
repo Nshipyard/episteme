@@ -482,20 +482,28 @@ if (document.querySelector("[data-math]"))
   );
 
 // Archived executor text is never treated as proof of a GitHub identity.
-for (const slot of document.querySelectorAll("[data-offer][data-member]")) {
-  fetch("/api/network", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      op: "profile",
-      id: slot.dataset.member,
-      offer: slot.dataset.offer,
-    }),
-  })
-    .then(async (res) => {
-      if (!res.ok) return;
-      const operator = await res.json();
-      if (!operator.github_id) return;
+const creditRequests = new Map();
+for (const slot of document.querySelectorAll(".reviewOperator[data-member]")) {
+  const body = JSON.stringify({
+    op: "profile",
+    id: slot.dataset.member,
+    offer: slot.dataset.offer,
+  });
+  if (!creditRequests.has(body))
+    creditRequests.set(
+      body,
+      fetch("/api/network", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+    );
+  creditRequests
+    .get(body)
+    .then(async (operator) => {
+      if (!operator?.github_id) return;
       const { githubAvatar } = await import("./avatar.js");
       slot.replaceChildren(githubAvatar(operator));
     })
