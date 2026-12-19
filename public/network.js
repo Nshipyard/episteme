@@ -153,7 +153,7 @@ async function dashboard() {
     });
     box.append(
       link(url, paper.title),
-      el("small", [paper.version,paper.scope].filter(Boolean).join(" · ")),
+      ...(/^([a-f0-9]{40})$/i.test(paper.version) ? [] : [el("small",paper.version)]),
       el(
         "p",
         (paper.audited && !paper.decided
@@ -164,15 +164,20 @@ async function dashboard() {
             : paper.decided
               ? "No questions admitted · "
               : "") +
-          (paper.publicId ? "Public · No expiry" : "Unlisted · Expires " + new Date(paper.expires).toLocaleDateString()),
+          (paper.delisted_at ? "Removed from listings · Record retained" : paper.publicId ? "Public · No expiry" : "Unlisted · Expires " + new Date(paper.expires).toLocaleDateString()),
       ),
     );
-    if (user.listed && user.team_name)
-    $("publicLink").append(link(teamPath(user.id), user.team_name + " →"));
-  const actions = el("div","");
+    if (paper.scope) {
+      const scope = el("details");
+      scope.append(el("summary","Review scope"),el("p",paper.scope));
+      box.append(scope);
+    }
+    const actions = el("div","");
     actions.className="row";
     if (paper.publicId) copy.textContent="Copy public link";
-    else if (paper.steps) {
+    else if (paper.has_assignments) {
+      box.append(el("small","This request stays unlisted while private assignments are active or submitted. You can still share the review link."));
+    } else if (paper.steps) {
       const publish = el("button","Publish review");
       publish.className="small";
       act(publish,async()=>{
@@ -185,7 +190,7 @@ async function dashboard() {
     actions.append(copy);
     if (!paper.publicId) actions.append(remove);
     box.append(actions);
-    if (paper.decided && paper.rounds < 3) {
+    if (!paper.delisted_at && paper.decided && paper.rounds < 3) {
       const appeal = el("button", "Request another coverage audit");
       appeal.className = "small outline";
       act(appeal, async () => {

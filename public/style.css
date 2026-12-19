@@ -1543,3 +1543,9 @@ section#mcp {
 .issuePanel textarea,.issuePanel input[type=url],.issuePanel select{width:100%;padding:.7rem;font:inherit}
 .leanConclusion{display:block;border-left:3px solid #227452;padding:.8rem 1rem;background:#eaf5ee;color:#12452f;font-weight:600}
 .proofReview details p{margin:.75rem 0}
+.proofReview .verificationAction{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;margin:1.1rem 0}
+.verificationAction small{flex:1 1 15rem;line-height:1.45}
+.verificationAction .verifyProof{min-height:48px;font-size:1rem;font-weight:650;max-width:100%;white-space:normal}
+@media(max-width:640px){.verificationAction .verifyProof{width:100%}}
+.issuePanel form>label,.issuePanel form>small{display:block;margin:.8rem 0}
+:is(#settings,#githubVerify,#authorDevice) input:not([type=checkbox]){min-width:0;max-width:100%;box-sizing:border-box}

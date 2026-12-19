@@ -38,7 +38,7 @@ with sync_playwright() as p:
   assert not page.locator('#availability').count()
   assert 'Choose your effort level.' not in page.locator('body').inner_text()
   page.fill('#startRequest input',body['url'])
-  page.click('#startRequest button')
+  page.click('#copyAgent')
   assert body['url'] in page.evaluate('navigator.clipboard.readText()')
   page.goto(url+'/submit/')
   assert not page.locator('#availability').count()

@@ -314,7 +314,10 @@ export async function manage(b, me, one, many, firstPass) {
     return {
       papers: (
         await many(
-          `SELECT p.id,p.published_at,p.body->>'version' AS version,p.body->>'claim' AS scope,p.fingerprint,p.board IS NOT NULL AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
+          `SELECT p.id,p.published_at,p.delisted_at,
+            EXISTS(SELECT 1 FROM assignments a WHERE a.paper=p.id AND
+              (a.state='submitted' OR (a.state='assigned' AND a.expires>now()))) AS has_assignments,
+            p.body->>'version' AS version,p.body->>'claim' AS scope,p.fingerprint,p.board IS NOT NULL AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
           me.id,
         )
       ).map(withRoute),
