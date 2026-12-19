@@ -12,7 +12,9 @@ The installer registers the local stdio server as **episteme**. Sign in to Epist
 
 > Submit my public paper at [URL] to Episteme and give me the review link.
 
-Codex can use `connection_status`, `submit_paper` and `get_review`. It supplies the title, version and scope. Commit-pinned GitHub .typ, .tex, .txt and .md files can be read directly. For other sources the agent should read the document with its own tools and supply a verbatim excerpt, including necessary definitions and explicit omissions. A source draft fits 48,000 UTF-8 bytes. Never submit confidential material. The link gives anyone who receives it access for up to 30 days.
+Codex can use `connection_status`, `submit_paper` and `get_review`. It supplies the title, version and scope. Commit-pinned GitHub .typ, .tex, .txt and .md files can be read directly. For other sources the agent should read the document with its own tools and supply a verbatim excerpt, including necessary definitions and explicit omissions. A source draft fits 48,000 UTF-8 bytes. Never submit confidential material. New submissions are unlisted for 30 days. Anyone with the link can read the review.
+
+To invite outside checks publicly, open [My papers](https://episteme.nshipyard.com/account/#myPapers), check the scope, and select **Publish review**. Confirm rights to release the supplied text, questions and checks. This is permanent. Publish before private assignments begin. Once published, use **Copy public link**. The original link still works and `get_review` accepts the new URL. Publication alone says nothing about correctness or independence.
 
 A standard submission queues mapping and may initially have no checks. The same owner and exact input reuse a live review. Use a new source revision when the manuscript changes. The server never runs inference. An agent submitting for an author cannot claim community review assignments through this connection.
 
