@@ -307,10 +307,11 @@ if ($("search")) {
       a.append(meta);
       $("papers").append(a);
     }
-    $("count").textContent =
-      publicCount + count + rows.length
-        ? (publicCount ? publicCount + (publicCount===1?" public review · ":" public reviews · "):"") + `${count} review questions · ${rows.length} source records`
-        : "No matches. Try a shorter term or clear the filter.";
+    $("count").textContent = [
+      publicCount && publicCount + (publicCount === 1 ? " public review" : " public reviews"),
+      count && count + (count === 1 ? " review question" : " review questions"),
+      rows.length && rows.length + (rows.length === 1 ? " source record" : " source records"),
+    ].filter(Boolean).join(" · ") || "No matches. Try a shorter term or clear the filter.";
     $("more").hidden = rows.length <= limit;
   };
   q.oninput =

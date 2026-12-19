@@ -8,7 +8,13 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':width,'height':900},color_scheme='light' if width==1280 else 'dark')
   page.set_default_timeout(4500)
   if 'SITE' not in os.environ:
-   page.route('**/api/network',lambda route:route.fulfill(json=dict(steps=0)) if route.request.post_data_json['op'] in ['pulse','profile'] else route.continue_())
+   def public_data(route):
+    op=route.request.post_data_json['op']
+    if op=='publicPapers':
+     return route.fulfill(json=dict(papers=[dict(publicId='00000000-0000-0000-0000-000000000001',title='Public fixture',version='v1',steps=1,checks=0,findings=['open'])]))
+    if op in ['pulse','profile']:return route.fulfill(json=dict(steps=0))
+    return route.continue_()
+   page.route('**/api/network',public_data)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
@@ -91,6 +97,11 @@ with sync_playwright() as p:
   page.click('#importText')
   expect(page.locator('#previewTitle')).to_have_text('Does this step require x ≥ 0?')
   go('/search/')
+  if 'SITE' not in os.environ:
+   page.select_option('#reviewFilter','outside')
+   expect(page.locator('#openReviews a')).to_have_text('Public fixture')
+   expect(page.locator('#count')).to_have_text('1 public review')
+   page.select_option('#reviewFilter','')
   page.fill('#search','spectral detection')
   expect(page.locator('#count')).to_contain_text('2 review')
   for claim in json.load(open('dist/api/v1/research.json')):
