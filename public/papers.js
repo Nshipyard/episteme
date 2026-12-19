@@ -365,7 +365,8 @@ Proof passage: ${s.argument}`;
   actions.append(raw);
   return actions;
 }
-async function render() {
+async function render(previous) {
+  let snapshot;
   const record = $("briefData");
   const stepHash = location.hash.match(/(?:#|\/)step-(\d+)$/);
   let token = location.hash.slice(1).split("/")[0];
@@ -396,6 +397,14 @@ async function render() {
   } else {
     if (!token) return location.replace("/search/");
     p = await api("readPaper", { token });
+    snapshot = JSON.stringify(p);
+    if (
+      previous &&
+      (snapshot === previous ||
+        document.hidden ||
+        !window.getSelection()?.isCollapsed)
+    )
+      return previous;
     const canonicalPath = readerPath({ ...p, reader: token });
     if (canonicalPath.split("#")[0] !== location.pathname)
       return location.replace(
@@ -480,8 +489,6 @@ async function render() {
         ),
         btn("Print / PDF", () => window.print()),
       );
-    if (!preview && !archive)
-      controls.append(btn("Refresh", () => location.reload()));
     const totals = el("div", undefined, "reviewTotals");
     const counts = [
       ["supported", "Supported", (s) => s.result === "supported"],
@@ -567,14 +574,6 @@ async function render() {
     controls.append(
       link("/research/" + p.group + "/graph/", "Argument graph →"),
     );
-  if (!archive && !preview)
-    head.append(
-      el(
-        "small",
-        "Community checks exclude the submitting account and declared group. GitHub identifies the operator account. Other affiliations may be undisclosed.",
-        "scopeLine",
-      ),
-    );
   head.append(controls);
   const scope = el("details", undefined, "paperScope");
   scope.append(
@@ -590,6 +589,12 @@ async function render() {
     el("h2", preview ? "Proof steps" : "Review by step"),
     el("small", "Objections and open questions first"),
   );
+  const expanded = previous
+    ? [...root.querySelectorAll("details[open]")].map((d) => [
+        d.closest("[id]").id,
+        d.querySelector("summary")?.textContent,
+      ])
+    : [];
   root.replaceChildren(head);
   if (ordered.length) root.append(start, side);
   if (p.coverage || body.sourceText) {
@@ -860,10 +865,19 @@ async function render() {
     ".passage,.reasoning,.intro,.mappingMath,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p,.coveragePanel details details summary",
   ))
     typeset(node);
-  if (stepHash) {
+  for (const [id, label] of expanded) {
+    const match = [...($(id)?.querySelectorAll("details") || [])].find(
+      (d) =>
+        d.closest("[id]").id === id &&
+        d.querySelector("summary")?.textContent === label,
+    );
+    if (match) match.open = true;
+  }
+  if (stepHash && !previous) {
     await document.fonts.ready;
     $("step-" + stepHash[1])?.scrollIntoView();
   }
+  return snapshot;
 }
 if ($("builder"))
   builder().catch((e) => ($("paperMessage").textContent = e.message));
@@ -879,7 +893,26 @@ if ($("brief")) {
     if (target) $(target[1])?.scrollIntoView();
     else window.scrollTo(0, 0);
   };
-  render().catch((e) =>
+  async function watchPaper() {
+    let snapshot = await render();
+    // Archives and previews have no live reader response.
+    if (!snapshot) return;
+    let pending = false;
+    async function refresh() {
+      if (document.hidden || pending || initial !== identity()) return;
+      pending = true;
+      try {
+        snapshot = await render(snapshot);
+      } catch {
+        // Keep the last successful view and retry on the next check.
+      } finally {
+        pending = false;
+      }
+    }
+    setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+  }
+  watchPaper().catch((e) =>
     $("brief").replaceChildren(
       el("p", e.message),
       link("/account/", "Open My papers"),
@@ -923,7 +956,7 @@ function coveragePanel(p, body, ordered, preview) {
   for (const [name, complete] of [
     ["Mapper", last?.mapper],
     ["Auditor", last?.auditor],
-    ["Steward", last?.decisions],
+    ["Question selection", last?.decisions],
   ]) {
     const stage = el("div");
     stage.append(

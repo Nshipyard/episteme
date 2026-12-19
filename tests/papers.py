@@ -66,6 +66,14 @@ with sync_playwright() as p:
   assert step['question'] in clip and '/research/#'+token in clip
   assert page.url.endswith('/research/#'+token)
   assert not page.locator('textarea').count()
+  assert not page.get_by_role('button',name='Refresh').count()
+  assert 'Community checks exclude' not in page.locator('#brief').inner_text()
+  page.get_by_text('Claim and assumptions',exact=True).click()
+  step['question']='Has zero been ruled out?'
+  page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+  expect(page.locator('.stepIndex')).to_contain_text(step['question'])
+  expect(page.locator('.paperScope[open]')).to_have_count(1)
+  step['question']='Is zero excluded?'
   page.goto(url+'/paper/#mine')
   expect(page).to_have_url(url+'/research/#'+token)
   expect(page.locator('.stepIndex')).to_contain_text(step['question'])
@@ -127,6 +135,7 @@ with sync_playwright() as p:
   page.check('#permission')
   page.click('#sendPaper')
   expect(page.locator('.coveragePanel')).to_contain_text('Admission decisions recorded')
+  expect(page.locator('.auditStages')).to_contain_text('Question selection')
   page.get_by_text('Proof map, source and selection decisions',exact=True).click()
   page.locator('.coveragePanel summary').first.click()
   expect(page.locator('.coveragePanel')).to_contain_text('Mapper M1')
