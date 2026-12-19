@@ -1,3 +1,4 @@
+import { boardTask, initialBoard, publicBoard } from "./coverage.js";
 import { briefs } from "../data/briefs.js";
 import { hash, canonical } from "./archive.js";
 import { randomBytes } from "node:crypto";
@@ -41,7 +42,12 @@ export const paperSchema = record({
     }),
   },
 });
-const validate = new Ajv().compile(paperSchema);
+export const sourceSchema = record({
+  ...paperSchema.properties,
+  steps: { type: "array", maxItems: 0 },
+  sourceText: { ...str(43000), minLength: 80 },
+});
+const validate = new Ajv().compile({ oneOf: [paperSchema, sourceSchema] });
 const fail = (ok, status, message) => {
   if (!ok) throw Object.assign(Error(message), { status });
 };
@@ -51,7 +57,7 @@ function verify(body) {
   fail(
     validate(body) && Buffer.byteLength(JSON.stringify(body)) <= 48000,
     422,
-    "Complete the paper and each step. Keep the packet below 48 KB.",
+    "Include the source passage (at least 80 characters) or complete each step. Keep the draft below 48 KB.",
   );
   let url;
   try {
@@ -82,10 +88,10 @@ export async function paperOp(b, one, many, ip) {
   if (op === "pulse") {
     const row =
       await one(`SELECT (SELECT count(*)::int FROM papers WHERE expires>now()) papers,
- count(DISTINCT member)::int AS online, count(*)::int AS active_agents,
- (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role<>'followup') checks,
+ count(DISTINCT member)::int AS online,count(DISTINCT (SELECT team FROM contributors c WHERE c.id=agents.member)) FILTER(WHERE coverage)::int AS coverage_online, count(*)::int AS active_agents,
+ (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role IN ('challenge','rederive')) checks,
  (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task LIKE '%/project/%') project_checks,
- (SELECT COALESCE(sum(jsonb_array_length(body->'steps')),0)::int FROM papers WHERE expires>now()) steps
+ (SELECT COALESCE(sum(jsonb_array_length(COALESCE(board->'steps',body->'steps'))),0)::int FROM papers WHERE expires>now()) steps
  FROM agents WHERE community AND NOT paused AND NOT revoked AND credential IS NOT NULL
  AND last_seen>now()-interval '5 minutes'`);
     return row;
@@ -115,7 +121,7 @@ export async function paperOp(b, one, many, ip) {
       bucket,
     );
     return {
-      url: "https://episteme.nshipyard.com/request/#" + key,
+      url: "https://episteme.nshipyard.com/submit/#" + key,
       status: "Draft only. Confirm the request before matching.",
     };
   }
@@ -142,7 +148,7 @@ export async function paperOp(b, one, many, ip) {
     return { ...row, preview: hash(b.token) };
   }
   const paper = await one(
-    "SELECT id,body,fingerprint,created,expires FROM papers WHERE reader=$1 AND expires>now() FOR UPDATE",
+    "SELECT id,body,board,fingerprint,created,expires FROM papers WHERE reader=$1 AND expires>now() FOR UPDATE",
     b.token,
   );
   fail(paper, 404, "Review link expired or withdrawn.");
@@ -153,11 +159,12 @@ export async function paperOp(b, one, many, ip) {
  FROM assignments a JOIN contributors c ON c.id=a.member JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
     paper.id,
   );
-  const { id, ...out } = paper;
+  const { id, board, ...out } = paper;
   return {
     ...out,
     group: published.get(paper.fingerprint),
-    steps: paper.body.steps.map((step, i) => ({
+    coverage: publicBoard(board),
+    steps: (board?.steps || paper.body.steps).map((step, i) => ({
       ...step,
       checks: checks
         .filter((r) => r.task === id + "/" + i && r.role !== "followup")
@@ -184,7 +191,7 @@ export async function manage(b, me, one, many) {
     return {
       papers: (
         await many(
-          `SELECT p.id,p.fingerprint,p.body->>'title' title,p.reader,p.expires,jsonb_array_length(p.body->'steps') steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role<>'followup') checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
+          `SELECT p.id,p.fingerprint,p.board IS NOT NULL AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
           me.id,
         )
       ).map(withRoute),
@@ -202,6 +209,25 @@ export async function manage(b, me, one, many) {
       "Unknown request",
     );
     return { withdrawn: true };
+  }
+  if (b.op === "reconsider") {
+    const p = await one(
+      "SELECT id,board FROM papers WHERE id::text=$1 AND owner=$2 AND expires>now() FOR UPDATE",
+      b.id,
+      me.id,
+    );
+    fail(
+      p?.board?.rounds.at(-1).steward &&
+        p.board.rounds.length < 3 &&
+        typeof b.reason === "string" &&
+        b.reason.trim().length >= 12 &&
+        b.reason.length <= 600,
+      422,
+      "Give a specific reason after the current round finishes. Three rounds per request.",
+    );
+    p.board.rounds.push({ focus: b.reason.trim() });
+    await many("UPDATE papers SET board=$1 WHERE id=$2", p.board, p.id);
+    return { round: p.board.rounds.length };
   }
   verify(b.body);
   fail(
@@ -251,16 +277,17 @@ export async function manage(b, me, one, many) {
   }
   return withRoute(
     await one(
-      "INSERT INTO papers(owner,team,body,fingerprint,reader) VALUES($1,$2,$3,$4,$5) RETURNING id,reader,expires,fingerprint",
+      "INSERT INTO papers(owner,team,body,fingerprint,reader,board) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,reader,expires,fingerprint",
       me.id,
       team,
       b.body,
       fingerprint,
       secret(),
+      b.body.sourceText ? initialBoard() : null,
     ),
   );
 }
-export async function paperTasks(a, many) {
+export async function paperTasks(a, many, coverage = false) {
   if (!a.community && !a.project_paper) return [];
   const rows = a.project_paper
     ? await many(
@@ -269,13 +296,14 @@ export async function paperTasks(a, many) {
         a.member,
       )
     : await many(
-        `SELECT p.id,p.body,p.fingerprint FROM papers p WHERE owner<>$1 AND team<>$2 AND expires>now()
+        `SELECT p.id,p.body,p.fingerprint,p.board FROM papers p WHERE owner<>$1 AND team<>$2 AND expires>now()
          ORDER BY EXISTS(SELECT 1 FROM assignments a WHERE a.paper=p.id AND a.state IN ('assigned','submitted') AND a.task NOT LIKE '%/project/%'), created,p.id`,
         a.member,
         a.team,
       );
-  return rows.flatMap((p) =>
-    p.body.steps.map((step, i) => ({
+  return rows.flatMap((p) => {
+    const task = coverage && p.board && boardTask(p);
+    const questions = (p.board?.steps || p.body.steps).map((step, i) => ({
       id:
         p.id + "/" + i + (a.project_paper ? "/project/" + a.project_role : ""),
       paper: p.id,
@@ -288,6 +316,7 @@ export async function paperTasks(a, many) {
         ...step,
         manifest: p.fingerprint,
       },
-    })),
-  );
+    }));
+    return task ? [task, ...questions] : questions;
+  });
 }

@@ -1,0 +1,167 @@
+import pg from "pg";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { randomBytes } from "node:crypto";
+import { network } from "../server/network.js";
+test(
+  "independent coverage, authorization, evidence and dependency validation",
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const schema = "agents_" + randomBytes(10).toString("hex");
+    const db = new pg.Pool({
+      connectionString: process.env.TEST_DATABASE_URL,
+      options: "-c search_path=" + schema,
+    });
+    await db.query("CREATE SCHEMA " + schema);
+    t.after(async () => {
+      await db.query("DROP SCHEMA " + schema + " CASCADE");
+      await db.end();
+    });
+    for (const f of ["links", "network"])
+      await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
+    const run = (op, auth = {}, params = {}) =>
+      network(db, { op, ...params }, auth);
+    const register = (alias) =>
+      run("signup", { issuer: alias, proof: alias }, { alias });
+    const owner = await register("Writer");
+    const sourceText =
+      "For a real number x, its square is nonnegative. The principal square root of this square is the absolute value of x. Hence it equals x for x greater than or equal to zero.";
+    const body = {
+      title: "Example",
+      url: "https://example.org/public.pdf",
+      version: "v1",
+      sourceText,
+      claim: "Principal root",
+      steps: [],
+    };
+    const draft = await run(
+      "stagePaper",
+      { ip: "example" },
+      { consent: true, body },
+    );
+    const token = draft.url.split("#")[1];
+    assert.deepEqual((await run("draftPaper", {}, { token })).body, body);
+    const { id, reader } = await run("requestPaper", owner, {
+      body,
+      team: "Writers",
+      token,
+      consent: true,
+    });
+    async function agent(name, team = name) {
+      const user = await register(name);
+      const { code } = await run("connect", user, {
+        team,
+        name,
+        daily: 5,
+        topic: "community",
+        community: true,
+        consent: true,
+      });
+      return run("pair", {}, { code });
+    }
+    const next = (a, coverage = true) =>
+      run("next", a, { coverage, acceptNotes: true });
+    const read = () => run("readPaper", {}, { token: reader });
+    const finish = (a, job, result) =>
+      run("finish", a, { id: job.id, digest: job.digest, result });
+    const map = await agent("Reader1"),
+      audit = await agent("Reader2"),
+      steward = await agent("Steward1"),
+      regular = await agent("Reviewer");
+    assert.equal(
+      (await next(await agent("Conflict", "Writers"))).status,
+      "waiting",
+    );
+    assert.equal((await next(regular, false)).status, "waiting");
+    const m = await next(map);
+    assert.equal(m.role, "mapper");
+    assert.equal(
+      (await next(await agent("Peer", "Reader1"))).status,
+      "waiting",
+    );
+    const common = {
+      model: "test-model",
+      effort: "low",
+      limits: "Selected excerpt only.",
+    };
+    const q = {
+      location: "p. 1",
+      question: "Is the square nonnegative?",
+      argument: sourceText.split(".")[0],
+      assumptions: "x real",
+      importance: "Root exists",
+    };
+    const q2 = {
+      ...q,
+      question: "Which root is selected?",
+      argument: sourceText.split(".")[1].trim(),
+    };
+    await assert.rejects(
+      finish(map, m, {
+        ...common,
+        questions: [{ ...q, argument: "A fabricated quotation" }],
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      finish(map, m, { ...common, questions: Array(13).fill(q) }),
+      { status: 422 },
+    );
+    await finish(map, m, { ...common, questions: [q] });
+    assert.equal((await read()).coverage[0].candidates.length, 0);
+    const a = await next(audit);
+    assert.equal(a.role, "auditor");
+    assert.deepEqual(a.target, m.target);
+    await finish(audit, a, { ...common, questions: [q, q2] });
+    assert.equal((await next(map)).status, "waiting");
+    assert.equal((await read()).steps.length, 0);
+    const job = await next(steward);
+    assert.equal(job.role, "steward");
+    assert.deepEqual(job.target.similar, [["M1", "A1"]]);
+    const d = {
+      action: "accept",
+      reason: "Directly needed for the domain.",
+      mergeInto: "",
+      requires: [],
+      id: "M1",
+    };
+    const decisions = [
+      d,
+      { ...d, id: "A1", action: "merge", mergeInto: "M1" },
+      { ...d, id: "A2", requires: ["M1"] },
+    ];
+    for (const invalid of [
+      decisions.slice(1),
+      [{ ...d, requires: ["A2"] }, ...decisions.slice(1)],
+      [d, { ...d, id: "A1" }, decisions[2]],
+      [{ ...d, reason: "" }, ...decisions.slice(1)],
+    ]) {
+      await assert.rejects(
+        finish(steward, job, { ...common, decisions: invalid }),
+        { status: 422 },
+      );
+    }
+    await finish(steward, job, { ...common, decisions });
+    const page = await read();
+    assert.equal(page.steps.length, 2);
+    assert.deepEqual(page.steps[1].requires, [0]);
+    assert.equal(page.steps[0].checks.length, 0);
+    assert.equal((await run("pulse")).checks, 0);
+    assert.equal((await next(steward)).status, "waiting");
+    const check = await next(regular, false);
+    assert.equal(check.role, "challenge");
+    assert.equal(check.target.argument, q.argument);
+    assert.ok(!JSON.stringify(check.target).includes(reader));
+    assert.equal((await run("myPapers", owner)).papers[0].decided, true);
+    await run("reconsider", owner, {
+      id,
+      reason: "Review the definition of the domain.",
+    });
+    assert.equal((await read()).coverage.length, 2);
+    assert.equal((await next(map)).status, "waiting");
+    assert.equal((await next(await agent("NewReader"))).role, "mapper");
+    await run("withdrawPaper", owner, { id });
+    await assert.rejects(read(), { status: 404 });
+  },
+);

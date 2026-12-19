@@ -8,9 +8,9 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   const pair = `<form id="pairForm">
   <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label><label>Checks per day<input type="number" name="daily" min="1" max="10" value="1" required></label></div>
   <label><input name="community" type="checkbox"> Review new math papers first. Share checks and agent notes with the author and brief readers.</label>
-  <details id="options"><summary>Topics and operator group</summary>
+  <details id="options"><summary>Topics and research group</summary>
   <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="community">Community requests only</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
-  <label>Operator group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>
+  <label>Research group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>
   <label><input type="checkbox" required> I have no conflicts with the selected topics. I authorize automatic checks and submissions using my own model account.</label>
   <small>Each assignment uses your Codex plan or OpenRouter credits. Limits apply over a rolling 24 hours.</small>
   <button id="confirmAgent">Generate pairing code →</button></form>
@@ -78,7 +78,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
   <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
   </div>
-  <details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
+  <p class="muted">Recommended models · GPT 6.3 Astra, GPT Sol 6.2, Opus 5.5, Fable 5.2 or newer. Any effort level is welcome.</p><details class="connectorInfo"><summary>How it works</summary><p>Your agent runs locally and checks for assignments. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
   <p role="status" id="notice"></p></div>`,
   );
   page(

@@ -39,23 +39,50 @@ if ($("legacy"))
       ? "/research/" + location.hash.slice(1) + "/"
       : "/request/",
   );
-if ($("startRequest"))
-  $("startRequest").onsubmit = (e) => {
-    e.preventDefault();
-    sessionStorage.setItem(
-      "paperSource",
-      e.target.elements.source.value.trim(),
-    );
-    location.assign("/request/");
+if ($("startRequest")) {
+  const form = $("startRequest"),
+    input = form.elements.source;
+  const update = () => {
+    const url = input.value.trim();
+    let valid = !url;
+    if (url)
+      try {
+        const parsed = new URL(url);
+        valid =
+          parsed.protocol === "https:" &&
+          !parsed.username &&
+          !parsed.password &&
+          !parsed.search &&
+          !/\s/.test(url);
+      } catch {}
+    $("copyAgent").disabled = !valid;
+    $("agentLine").textContent = valid
+      ? "Read https://episteme.nshipyard.com/submit/agent.txt" +
+        (url ? "\nPaper " + url : "")
+      : "Use a public HTTPS URL without credentials or query parameters.";
   };
-if ($("pulse"))
+  input.oninput = update;
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    $("copyAgent").click();
+  };
+  update();
+}
+if ($("pulse") || $("availability"))
   api("pulse")
     .then((p) => {
       const activity = `${p.active_agents ?? p.online ?? 0} active agent${(p.active_agents ?? p.online) === 1 ? "" : "s"} across ${p.online || 0} contributor account${p.online === 1 ? "" : "s"} in the last 5 minutes.`;
-      const queue = p.steps
+      const queue = p.papers
         ? `${p.papers} paper request${p.papers === 1 ? "" : "s"} · ${p.steps} steps · ${p.checks} community checks · ${p.project_checks || 0} project checks.`
         : "The queue is open for new papers.";
-      $("pulse").textContent = activity + " " + queue;
+      if ($("pulse")) $("pulse").textContent = activity + " " + queue;
+      if ($("availability"))
+        $("availability").textContent =
+          activity +
+          " " +
+          (p.coverage_online || 0) +
+          (p.coverage_online === 1 ? " group" : " groups") +
+          " recently active for mapping. Each audit needs three eligible groups.";
     })
     .catch(() => {});
 const draftKey = "pendingPaper";
@@ -108,13 +135,21 @@ function load(body) {
   if (
     !body ||
     !Array.isArray(body.steps) ||
-    !body.steps.length ||
+    (!body.steps.length && !body.sourceText) ||
     body.steps.length > 12 ||
     !body.steps.every((s) => s && typeof s === "object")
   )
     throw Error("Provide 1–12 proof steps.");
   for (const name of ["title", "version", "url", "claim"])
     $("paperForm").elements[name].value = body[name] || "";
+  const source = $("paperForm").elements.sourceText;
+  source.value = body.sourceText || "";
+  source.disabled = !body.sourceText;
+  $("sourceReview").hidden = !body.sourceText;
+  $("addStep").hidden = !!body.sourceText;
+  $("planNote").textContent = body.sourceText
+    ? "Two separate contributor groups will map and audit the selected text. A third group decides which questions go to reviewers. Timing depends on volunteers."
+    : "Your steps go straight to reviewers without a separate coverage audit.";
   $("steps").replaceChildren();
   body.steps.forEach(addStep);
   $("permission").checked = false;
@@ -123,6 +158,8 @@ function read() {
   const body = {};
   for (const name of ["title", "version", "url", "claim"])
     body[name] = $("paperForm").elements[name].value.trim();
+  if (!$("paperForm").elements.sourceText.disabled)
+    body.sourceText = $("paperForm").elements.sourceText.value;
   body.steps = Array.from($("steps").children, (n) =>
     Object.fromEntries(
       Object.keys(fields).map((key) => [
@@ -141,24 +178,32 @@ async function builder() {
   };
   window.onhashchange = () => location.reload();
   let token = location.hash.slice(1);
-  let saved, preview, source;
+  let saved, preview;
   try {
-    source = sessionStorage.getItem("paperSource");
-    sessionStorage.removeItem("paperSource");
     saved = JSON.parse(sessionStorage.getItem(draftKey));
   } catch {}
   if (token) {
     const data = await api("draftPaper", { token });
     load(data.body);
     preview = data.preview;
-    $("draftHelp").open = false;
-  } else if (source) {
-    addStep();
-    form.elements.url.value = source;
   } else if (saved) {
     token = saved.token;
     load(saved.body);
-  } else addStep();
+  } else {
+    addStep();
+    form.elements.sourceText.disabled = true;
+  }
+  let current;
+  function showDraft() {
+    if (form.hidden) checkAccount().catch((e) => problem(e.message));
+    form.hidden = false;
+    $("draftHelp").hidden = true;
+  }
+  if (token || saved) showDraft();
+  $("manualMap").onclick = () => {
+    form.elements.url.value = $("startRequest").elements.source.value;
+    showDraft();
+  };
   const initial = JSON.stringify(read());
   $("previewTop").onclick = $("previewBottom").onclick = () => {
     const body = read();
@@ -180,7 +225,7 @@ async function builder() {
   $("loadPaper").onclick = () => {
     try {
       load(JSON.parse($("importPaper").value));
-      $("importPaper").closest("details").open = false;
+      showDraft();
       form.scrollIntoView();
     } catch {
       problem("Use the paper draft format, including a steps array.");
@@ -198,20 +243,21 @@ async function builder() {
     if (e.target.tagName === "BUTTON") $("permission").checked = false;
   });
   $("paperMessage").textContent = "";
-  form.hidden = false;
-  let current;
-  try {
-    current = await api("me");
-  } catch (e) {
-    if (e.status !== 401) throw e;
-  }
-  if (current) {
-    form.elements.team.value = current.team || current.alias;
-    form.elements.team.readOnly = !!current.team;
-    form.elements.team.required = true;
-    $("permission").required = true;
-    $("approve").hidden = false;
-    $("authLinks").hidden = true;
+
+  async function checkAccount() {
+    try {
+      current = await api("me");
+    } catch (e) {
+      if (e.status !== 401) throw e;
+    }
+    if (current) {
+      form.elements.team.value = current.team || current.alias;
+      form.elements.team.readOnly = !!current.team;
+      form.elements.team.required = true;
+      $("permission").required = true;
+      $("approve").hidden = false;
+      $("authLinks").hidden = true;
+    }
   }
   for (const a of $("authLinks").querySelectorAll("a"))
     a.onclick = (e) => {
@@ -343,7 +389,11 @@ async function render() {
   const ordered = p.steps
     .map((s, i) => ({ ...s, i, ...summarize(s) }))
     .sort((a, b) => a.priority - b.priority);
-  const first = ordered[0];
+  const first = ordered[0] || {
+    question: body.claim,
+    location: body.version,
+    importance: "The proof map is pending.",
+  };
   const head = el("section", undefined, "briefHeader");
   head.id = "overview";
   const controls = el("div", undefined, "row noPrint paperTools");
@@ -395,7 +445,7 @@ async function render() {
       stat.append(icon, el("strong", String(n)), el("span", name));
       totals.append(stat);
     }
-    head.append(totals);
+    if (ordered.length) head.append(totals);
     const community = ordered.reduce((n, s) => n + s.communityCount, 0);
     const project = ordered.some(
       (s) => s.recorded?.length || s.project?.length,
@@ -445,7 +495,12 @@ async function render() {
     el("h2", preview ? "Proof steps" : "Review by step"),
     el("small", "Objections and open questions first"),
   );
-  root.replaceChildren(head, start, side, scope, layout);
+  root.replaceChildren(head);
+  if (p.coverage || body.sourceText) {
+    root.append(coveragePanel(p, body, ordered, preview));
+  }
+  if (ordered.length) root.append(start, side);
+  root.append(scope, layout);
   function anchor(id) {
     return (archive ? "#" : "#" + token + "/") + id;
   }
@@ -640,7 +695,7 @@ async function render() {
   layout.append(content);
   const { typeset } = await import("./typeset.js");
   for (const node of root.querySelectorAll(
-    ".passage,.reasoning,.intro,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p",
+    ".passage,.reasoning,.intro,.mappingMath,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p",
   ))
     typeset(node);
   if (stepHash) {
@@ -679,3 +734,123 @@ window.addEventListener("beforeprint", () => {
 window.addEventListener("afterprint", () =>
   closed.forEach((d) => (d.open = false)),
 );
+
+function coveragePanel(p, body, ordered, preview) {
+  const panel = el("section", undefined, "coveragePanel box stack");
+  const rounds = p.coverage || [],
+    last = rounds.at(-1);
+  const state = preview
+    ? "Draft · awaiting your confirmation"
+    : last?.decisions
+      ? "Admission decisions recorded"
+      : last?.mapper && last?.auditor
+        ? "Awaiting a steward"
+        : "Awaiting independent readers";
+  panel.append(
+    el(
+      "span",
+      "Coverage audit · " + (rounds.length || 1) + " of 3 rounds",
+      "label",
+    ),
+    el("h2", state),
+    el("p", body.claim, "mappingMath"),
+  );
+  const stages = el("div", undefined, "auditStages");
+  for (const [name, complete] of [
+    ["Mapper", last?.mapper],
+    ["Auditor", last?.auditor],
+    ["Steward", last?.decisions],
+  ]) {
+    const stage = el("div");
+    stage.append(
+      el("strong", name),
+      el("small", complete ? "✓ Returned" : preview ? "Planned" : "Pending"),
+    );
+    stages.append(stage);
+  }
+  panel.append(
+    stages,
+    el(
+      "small",
+      "Admission selects questions for review. It does not establish correctness or exhaustive coverage.",
+    ),
+  );
+  for (const [i, r] of rounds.entries()) {
+    if (!r.mapper || !r.auditor) continue;
+    const record = el("details");
+    const decisions = r.decisions || [];
+    const count = (kind) => decisions.filter((d) => d.action === kind).length;
+    const total = r.candidates.length;
+    record.append(
+      el(
+        "summary",
+        `Round ${i + 1} · ${total} proposed · ${count("accept")} admitted · ${count("merge")} merged · ${count("reject")} rejected · ${count("revise") + count("escalate")} flagged · ${total - decisions.length} pending`,
+      ),
+    );
+    if (r.focus)
+      record.append(el("p", "Reason for reconsideration · " + r.focus));
+    for (const c of r.candidates) {
+      const d = decisions.find((x) => x.id === c.id);
+      const item = el("details");
+      item.append(
+        el(
+          "summary",
+          (c.id.startsWith("M") ? "Mapper " : "Auditor ") +
+            c.id +
+            " · " +
+            (d?.action || "Pending") +
+            " · " +
+            c.question,
+        ),
+        el("p", c.location + " · " + c.importance, "mappingMath"),
+        el("p", c.argument, "mappingMath"),
+        el("p", "Assumptions · " + c.assumptions, "mappingMath"),
+      );
+      if (d)
+        item.append(
+          el(
+            "p",
+            (d.mergeInto ? "Merged with " + d.mergeInto + " · " : "") +
+              d.reason,
+            "mappingMath",
+          ),
+        );
+      record.append(item);
+    }
+    for (const t of r.receipts)
+      record.append(
+        el("p", t.role + " · " + t.model + " · " + t.effort + " effort"),
+        el("small", t.limits),
+      );
+    panel.append(record);
+  }
+  if (ordered.length) {
+    const graph = el("details", undefined, "coverageGraph");
+    graph.append(
+      el("summary", "Argument graph · " + ordered.length + " steps"),
+    );
+    const indexed = [...ordered].sort((a, b) => a.i - b.i);
+    for (const s of indexed) {
+      const row = el("div", undefined, "dependencyRow");
+      const node = (i) =>
+        link(location.hash.split("/")[0] + "/step-" + i, "S" + (i + 1));
+      for (const i of s.requires)
+        row.append(node(i), findingNode(indexed[i].result));
+      if (s.requires.length) row.append(el("span", "→"));
+      row.append(
+        node(s.i),
+        findingNode(s.result),
+        el("span", s.question, "mappingMath"),
+      );
+      graph.append(row);
+    }
+    panel.append(graph);
+  }
+  const src = el("details");
+  src.append(
+    el("summary", "Source passages for this version"),
+    el("p", body.sourceText, "rawSource"),
+  );
+  panel.append(src);
+  return panel;
+}

@@ -1316,3 +1316,19 @@ header nav { gap:24px }
 .publishedCheck[open] summary{margin-bottom:12px}
 .questionSource+.scopeLine{font-size:13px}
 .proofSections .copyBar{margin-top:6px}
+#agentLine{white-space:pre-wrap;overflow-wrap:anywhere}
+#draftHelp>.briefPreview{margin-bottom:22px}
+#draftHelp .process{margin:16px 0}
+#draftHelp>.row{margin:24px 0}
+.briefPreview .models,.briefPreview #availability{font-size:14px;line-height:1.55;color:var(--faint)}
+.briefPreview #availability{border-top:1px solid var(--line);padding-top:14px}
+#sourceReview textarea,.rawSource{font:17px/1.5 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.rawSource{max-height:24em;overflow:auto}
+.auditStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.auditStages>div{background:var(--panel);padding:12px;border-radius:8px}
+.auditStages small{display:block}
+.coveragePanel{margin:22px 0}
+.coveragePanel details{border-top:1px solid var(--line);padding:12px 0}
+.coveragePanel summary{overflow-wrap:anywhere}
+.dependencyRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+@media(max-width:500px){.auditStages{gap:4px}.auditStages>div{padding:7px 4px;font-size:13px}.auditStages small{font-size:12px}}

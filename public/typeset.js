@@ -10,6 +10,10 @@ const named = {
   Re: "operatorname{Re}",
   Im: "operatorname{Im}",
   gain: "mathrm{gain}",
+  forall: "forall",
+  exists: "exists",
+  "∩": "cap",
+  "∪": "cup",
   infty: "infty",
   subset: "subset",
   "∫": "int",
@@ -40,9 +44,10 @@ for (const [
 }
 const subs = "₀₁₂₃₄₅₆₇₈₉ᵢₖₛₙₘ";
 const supers = "⁰¹²³⁴⁵⁶⁷⁸⁹ᵏⁿ";
-const command = /[A-Za-z]+|[α-ω∫Σ∑ℓ≤≥≠⇒∀∃∈∞…±×→]/gu;
+const command = /[A-Za-z]+|[α-ω∫Σ∑ℓ≤≥≠⇒∀∃∈∞…±×→∩∪]/gu;
 function tex(raw) {
   let s = raw
+    .replace(/\b([A-Z])(\d+)\b/g, "$1_{$2}")
     .replaceAll("−", "-")
     .replaceAll("<=", "≤")
     .replaceAll(">=", "≥")
@@ -110,7 +115,7 @@ function plain(parent, text) {
     parent.append(before);
     if (
       core &&
-      /[=<>_^+∫Σ∑ℓ≤≥≠⇒∀∃∈∞±×→α-ω₀-₉ᵢₖₛₙᵏⁿ]|[A-Za-z]\(|\d\/\d|^[[(].*,.*[\])]$|^[b-zA-HJ-Z]$|^(mu|nu|sigma)\)?$/.test(
+      /[=<>_^+∫Σ∑ℓ≤≥≠⇒∀∃∈∞±×→α-ω₀-₉ᵢₖₛₙᵏⁿ]|\b(?:forall|exists)\b|∩|∪|[A-Za-z]\(|\d\/\d|^[[(].*,.*[\])]$|^[b-zA-HJ-Z]$|^(mu|nu|sigma)\)?$/.test(
         core,
       )
     ) {

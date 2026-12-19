@@ -1,3 +1,4 @@
+import { boardRoles, finishBoard } from "./coverage.js";
 import { proveGithub } from "./github.js";
 import { paperOp, isPaperOp, manage, paperTasks } from "./papers.js";
 import { randomBytes } from "node:crypto";
@@ -123,8 +124,14 @@ export async function network(pool, b, auth = {}) {
         );
         await many("DELETE FROM papers WHERE expires<=now()");
         if (op === "next") {
+          if (a.coverage !== (b.coverage === true))
+            await many(
+              "UPDATE agents SET coverage=$1 WHERE id=$2",
+              b.coverage === true,
+              a.id,
+            );
           if (a.paused) return { status: "paused" };
-          const tasks = await paperTasks(a, many);
+          const tasks = await paperTasks(a, many, b.coverage === true);
           const candidates = [...tasks];
           // Never prime a blind reviewer. A different account can read notes
           // only as a distinct, explicitly informed assignment after the pair.
@@ -135,6 +142,7 @@ export async function network(pool, b, auth = {}) {
              AND task NOT LIKE '%/project/%' ORDER BY id`);
             const pairs = Map.groupBy(records, (x) => x.task);
             for (const c of tasks) {
+              if (c.roles) continue;
               const pair = pairs.get(c.id) || [];
               if (pair.length !== 2 || !pair.some((x) => x.note)) continue;
               candidates.push({
@@ -162,10 +170,22 @@ export async function network(pool, b, auth = {}) {
             );
             if (count.n >= a.daily) return { status: "limit" };
             const prior = await many(
-              "SELECT task,role,member,team,state FROM assignments",
+              "SELECT task,role,member,team,state,paper FROM assignments",
             );
             for (const c of candidates) {
               if (!c.paper && a.topic !== "both" && a.topic !== c.group)
+                continue;
+              // No proposer, auditor or steward may check an admitted step.
+              // A previously exposed reviewer cannot take a blind mapping role.
+              if (
+                c.paper &&
+                prior.some(
+                  (x) =>
+                    x.paper === c.paper &&
+                    (c.roles || boardRoles.includes(x.role)) &&
+                    (x.member === a.member || x.team === a.team),
+                )
+              )
                 continue;
               const history = prior.filter((p) => p.task === c.id);
               if (
@@ -184,7 +204,7 @@ export async function network(pool, b, auth = {}) {
               const role = c.follow
                 ? "followup"
                 : a.project_role ||
-                  ["challenge", "rederive"].find(
+                  (c.roles || ["challenge", "rederive"]).find(
                     (mode) =>
                       !history.some(
                         (p) =>
@@ -256,7 +276,9 @@ export async function network(pool, b, auth = {}) {
           return { status: "declined" };
         }
         const result = b.result;
-        validateCheck(result, job.paper, job.role === "followup");
+        if (boardRoles.includes(job.role))
+          await finishBoard(job, result, one, many);
+        else validateCheck(result, job.paper, job.role === "followup");
         await many(
           "UPDATE assignments SET state='submitted',result=$1,received=now() WHERE id=$2",
           result,
@@ -270,7 +292,9 @@ export async function network(pool, b, auth = {}) {
         hash(auth.sid),
       );
       check(me, 401, "Session expired");
-      if (["myPapers", "requestPaper", "withdrawPaper"].includes(op))
+      if (
+        ["myPapers", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
+      )
         return manage(b, me, one, many);
       if (op === "logout") {
         await many(

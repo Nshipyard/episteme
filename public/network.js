@@ -138,7 +138,10 @@ async function dashboard() {
       link(url, paper.title),
       el(
         "p",
-        paper.checks +
+        (paper.audited && !paper.decided
+          ? "Coverage audit in progress · "
+          : "") +
+          paper.checks +
           " of " +
           2 * paper.steps +
           " checks · expires " +
@@ -147,6 +150,19 @@ async function dashboard() {
       copy,
       remove,
     );
+    if (paper.decided && paper.rounds < 3) {
+      const appeal = el("button", "Request another coverage audit");
+      appeal.className = "small outline";
+      act(appeal, async () => {
+        const reason = prompt(
+          "Describe a missing inference or a decision to reconsider. A new group will check the source. This uses one of three rounds.",
+        );
+        if (!reason) return;
+        await api("reconsider", { id: paper.id, reason });
+        await dashboard();
+      });
+      box.append(appeal);
+    }
     $("myPapers").append(box);
   }
   $("agents").replaceChildren();
@@ -222,6 +238,20 @@ async function dashboard() {
         ? el("strong", j.paper_title)
         : link("/tasks/" + j.task + "/", j.task),
     );
+    if (j.result && ["mapper", "auditor", "steward"].includes(j.role)) {
+      box.append(
+        el(
+          "p",
+          j.role === "steward"
+            ? j.result.decisions.length + " decisions returned"
+            : j.result.questions.length + " questions proposed",
+        ),
+        el("small", j.result.model + " · " + j.result.effort),
+        el("p", j.result.limits),
+      );
+      $("jobs").append(box);
+      continue;
+    }
     if (j.result) {
       box.append(findingNode(finding([j.result.outcome])));
       box.append(
@@ -303,7 +333,9 @@ async function start() {
   }
   if ($("login")) {
     const destination = new URLSearchParams(location.search).get("next");
-    const next = ["connect", "request", "account"].includes(destination)
+    const next = ["connect", "request", "submit", "account"].includes(
+      destination,
+    )
       ? destination
       : null;
     if (next) $("swap").href += "?next=" + next;

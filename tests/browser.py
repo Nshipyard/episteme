@@ -56,6 +56,7 @@ with sync_playwright() as p:
   expect(page.locator('#step-0 .witnessText')).to_contain_text('x = −1')
   go('/submit/')
   checkcopy('/submit/')
+  go('/single/')
   page.click('#sample')
   page.reload()
   expect(page.locator('#question')).to_have_value('Does this step require x ≥ 0?')

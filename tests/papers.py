@@ -8,6 +8,9 @@ notes=[]
 def network(route):
  data=route.request.post_data_json
  op=data['op']
+ if op=='readPaper' and body.get('sourceText'):
+  r=dict(mapper=True,auditor=True,candidates=[dict(step,id='M1')],receipts=[],decisions=[dict(id='M1',action='accept',reason='The division needs justification')])
+  return route.fulfill(json=dict(body=body,steps=[dict(step,requires=[],checks=[])],coverage=[r]))
  if op=='pulse': return route.fulfill(json=dict(steps=0))
  if op=='me': return route.fulfill(json=dict(alias='Test',team='author'))
  if op=='draftPaper': return route.fulfill(json=dict(body=body,preview='d'*64))
@@ -31,6 +34,10 @@ with sync_playwright() as p:
   page.goto(url+'/')
   page.fill('#startRequest input',body['url'])
   page.click('#startRequest button')
+  assert body['url'] in page.evaluate('navigator.clipboard.readText()')
+  page.goto(url+'/submit/')
+  page.fill('#startRequest input',body['url'])
+  page.click('#manualMap')
   expect(page.locator('#paperForm input[name=url]')).to_have_value(body['url'])
   page.goto(url+'/paired/#riemann')
   expect(page.locator('.reviewTotals')).to_be_visible()
@@ -100,6 +107,22 @@ with sync_playwright() as p:
    expect(page.locator('#step-1 h2')).to_be_in_viewport()
    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
    expect(page.locator('.checkRow[open]')).to_have_count(4)
+  body.update(steps=[],sourceText='Since x is positive, it cannot be zero. Divide by x on both sides of the displayed equality.')
+  page.goto(url+'/submit/#'+'a'*64)
+  expect(page.locator('#sourceReview')).to_be_visible()
+  with page.expect_popup() as opened: page.click('#previewTop')
+  preview=opened.value
+  expect(preview.locator('.auditStages')).to_contain_text('Planned')
+  preview.close()
+  page.check('#permission')
+  page.click('#sendPaper')
+  expect(page.locator('.coveragePanel')).to_contain_text('Admission decisions recorded')
+  page.locator('.coveragePanel summary').first.click()
+  expect(page.locator('.coveragePanel')).to_contain_text('Mapper M1')
+  page.locator('.coverageGraph summary').click()
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  body.pop('sourceText')
+  body.update(steps=[step])
   assert not errors,errors
   print(width,'paper flow passed')
   page.close()

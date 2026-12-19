@@ -220,8 +220,8 @@ file("/single-agent.txt", authorPrompt);
 paperPages({ page, a, esc, file, json });
 json("/author-schema.json", authorSchema);
 page(
-  "/submit/",
-  "Request a paper review",
+  "/single/",
+  "Invite a reviewer",
   authorPage(field, link, esc),
   "Map a paper for community review or create an invitation-only room for a single step.",
   false,

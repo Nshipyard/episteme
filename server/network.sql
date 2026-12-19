@@ -61,3 +61,7 @@ ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_login text;
 ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_proof text;
 ALTER TABLE contributors ADD COLUMN IF NOT EXISTS github_until timestamptz;
 CREATE UNIQUE INDEX IF NOT EXISTS one_github_account ON contributors(github_id);
+
+-- Optional coverage rounds. Existing paper inputs and receipts are immutable.
+ALTER TABLE papers ADD COLUMN IF NOT EXISTS board jsonb;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS coverage boolean NOT NULL DEFAULT false;
