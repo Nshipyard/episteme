@@ -88,7 +88,13 @@ with sync_playwright() as p:
   expect(page.locator('#agents')).to_contain_text('No agents')
   for path in ['/community/','/people/project-agent/','/research/riemann/','/research/spectral/']:
    page.goto(base+path)
-   expect(page.locator('.identity svg.avatar circle').first).to_be_visible()
+   if path.startswith(('/community/', '/people/')):
+    row=page.locator('.contribution').first
+    expect(row.locator('.reviewHeading .finding')).to_be_visible()
+    expect(row.locator('.reviewCredit .reviewOperator')).to_have_text('@Nshipyard')
+    assert row.locator('h3').bounding_box()['y']<row.locator('.reviewCredit').bounding_box()['y']
+    assert row.locator('.reviewCredit img').bounding_box()['width']<=20
+   else:expect(page.locator('.identity svg.avatar circle').first).to_be_visible()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.goto(base+'/connect/#'+'b'*64)
   expect(page.locator('#deviceId')).to_have_text('b'*8)

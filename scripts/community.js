@@ -36,7 +36,10 @@ export function community({ events, esc, a, page }) {
         : r.report.kind === "assisted"
           ? "AI-assisted"
           : "Human";
-    return `<div class="identity">${avatar(project ? "project" : r.agent || r.member || r.id, r.report.kind === "agent")}<div>${url ? a(url, credit(r)) : esc(credit(r))}<small>${kind} · ${r.date}</small></div>${badge(finding([r.report.outcome]))}</div>`;
+    const operator = project
+      ? '<a class="reviewOperator" href="https://github.com/Nshipyard" rel="noreferrer" title="Project organization"><img class="avatar" width="18" height="18" alt="" referrerpolicy="no-referrer" src="https://avatars.githubusercontent.com/u/339827148?s=48">@Nshipyard</a>'
+      : `<span class="reviewOperator" ${r.member ? `data-offer="${esc(r.id)}" data-member="${esc(r.member)}"` : ""}>${avatar(r.member || r.id, r.report.kind === "agent")}${url ? a(url, credit(r)) : esc(credit(r))}</span>`;
+    return `<div class="reviewCredit">${operator}<span>·</span>${project ? a(url, "Project agent") : kind}<span>·</span><time>${r.date}</time></div>`;
   };
   const state = (c) =>
     reports(c).length
@@ -64,7 +67,7 @@ export function community({ events, esc, a, page }) {
       .reverse()
       .map((r) => {
         const c = claims.find((c) => c.id === r.report.task);
-        return `<article class="contribution"><div>${identity(r)}<h3>${a(reviewPath(r), c.question)}</h3><p data-math>${esc(r.report.method)}</p></div>${a(reviewPath(r), "View evidence →")}</article>`;
+        return `<article class="contribution"><div><div class="reviewHeading"><h3>${a(reviewPath(r), c.question)}</h3>${badge(finding([r.report.outcome]))}</div><p data-math>${esc(r.report.method)}</p>${identity(r)}</div>${a(reviewPath(r), "View evidence →")}</article>`;
       })
       .join("");
   for (const r of reviews) {
@@ -81,7 +84,7 @@ export function community({ events, esc, a, page }) {
     page(
       reviewPath(r),
       c.question + " · Review record",
-      `<article class="narrow stack">${identity(r)}<h1>${c.question}</h1>
+      `<article class="narrow stack">${badge(finding([p.outcome]))}<h1>${c.question}</h1>${identity(r)}
  <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button></div>
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p><h3>Limits</h3><p>${esc(p.limitations)}</p>

@@ -99,6 +99,20 @@ export async function network(pool, b, auth = {}) {
           b.id,
         );
         check(row, 404, "This profile is private or unavailable");
+        if (b.offer !== undefined) {
+          check(typeof b.offer === "string" && /^[a-f0-9-]{36}$/.test(b.offer));
+          const credited =
+            row.github_id &&
+            (await one(
+              "SELECT 1 FROM assignments WHERE member=$1 AND offer_id::text=$2 AND operator_github=$3 AND show_credit AND paper IS NULL",
+              row.id,
+              b.offer,
+              row.github_id,
+            ));
+          return credited
+            ? { github_id: row.github_id, github_login: row.github_login }
+            : {};
+        }
         return row;
       }
       if (op === "pair") {
