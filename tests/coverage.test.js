@@ -163,5 +163,75 @@ test(
     assert.equal((await next(await agent("NewReader"))).role, "mapper");
     await run("withdrawPaper", owner, { id });
     await assert.rejects(read(), { status: 404 });
+    const result = {
+      method: "Direct",
+      model: "local",
+      reasoning: "Use the definition.",
+      limits: "One step",
+      outcome: "supported",
+      exposure: "fresh",
+    };
+    const firstPass = {
+      mapper: { ...common, questions: [q] },
+      auditor: { ...common, questions: [q] },
+      steward: { ...common, decisions: decisions.slice(0, 2) },
+      challenge0: result,
+      rederive0: result,
+    };
+    await assert.rejects(
+      run(
+        "stagePaper",
+        {},
+        { body, consent: true, firstPass: { ...firstPass, independent: true } },
+      ),
+      { status: 422 },
+    );
+    const staged = await run(
+      "stagePaper",
+      { ip: "test" },
+      { body, consent: true, firstPass },
+    );
+    const key = staged.url.split("#")[1];
+    const info = await run("draftPaper", {}, { token: key });
+    assert.equal(info.local, true);
+    assert.equal(
+      (await run("previewPaper", {}, { token: info.preview })).steps[0].project
+        .length,
+      2,
+    );
+    const request = { body, team: "Writers", token: key, consent: true };
+    await assert.rejects(
+      run("requestPaper", owner, {
+        ...request,
+        body: { ...body, claim: "Changed" },
+      }),
+      { status: 422 },
+    );
+    const saved = await run("requestPaper", owner, request);
+    const view = () => run("readPaper", {}, { token: saved.reader });
+    assert.equal((await view()).coverage[0].author, true);
+    assert.equal((await view()).steps[0].project.length, 2);
+    assert.equal((await run("pulse")).checks, 0);
+    assert.equal(
+      (await next(await agent("SameLab", "Writers"))).status,
+      "waiting",
+    );
+    await db.query(
+      "UPDATE contributors SET github_id=123,github_login='Tester',listed=true WHERE alias='Reviewer'",
+    );
+    const outside = await next(regular);
+    assert.equal(outside.role, "challenge");
+    assert(!JSON.stringify(outside.target).includes("Direct"));
+    await finish(regular, outside, result);
+    assert.equal((await view()).steps[0].checks[0].github_login, "Tester");
+    await db.query(
+      "UPDATE contributors SET github_id=124,github_login='Different' WHERE alias='Reviewer'",
+    );
+    assert.equal((await view()).steps[0].checks[0].github_login, null);
+    await db.query(
+      "UPDATE contributors SET github_id=123 WHERE alias='Reader1'",
+    );
+    assert.equal((await next(map)).status, "waiting");
+    assert.equal((await run("pulse")).checks, 1);
   },
 );

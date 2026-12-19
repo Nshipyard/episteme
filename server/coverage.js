@@ -62,6 +62,7 @@ export function publicBoard(board) {
     const ready = !!(r.mapper && r.auditor);
     const candidates = ready ? proposals(r) : [];
     return {
+      author: !!r.author,
       focus: r.focus,
       mapper: !!r.mapper,
       auditor: !!r.auditor,
@@ -123,6 +124,10 @@ export async function finishBoard(job, result, one, many) {
     "SELECT id,board,body,fingerprint FROM papers WHERE id=$1 FOR UPDATE",
     job.paper,
   );
+  recordRole(p, job, result);
+  await many("UPDATE papers SET board=$1 WHERE id=$2", p.board, p.id);
+}
+export function recordRole(p, job, result) {
   const task = p?.board && boardTask(p);
   check(
     task && task.id === job.task && task.roles.includes(job.role),
@@ -172,6 +177,14 @@ export async function finishBoard(job, result, one, many) {
         requires: [],
         round: board.rounds.length,
         candidate: id,
+        merged: result.decisions
+          .filter(
+            (d) =>
+              d.action === "merge" &&
+              d.mergeInto === id &&
+              proposalsById.has(d.id),
+          )
+          .map((d) => proposalsById.get(d.id).question),
       });
     }
     for (const d of decisions.values()) {
@@ -207,5 +220,4 @@ export async function finishBoard(job, result, one, many) {
     board.steps.forEach((_, i) => visit(i));
   }
   r[job.role] = result;
-  await many("UPDATE papers SET board=$1 WHERE id=$2", board, p.id);
 }

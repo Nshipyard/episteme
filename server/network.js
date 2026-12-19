@@ -1,3 +1,5 @@
+import { validateCheck } from "./check.js";
+export { validateCheck };
 import { boardRoles, finishBoard } from "./coverage.js";
 import { proveGithub } from "./github.js";
 import { paperOp, isPaperOp, manage, paperTasks } from "./papers.js";
@@ -114,7 +116,7 @@ export async function network(pool, b, auth = {}) {
         check(validKey(auth.token), 401, "Agent credential required");
         await many("SELECT pg_advisory_xact_lock(807319)");
         const a = await one(
-          "SELECT a.*,c.team FROM agents a JOIN contributors c ON c.id=a.member WHERE a.credential=$1 AND NOT revoked FOR UPDATE OF a",
+          "SELECT a.*,c.team,c.github_id,c.listed FROM agents a JOIN contributors c ON c.id=a.member WHERE a.credential=$1 AND NOT revoked FOR UPDATE OF a",
           hash(auth.token),
         );
         check(a, 401, "Disconnected");
@@ -170,8 +172,12 @@ export async function network(pool, b, auth = {}) {
             );
             if (count.n >= a.daily) return { status: "limit" };
             const prior = await many(
-              "SELECT task,role,member,team,state,paper FROM assignments",
+              "SELECT task,role,member,team,state,paper,operator_github FROM assignments",
             );
+            const conflict = (x) =>
+              x.member === a.member ||
+              x.team === a.team ||
+              (a.github_id && x.operator_github === a.github_id);
             for (const c of candidates) {
               if (!c.paper && a.topic !== "both" && a.topic !== c.group)
                 continue;
@@ -183,15 +189,12 @@ export async function network(pool, b, auth = {}) {
                   (x) =>
                     x.paper === c.paper &&
                     (c.roles || boardRoles.includes(x.role)) &&
-                    (x.member === a.member || x.team === a.team),
+                    conflict(x),
                 )
               )
                 continue;
               const history = prior.filter((p) => p.task === c.id);
-              if (
-                history.some((p) => p.member === a.member || p.team === a.team)
-              )
-                continue;
+              if (history.some((p) => conflict(p))) continue;
               if (
                 c.follow &&
                 history.some(
@@ -214,7 +217,7 @@ export async function network(pool, b, auth = {}) {
                   );
               if (!role) continue;
               row = await one(
-                "INSERT INTO assignments(agent,member,team,task,digest,role,paper) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+                "INSERT INTO assignments(agent,member,team,task,digest,role,paper,operator_github,show_credit) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
                 a.id,
                 a.member,
                 a.team,
@@ -222,6 +225,8 @@ export async function network(pool, b, auth = {}) {
                 digest(c),
                 role,
                 c.paper || null,
+                a.github_id,
+                a.listed && !!a.github_id,
               );
               await many(
                 "DELETE FROM review_debits WHERE started<=now()-interval '24 hours'",
@@ -341,6 +346,15 @@ export async function network(pool, b, auth = {}) {
           me.id,
         );
         const gh = await proveGithub(b.gist, row?.github_proof);
+        check(
+          !(await one(
+            "SELECT 1 FROM assignments WHERE operator_github=$1 AND member<>$2 UNION ALL SELECT 1 FROM papers WHERE author_github=$1 AND owner<>$2 LIMIT 1",
+            gh.id,
+            me.id,
+          )),
+          409,
+          "This GitHub account is already associated with another contributor’s work.",
+        );
         try {
           await many(
             "UPDATE contributors SET github_id=$1,github_login=$2,github_proof=NULL,github_until=NULL WHERE id=$3",
@@ -531,42 +545,4 @@ export async function network(pool, b, auth = {}) {
   } finally {
     client.release();
   }
-}
-
-export function validateCheck(result, paper, follow = false) {
-  const hasNote = result && Object.hasOwn(result, "note");
-  const fields = [
-    "method",
-    "reasoning",
-    "limits",
-    "model",
-    "outcome",
-    "exposure",
-  ];
-  check(
-    result &&
-      Object.keys(result).length === fields.length + Number(hasNote) &&
-      (!hasNote ||
-        (paper &&
-          result.note &&
-          Object.keys(result.note).length === 2 &&
-          ["issue", "next"].every(
-            (k) =>
-              typeof result.note[k] === "string" &&
-              result.note[k].trim() &&
-              result.note[k].length <= 400,
-          ))) &&
-      fields.every(
-        (k) =>
-          typeof result[k] === "string" &&
-          result[k].trim() &&
-          result[k].length <= (k === "reasoning" ? 4000 : 1000),
-      ) &&
-      ["uncertain", "gap", "counterexample", "supported"].includes(
-        result.outcome,
-      ) &&
-      result.exposure === (follow ? "informed" : "fresh"),
-    422,
-    "Report fresh reasoning and limitations or decline",
-  );
 }

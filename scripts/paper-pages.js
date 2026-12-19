@@ -10,8 +10,8 @@ const recommendations = `<small class="models"><strong>Recommended models</stron
 const handoff = `<form id="startRequest" class="briefPreview stack">
 <h2>Start with your paper</h2>
 <label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
-<p>Copy this prompt into your AI agent. It reads the paper and returns a private draft for you to confirm.</p>
-<div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/submit/agent.txt</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy</button></div>
+<p>Your AI agent reads the paper and returns a private draft for you to confirm.</p>
+<label><input type="checkbox" id="authorPass"> Get a first pass from my agent now</label><small id="passHelp" hidden>Up to nine calls on your own plan. Author checks stay separate from community reviews.</small><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/submit/agent.txt</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy</button></div>
 ${recommendations}<small id="availability" role="status">Matching depends on available contributors. No guaranteed turnaround.</small></form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {

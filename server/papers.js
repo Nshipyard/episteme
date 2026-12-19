@@ -1,3 +1,5 @@
+import { validateCheck } from "./check.js";
+import { boardRoles, recordRole } from "./coverage.js";
 import { boardTask, initialBoard, publicBoard } from "./coverage.js";
 import { briefs } from "../data/briefs.js";
 import { hash, canonical } from "./archive.js";
@@ -79,6 +81,34 @@ function verify(body) {
     "Give each step a distinct question.",
   );
 }
+// A local pass can seed questions, but cannot write to the community ledger.
+export function authorBoard(body, results) {
+  fail(
+    body.sourceText && results && typeof results === "object",
+    422,
+    "Supply the original source and first pass.",
+  );
+  const board = initialBoard(),
+    p = { board, body, id: "author", fingerprint: hash(canonical(body)) };
+  board.rounds[0].author = true;
+  for (const role of boardRoles)
+    recordRole(p, { task: "author/board/1", role }, results[role]);
+  fail(
+    board.steps.length > 0 &&
+      board.steps.length <= 12 &&
+      Object.keys(results).length === 3 + 2 * board.steps.length,
+    422,
+    "Include both checks for every admitted step.",
+  );
+  board.local = board.steps.map((_, i) =>
+    ["challenge", "rederive"].map((role) => {
+      const result = results[role + i];
+      validateCheck(result, true);
+      return { role, project_name: "Author’s agent", result };
+    }),
+  );
+  return board;
+}
 export const isPaperOp = (op) =>
   ["stagePaper", "draftPaper", "previewPaper", "readPaper", "pulse"].includes(
     op,
@@ -99,6 +129,8 @@ export async function paperOp(b, one, many, ip) {
   if (op === "stagePaper") {
     fail(b.consent === true, 422, "Confirm permission to store this draft.");
     verify(body);
+    const local =
+      b.firstPass === undefined ? null : authorBoard(body, b.firstPass);
     await many("SELECT pg_advisory_xact_lock(807320)");
     await many(
       "DELETE FROM paper_drafts WHERE created<=now()-interval '24 hours'",
@@ -115,10 +147,11 @@ export async function paperOp(b, one, many, ip) {
     );
     const key = secret();
     await many(
-      "INSERT INTO paper_drafts(token,body,bucket) VALUES($1,$2,$3)",
+      "INSERT INTO paper_drafts(token,body,bucket,local_board) VALUES($1,$2,$3,$4)",
       hash(key),
       body,
       bucket,
+      local,
     );
     return {
       url: "https://episteme.nshipyard.com/submit/#" + key,
@@ -129,7 +162,7 @@ export async function paperOp(b, one, many, ip) {
   if (op === "previewPaper") {
     // One-way derivative of the claim key grants read-only access until submission.
     const row = await one(
-      "SELECT body,created+interval '24 hours' expires FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours'",
+      "SELECT body,local_board,created+interval '24 hours' expires FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours'",
       b.token,
     );
     fail(
@@ -137,11 +170,22 @@ export async function paperOp(b, one, many, ip) {
       404,
       "This draft preview expired or was submitted. Ask the author for the review link.",
     );
-    return row;
+    const { local_board, ...draft } = row;
+    if (local_board)
+      return {
+        ...draft,
+        coverage: publicBoard(local_board),
+        steps: local_board.steps.map((q, i) => ({
+          ...q,
+          checks: [],
+          project: local_board.local[i],
+        })),
+      };
+    return draft;
   }
   if (op === "draftPaper") {
     const row = await one(
-      "SELECT body FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours'",
+      "SELECT body,local_board IS NOT NULL AS local FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours'",
       hash(b.token),
     );
     fail(row, 404, "Draft expired or already submitted");
@@ -154,16 +198,32 @@ export async function paperOp(b, one, many, ip) {
   fail(paper, 404, "Review link expired or withdrawn.");
   const checks = await many(
     `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state, CASE WHEN a.task LIKE '%/project/%' THEN agent.name END project_name,
- CASE WHEN c.listed AND c.github_id IS NOT NULL THEN c.github_id END github_id,
- CASE WHEN c.listed AND c.github_id IS NOT NULL THEN c.github_login END github_login
+ CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_id END github_id,
+ CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_login END github_login
  FROM assignments a JOIN contributors c ON c.id=a.member JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
     paper.id,
   );
   const { id, board, ...out } = paper;
+  const coverage = publicBoard(board);
+  for (const [i, r] of (coverage || []).entries()) {
+    for (const t of r.receipts) {
+      const receipt = checks.find(
+        (c) =>
+          c.task === id + "/board/" + (i + 1) && c.role === t.role && c.result,
+      );
+      if (receipt)
+        Object.assign(t, {
+          github_id: receipt.github_id,
+          github_login: receipt.github_login,
+          received: receipt.received,
+          id: receipt.id,
+        });
+    }
+  }
   return {
     ...out,
     group: published.get(paper.fingerprint),
-    coverage: publicBoard(board),
+    coverage,
     steps: (board?.steps || paper.body.steps).map((step, i) => ({
       ...step,
       checks: checks
@@ -175,11 +235,13 @@ export async function paperOp(b, one, many, ip) {
             (r) => r.task === id + "/" + i && r.role === "followup" && r.result,
           )
           .map(({ task, ...row }) => row)[0] || null,
-      project: checks
-        .filter(
-          (r) => r.task === id + "/" + i + "/project/" + r.role && r.result,
-        )
-        .map(({ task, ...rest }) => rest),
+      project: (board?.local?.[i] || []).concat(
+        checks
+          .filter(
+            (r) => r.task === id + "/" + i + "/project/" + r.role && r.result,
+          )
+          .map(({ task, ...rest }) => rest),
+      ),
       notes: checks
         .filter((r) => r.task.split("/")[1] === String(i) && r.result?.note)
         .map((r) => ({ receipt: r.id, role: r.role, ...r.result.note })),
@@ -248,12 +310,32 @@ export async function manage(b, me, one, many) {
     await many("UPDATE contributors SET team=$1 WHERE id=$2", team, me.id);
   await many("DELETE FROM papers WHERE expires<=now()");
   const fingerprint = hash(canonical(b.body));
+  let local = null;
+  if (token(b.token)) {
+    const draft = await one(
+      "SELECT body,local_board FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours' FOR UPDATE",
+      hash(b.token),
+    );
+    if (draft?.local_board) {
+      fail(
+        canonical(draft.body) === canonical(b.body),
+        422,
+        "The first pass is tied to the exact draft. Rerun it after editing.",
+      );
+      local = draft.local_board;
+    }
+  }
   const prior = await one(
-    "SELECT id,reader,expires FROM papers WHERE owner=$1 AND fingerprint=$2",
+    "SELECT id,reader,expires,board IS NOT NULL AND board ? 'local' AS has_local FROM papers WHERE owner=$1 AND fingerprint=$2",
     me.id,
     fingerprint,
   );
   if (prior) {
+    fail(
+      !local || prior.has_local,
+      409,
+      "An existing request already uses this source. Keep its review history or use a new version.",
+    );
     if (token(b.token))
       await many("DELETE FROM paper_drafts WHERE token=$1", hash(b.token));
     return withRoute({ ...prior, fingerprint });
@@ -277,13 +359,14 @@ export async function manage(b, me, one, many) {
   }
   return withRoute(
     await one(
-      "INSERT INTO papers(owner,team,body,fingerprint,reader,board) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,reader,expires,fingerprint",
+      "INSERT INTO papers(owner,team,body,fingerprint,reader,board,author_github) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,reader,expires,fingerprint",
       me.id,
       team,
       b.body,
       fingerprint,
       secret(),
-      b.body.sourceText ? initialBoard() : null,
+      local || (b.body.sourceText ? initialBoard() : null),
+      me.github_id || null,
     ),
   );
 }
@@ -297,9 +380,12 @@ export async function paperTasks(a, many, coverage = false) {
       )
     : await many(
         `SELECT p.id,p.body,p.fingerprint,p.board FROM papers p WHERE owner<>$1 AND team<>$2 AND expires>now()
+         AND NOT EXISTS(SELECT 1 FROM papers other WHERE other.expires>now() AND other.body->>'url'=p.body->>'url' AND (other.owner=$1 OR other.team=$2 OR other.author_github=$3 OR other.owner IN (SELECT id FROM contributors WHERE github_id=$3)))
+         AND ($3::bigint IS NULL OR NOT EXISTS (SELECT 1 FROM assignments x WHERE x.paper=p.id AND x.operator_github=$3 AND x.member<>$1))
          ORDER BY EXISTS(SELECT 1 FROM assignments a WHERE a.paper=p.id AND a.state IN ('assigned','submitted') AND a.task NOT LIKE '%/project/%'), created,p.id`,
         a.member,
         a.team,
+        a.github_id || null,
       );
   return rows.flatMap((p) => {
     const task = coverage && p.board && boardTask(p);
@@ -314,6 +400,7 @@ export async function paperTasks(a, many, coverage = false) {
         url: p.body.url,
         claim: p.body.claim,
         ...step,
+        ...(p.board?.local ? { sourceText: p.body.sourceText } : {}),
         manifest: p.fingerprint,
       },
     }));

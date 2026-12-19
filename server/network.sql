@@ -65,3 +65,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_github_account ON contributors(github_id);
 -- Optional coverage rounds. Existing paper inputs and receipts are immutable.
 ALTER TABLE papers ADD COLUMN IF NOT EXISTS board jsonb;
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS coverage boolean NOT NULL DEFAULT false;
+
+ALTER TABLE paper_drafts ADD COLUMN IF NOT EXISTS local_board jsonb;
+ALTER TABLE papers ADD COLUMN IF NOT EXISTS author_github bigint;
+ALTER TABLE assignments ADD COLUMN IF NOT EXISTS operator_github bigint;
+ALTER TABLE assignments ADD COLUMN IF NOT EXISTS show_credit boolean NOT NULL DEFAULT false;
