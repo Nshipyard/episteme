@@ -155,6 +155,8 @@ export async function network(pool, b, auth = {}) {
                 : "connected",
             account: "https://episteme.nshipyard.com/account/#githubAccount",
           };
+        // Legacy connectors poll continuously. Reject them before leasing any work.
+        if (op === "next") check(b.once === true, 403, "Update the connector and request one review with --once");
         if (op === "next" && !a.github_id)
           return {
             status: "github_required",
@@ -166,7 +168,11 @@ export async function network(pool, b, auth = {}) {
           "UPDATE assignments SET state='expired' WHERE state='assigned' AND expires<=now()",
         );
         await many("DELETE FROM papers WHERE expires<=now()");
+        const tool = typeof b.tool === "string" && /^[a-zA-Z0-9][a-zA-Z0-9 ._+/-]{0,63}$/.test(b.tool) ? b.tool.trim() : null;
         if (op === "next") {
+          const model = typeof b.model === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$/.test(b.model) ? b.model : null;
+          if (tool !== a.runtime_tool || model !== a.runtime_model)
+            await many("UPDATE agents SET runtime_tool=$1,runtime_model=$2 WHERE id=$3", tool, model, a.id);
           if (a.coverage !== (b.coverage === true))
             await many(
               "UPDATE agents SET coverage=$1 WHERE id=$2",
@@ -332,9 +338,10 @@ export async function network(pool, b, auth = {}) {
           await finishBoard(job, result, one, many);
         else validateCheck(result, job.paper, job.role === "followup");
         await many(
-          "UPDATE assignments SET state='submitted',result=$1,received=now() WHERE id=$2",
+          "UPDATE assignments SET state='submitted',result=$1,received=now(),runtime_tool=$3 WHERE id=$2",
           result,
           job.id,
+          tool,
         );
         return { id: job.id, status: "submitted" };
       }
@@ -359,11 +366,11 @@ export async function network(pool, b, auth = {}) {
         return {
           ...me,
           agents: await many(
-            "SELECT id,name,daily,topic,community,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
+            "SELECT id,name,runtime_tool,runtime_model,daily,topic,community,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
             me.id,
           ),
           jobs: await many(
-            "SELECT j.id,j.task,j.paper,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
+            "SELECT j.id,j.agent,j.runtime_tool,j.task,j.paper,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
             me.id,
           ),
         };
@@ -474,9 +481,7 @@ export async function network(pool, b, auth = {}) {
           label(b.name) &&
             (["riemann", "spectral", "both"].includes(b.topic) ||
               (b.topic === "community" && b.community === true)) &&
-            Number.isInteger(b.daily) &&
-            b.daily >= 1 &&
-            b.daily <= 10 &&
+            (b.daily === undefined || (Number.isInteger(b.daily) && b.daily >= 1 && b.daily <= 10)) &&
             b.consent === true,
         );
         await many(
@@ -501,7 +506,7 @@ export async function network(pool, b, auth = {}) {
           me.id,
           b.name,
           b.topic,
-          b.daily,
+          b.daily ?? 10,
           b.device || hash(code),
           b.community === true,
         );

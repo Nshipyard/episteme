@@ -22,7 +22,7 @@ test(
       await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
     let github = 10000;
     const run = (op, auth = {}, params = {}) =>
-      network(db, { op, ...params }, auth);
+      network(db, { op, once: op === "next", ...params }, auth);
     await assert.rejects(run("login"), { status: 401 });
     await assert.rejects(run("login", { issuer: "missing", proof: "x" }), {
       status: 404,
@@ -103,6 +103,7 @@ test(
     );
     const again = await run("login", { issuer: "Cobalt", proof: "second" });
     assert.equal((await run("me", again)).id, x.id);
+    await assert.rejects(network(db, {op: "next"}, x.agent), {status: 403});
     const [j, k] = await Promise.all([
       run("next", x.agent),
       run("next", x.agent),
@@ -136,7 +137,7 @@ test(
       }),
       { status: 422 },
     );
-    const receipt = await run("finish", x.agent, input);
+    const receipt = await run("finish", x.agent, { ...input, tool: "Codex CLI" });
     assert.deepEqual(receipt, await run("finish", x.agent, input));
     await assert.rejects(run("offer", x.browser, { id: j.id, consent: true }), {
       status: 422,
@@ -154,7 +155,12 @@ test(
     );
     assert.equal((await run("me", x.browser)).jobs.length, 1);
     await run("pause", x.browser, { id: x.device });
-    assert.equal((await run("next", x.agent)).status, "paused");
+    assert.equal((await run("next", x.agent, {tool: "OpenRouter", model: "test/new"})).status, "paused");
+    const account = await run("me", x.browser);
+    assert.equal(account.agents.find(agent => agent.id === x.device).runtime_tool, "OpenRouter");
+    assert.equal(account.agents.find(agent => agent.id === x.device).runtime_model, "test/new");
+    assert.equal(account.jobs[0].runtime_tool, "Codex CLI");
+    assert.equal(account.jobs[0].result.model, "test");
     await run("resume", x.browser, { id: x.device });
     const b = await run("next", x.agent);
     assert.notEqual(b.target.id, j.target.id);

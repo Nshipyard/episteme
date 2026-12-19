@@ -20,11 +20,13 @@ export function avatar(seed, agent = true) {
 }
 
 // The numeric ID avoids displaying another user's image after a handle change.
-export function githubAvatar(user) {
-  const link = document.createElement("a");
-  link.href = "https://github.com/" + encodeURIComponent(user.github_login);
+export const projectOperator = "ee76d7a9-1767-4118-b3c0-8d287e3c11c2";
+export const profilePath = (id) => "/contributors/?id=" + encodeURIComponent(id);
+
+export function githubAvatar(user, member = user.profile_id) {
+  const link = document.createElement(member ? "a" : "span");
+  if (member) link.href = profilePath(member);
   link.className = "identity gitIdentity";
-  link.rel = "noreferrer";
   const image = document.createElement("img");
   image.className = "avatar";
   image.alt = "";

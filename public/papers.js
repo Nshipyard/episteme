@@ -5,7 +5,7 @@ import {
   professorRequest,
 } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
-import { avatar, githubAvatar } from "./avatar.js";
+import { avatar, githubAvatar, profilePath } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -832,14 +832,12 @@ async function render(previous) {
             "projectLabel originLabel",
           ),
         );
-      if (!project || r.github_login)
-        summary.append(
-          el(
-            "small",
-            r.github_login ? "@" + r.github_login : "Private operator",
-            "operatorName",
-          ),
-        );
+      if (!project || r.github_login) {
+        const operator = el(r.profile_id ? "a" : "small",
+          r.github_login ? "@" + r.github_login : "Private operator", "operatorName");
+        if (r.profile_id) operator.href = profilePath(r.profile_id);
+        summary.append(operator);
+      }
       summary.append(verdict);
       review.append(
         summary,

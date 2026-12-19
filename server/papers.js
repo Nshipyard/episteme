@@ -198,6 +198,7 @@ export async function paperOp(b, one, many, ip) {
   fail(paper, 404, "Review link expired or withdrawn.");
   const checks = await many(
     `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state, CASE WHEN a.task LIKE '%/project/%' THEN agent.name END project_name,
+ CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.id END profile_id,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_id END github_id,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_login END github_login
  FROM assignments a JOIN contributors c ON c.id=a.member JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
@@ -207,7 +208,7 @@ export async function paperOp(b, one, many, ip) {
   const credit =
     board?.local && board.credit
       ? await one(
-          "SELECT c.github_id,c.github_login FROM papers p JOIN contributors c ON c.id=p.owner WHERE p.id=$1 AND c.github_id=p.author_github AND c.listed",
+          "SELECT c.id AS profile_id,c.github_id,c.github_login FROM papers p JOIN contributors c ON c.id=p.owner WHERE p.id=$1 AND c.github_id=p.author_github AND c.listed",
           id,
         )
       : null;
@@ -221,6 +222,7 @@ export async function paperOp(b, one, many, ip) {
       if (r.author && credit) Object.assign(t, credit);
       if (receipt)
         Object.assign(t, {
+          profile_id: receipt.profile_id,
           github_id: receipt.github_id,
           github_login: receipt.github_login,
           received: receipt.received,

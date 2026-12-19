@@ -246,6 +246,11 @@ export async function assess(job, key, codex = false) {
   return answer;
 }
 async function main() {
+  const pairing = process.argv.includes("--connect") || process.argv.includes("--pair");
+  if (!pairing && !process.argv.includes("--once")) {
+    console.log("To request one review, run node connector.mjs --once.");
+    return;
+  }
   const key = process.env.OPENROUTER_API_KEY;
   let codex = process.argv.includes("--codex");
   if (existsSync(file))
@@ -255,7 +260,7 @@ async function main() {
   let config;
   if (process.argv.includes("--connect")) {
     if (existsSync(file))
-      throw Error("Already connected. Run without --connect to resume.");
+      throw Error("Already connected. Use --once to request one review.");
     const code = randomBytes(32).toString("hex");
     const challenge = createHash("sha256").update(code).digest("hex");
     console.log(
@@ -313,69 +318,62 @@ async function main() {
       },
     );
   } else config = JSON.parse(readFileSync(file, "utf8"));
+  if (pairing) {
+    console.log("Connected. No review started. Run node connector.mjs --once when you want one review.");
+    return;
+  }
   config.codex = codex;
   config.coverage =
     process.argv.includes("--coverage") || config.coverage === true;
+  const tool = codex ? "Codex CLI" : "OpenRouter";
   const api = (data) => post(endpoint, data, config.token);
-  console.log(
-    "Connected as",
-    config.name,
-    "·",
-    config.daily,
-    "tasks per rolling day. Ctrl+C stops polling.",
-  );
-  do {
-    let job;
-    try {
-      job = await api({
-        op: "next",
-        acceptNotes: true,
-        coverage: config.coverage,
-      });
-      if (job.status === "assigned") {
-        const pin = { id: job.id, digest: job.digest };
-        console.log(job.role, job.target.id);
-        // A failed run must not trigger repeated billed model calls for the same lease.
-        if (config.last === job.id) {
-          if (!config.pending) await api({ op: "decline", ...pin });
-        } else {
-          config.last = job.id;
-          config.pending = null;
-          writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
-          config.pending = await assess(job, key, codex);
-          writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
-        }
-        if (config.pending) {
-          const receipt = await api({
-            op: "finish",
-            ...pin,
-            result: config.pending,
-          });
-          console.log(receipt.status, receipt.id);
-          config.pending = null;
-          writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
-        }
-      } else console.log(job.status);
-    } catch (e) {
-      if (e.status === 422 && job?.id && config.pending) {
-        await api({ op: "decline", id: job.id, digest: job.digest }).catch(
-          () => {},
-        );
+  let job;
+  try {
+    job = await api({
+      op: "next",
+      once: true,
+      tool,
+      model: codex ? "openai/" + codexModel : model,
+      acceptNotes: true,
+      coverage: config.coverage,
+    });
+    if (job.status === "assigned") {
+      const pin = { id: job.id, digest: job.digest };
+      console.log(job.role, job.target.id);
+      // A failed run must not trigger repeated billed model calls for the same lease.
+      if (config.last === job.id) {
+        if (!config.pending) await api({ op: "decline", ...pin });
+      } else {
+        config.last = job.id;
+        config.pending = null;
+        writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
+        config.pending = await assess(job, key, codex);
+        config.pendingTool = tool;
+        writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
+      }
+      if (config.pending) {
+        const receipt = await api({
+          op: "finish",
+          ...pin,
+          result: config.pending,
+          tool: config.pendingTool,
+        });
+        console.log(receipt.status, receipt.id);
         config.pending = null;
         writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
       }
-      console.error("Check interrupted", e.status || "Invalid response");
-      if (
-        [401, 403, 422].includes(e.status) ||
-        process.argv.includes("--once")
-      ) {
-        process.exitCode = 1;
-        break;
-      }
+    } else console.log(job.status);
+  } catch (e) {
+    if (e.status === 422 && job?.id && config.pending) {
+      await api({ op: "decline", id: job.id, digest: job.digest }).catch(
+        () => {},
+      );
+      config.pending = null;
+      writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
     }
-    if (process.argv.includes("--once")) break;
-    await sleep(60000);
-  } while (true);
+    console.error("Check interrupted", e.status || "Invalid response");
+    process.exitCode = 1;
+  }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   main().catch((e) => {

@@ -13,7 +13,7 @@ const db = new pg.Pool({
   connectionString: process.env.TEST_DATABASE_URL,
   options: "-c search_path=" + schema,
 });
-const run = (op, auth = {}, args = {}) => network(db, { op, ...args }, auth);
+const run = (op, auth = {}, args = {}) => network(db, { op, once: op === "next", ...args }, auth);
 const account = (alias) =>
   run("signup", { issuer: alias, proof: alias }, { alias });
 const file = ".private/paper-checks.json";

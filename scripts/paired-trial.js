@@ -45,7 +45,7 @@ try {
     );
     const { token } = await network(db, { op: "pair", code });
     for (let i = 0; i < 2; i++) {
-      const job = await network(db, { op: "next" }, { token });
+      const job = await network(db, { op: "next", once: true }, { token });
       console.log(group, job.target.id, job.role);
       const result =
         saved.find((x) => x.digest === job.digest && x.role === job.role)

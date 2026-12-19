@@ -70,3 +70,8 @@ ALTER TABLE paper_drafts ADD COLUMN IF NOT EXISTS local_board jsonb;
 ALTER TABLE papers ADD COLUMN IF NOT EXISTS author_github bigint;
 ALTER TABLE assignments ADD COLUMN IF NOT EXISTS operator_github bigint;
 ALTER TABLE assignments ADD COLUMN IF NOT EXISTS show_credit boolean NOT NULL DEFAULT false;
+
+-- Private connector metadata, separate from the submitted review.
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS runtime_tool text;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS runtime_model text;
+ALTER TABLE assignments ADD COLUMN IF NOT EXISTS runtime_tool text;

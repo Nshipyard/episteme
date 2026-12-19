@@ -7,6 +7,14 @@ const labels = {
   comment: "Comment only",
   open: "Awaiting review",
 };
+const explanations = {
+  supported: "The reviewer found that this step follows from the stated assumptions. This finding applies only to this step.",
+  counterexample: "The reviewer reported an example where the assumptions hold but the conclusion fails.",
+  gap: "The reviewer flagged a missing assumption or a step that needs more justification.",
+  uncertain: "The reviewer could not determine whether this step follows.",
+  comment: "The reviewer left a comment without giving a verdict.",
+  open: "No finding has been recorded for this step yet.",
+};
 const paths = {
   supported: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3.3 3.4L17 9",
   counterexample:
@@ -47,7 +55,7 @@ export function label(k) {
   return labels[k];
 }
 export function badge(k, count) {
-  return `<span class="finding f-${k}"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17">${iconPath(k)}</svg>${count ? count + " " + labels[k].toLowerCase() : labels[k]}</span>`;
+  return `<span class="finding f-${k}" tabindex="0" role="group" aria-description="${explanations[k]}"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17">${iconPath(k)}</svg>${count ? count + " " + labels[k].toLowerCase() : labels[k]}</span>`;
 }
 export function tally(keys) {
   return `<div class="findings">${Object.keys(labels)

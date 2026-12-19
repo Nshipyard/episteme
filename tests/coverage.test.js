@@ -22,7 +22,7 @@ test(
       await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
     let github = 10000;
     const run = (op, auth = {}, params = {}) =>
-      network(db, { op, ...params }, auth);
+      network(db, { op, once: op === "next", ...params }, auth);
     const register = (alias) =>
       run("signup", { issuer: alias, proof: alias }, { alias });
     const owner = await register("Writer");

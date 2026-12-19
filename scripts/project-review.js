@@ -72,7 +72,7 @@ const provision = async () => {
     client.release();
   }
 };
-const run = (op, auth, params = {}) => network(db, { op, ...params }, auth);
+const run = (op, auth, params = {}) => network(db, { op, once: op === "next", ...params }, auth);
 try {
   const { paper, connections } = await provision();
   fs.mkdirSync(".private", { recursive: true });

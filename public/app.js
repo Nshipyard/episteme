@@ -46,7 +46,7 @@ document.querySelectorAll("[data-copy]").forEach(
             ? location.href
             : el.dataset.copy === "url"
               ? location.origin + location.pathname
-              : $(el.dataset.copy).innerText,
+              : $(el.dataset.copy).value ?? $(el.dataset.copy).innerText,
         );
         inform("Copied");
       } catch {
@@ -505,7 +505,35 @@ for (const slot of document.querySelectorAll(".reviewOperator[data-member]")) {
     .then(async (operator) => {
       if (!operator?.github_id) return;
       const { githubAvatar } = await import("./avatar.js");
-      slot.replaceChildren(githubAvatar(operator));
+      slot.replaceChildren(githubAvatar(operator, slot.dataset.member));
     })
     .catch(() => {});
 }
+
+// Delegate so badges added after the page loads get the same explanation.
+const findingTip = document.createElement("div");
+findingTip.className = "findingTip";
+findingTip.setAttribute("role", "tooltip");
+function showFindingTip(event) {
+  const badge = event.target.closest(".finding[aria-description]");
+  if (!badge || badge.contains(event.relatedTarget)) return;
+  findingTip.textContent = badge.getAttribute("aria-description");
+  document.body.append(findingTip);
+  const rect = badge.getBoundingClientRect();
+  const { width, height } = findingTip.getBoundingClientRect();
+  const left = rect.left + (rect.width - width) / 2;
+  findingTip.style.left = Math.max(12, Math.min(left, document.documentElement.clientWidth - width - 12)) + "px";
+  findingTip.style.top = (rect.top > height + 16 ? rect.top - height - 8 : rect.bottom + 8) + "px";
+}
+for (const event of ["mouseover", "focusin"])
+  document.addEventListener(event, showFindingTip);
+for (const event of ["mouseout", "focusout"])
+  document.addEventListener(event, (e) => {
+    const badge = e.target.closest(".finding");
+    if (badge && !badge.contains(e.relatedTarget)) findingTip.remove();
+  });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") findingTip.remove();
+});
+window.addEventListener("scroll", () => findingTip.remove(), true);
+window.addEventListener("resize", () => findingTip.remove());

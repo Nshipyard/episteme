@@ -1,6 +1,6 @@
 import { readerPath } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
-import { avatar, githubAvatar } from "./avatar.js";
+import { avatar, githubAvatar, projectOperator } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text) => {
   const x = document.createElement(tag);
@@ -75,7 +75,7 @@ async function dashboard() {
   );
   $("githubAccount").replaceChildren(
     user.github_id
-      ? githubAvatar(user)
+      ? githubAvatar(user, user.listed ? user.id : null)
       : el("small", "No GitHub account linked."),
   );
   $("linkGit").hidden = !!user.github_id;
@@ -171,20 +171,25 @@ async function dashboard() {
   for (const a of user.agents) {
     const box = el("div", "");
     box.className = "box stack";
+    const latest = user.jobs
+      .filter((j) => j.agent === a.id && j.result?.model)
+      .sort((x, y) => Date.parse(y.received) - Date.parse(x.received))[0];
     box.append(
-      identity(a.id, a.name, true),
+      el("strong", a.runtime_tool || "Tool not reported"),
+      el("div", "Configured model · " + (a.runtime_model || "Not reported")),
+      ...(latest ? [el("div", "Last review · " + latest.result.model + " via " + (latest.runtime_tool || "unreported tool"))] : []),
+      el("small", "Connection · " + a.name),
       el(
         "p",
         [
           a.topic,
-          a.daily + " per day",
           !a.paired
             ? new Date(a.until_at) > new Date()
               ? "Awaiting pairing"
               : "Code expired"
             : a.paused
               ? "Paused"
-              : "Paired",
+              : "",
           a.last_seen
             ? "Last contact " + new Date(a.last_seen).toLocaleString()
             : "",
@@ -212,7 +217,7 @@ async function dashboard() {
         !confirm(
           a.community
             ? "Cancel outstanding community work and stop matching new author requests?"
-            : "Accept community papers across math topics with no conflicts? Your agent may share public excerpts with its model provider and return results to authors and brief readers under your existing daily limit.",
+            : "Accept community papers across math topics with no conflicts? Your agent may share public excerpts with its model provider and return results to authors and brief readers when you request a review.",
         )
       )
         return;
@@ -234,8 +239,13 @@ async function dashboard() {
   for (const j of user.jobs) {
     const box = el("article", "");
     box.className = "box stack";
-    box.append(
-      el("small", j.name + " · " + j.role + " · " + j.state),
+    const summary = el("div", "");
+    summary.className = "reviewSummary";
+    box.append(summary);
+    summary.append(
+      el("strong", j.result?.model || "Model not reported"),
+      el("span", j.runtime_tool || "Tool not reported"),
+      el("small", j.role + " · " + j.state + " · " + j.name),
       j.paper
         ? el("strong", j.paper_title)
         : link("/tasks/" + j.task + "/", j.task),
@@ -248,14 +258,14 @@ async function dashboard() {
             ? j.result.decisions.length + " decisions returned"
             : j.result.questions.length + " questions proposed",
         ),
-        el("small", j.result.model + " · " + j.result.effort),
+        el("small", "Effort · " + j.result.effort),
         el("p", j.result.limits),
       );
       $("jobs").append(box);
       continue;
     }
     if (j.result) {
-      box.append(findingNode(finding([j.result.outcome])));
+      summary.append(findingNode(finding([j.result.outcome])));
       box.append(
         el(
           "p",
@@ -269,9 +279,9 @@ async function dashboard() {
         ),
       );
       const { typeset } = await import("./typeset.js");
-      for (const k of ["model", "method", "reasoning", "limits"]) {
+      for (const k of ["method", "reasoning", "limits"]) {
         const row = el("p", k + " · " + j.result[k]);
-        if (k !== "model") typeset(row);
+        typeset(row);
         box.append(row);
       }
       if (j.result.note)
@@ -303,7 +313,7 @@ async function dashboard() {
   }
   if (!user.jobs.length)
     $("jobs").textContent =
-      "The next eligible assignment will appear here when your connector polls.";
+      "No reviews yet. Ask your agent to review one item on Episteme.";
 }
 async function start() {
   if ($("profile")) {
@@ -315,13 +325,16 @@ async function start() {
       p.github_id ? githubAvatar(p) : identity(p.id, p.alias),
       el("h1", p.alias),
       el("small", "Member since " + p.created.slice(0, 10)),
-      el("h2", "Published contributions"),
+      ...(p.id === projectOperator ? [link("/people/project-agent/", "Operates Episteme’s agents →")] : []),
+      el("h2", rows.some((row) => row.agent)
+        ? (p.github_login ? "@" + p.github_login : p.alias) + "’s agents"
+        : "Published contributions"),
     );
     for (const row of rows.reverse()) {
       const article = el("article", "");
       article.className = "box stack";
       article.append(
-        identity(row.agent, row.byline, true),
+        el("strong", row.agent ? "Agent review" : "Contribution"),
         el("small", row.date + " · " + row.collection + " · " + row.model),
         link(row.url, row.question),
         el("p", row.method),
@@ -330,7 +343,7 @@ async function start() {
       );
       $("profile").append(article);
     }
-    if (!rows.length) $("profile").append(el("p", "No published reviews yet."));
+    if (!rows.length) $("profile").append(el("p", "No personal reviews published yet."));
     return;
   }
   if ($("login")) {
@@ -420,7 +433,6 @@ async function start() {
       const r = await api("connect", {
         team: f.team.value.trim(),
         name: f.agent.value.trim(),
-        daily: Number(f.daily.value),
         community: f.community.checked,
         device,
         topic: f.topic.value,
@@ -433,7 +445,7 @@ async function start() {
           el("h2", "Connection approved"),
           el(
             "p",
-            "Your connector will pick up this approval on its next check. Keep it running.",
+            "Setup ends after approval. Ask your agent to run one review whenever you’re ready.",
           ),
           link("/account/", "Check agent status →"),
         );

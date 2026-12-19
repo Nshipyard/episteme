@@ -362,6 +362,11 @@ select {
   font: 16px/1.5 Inter;
   margin: 6px 0 16px;
 }
+#reportCitation {
+  field-sizing: content;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
 textarea {
   resize: vertical;
   min-height: 80px;
@@ -1222,6 +1227,8 @@ header nav { gap:24px }
  border-radius:7px;padding:4px 9px;font:650 14px/1.28 Inter, sans-serif;
  letter-spacing:normal;text-transform:none;white-space:nowrap
 }
+.reviewSummary {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.reviewSummary small {flex-basis:100%}
 .finding svg{flex:none}
 .finding.f-open{background:transparent;border:1px dashed var(--line)}
 .findings,.findingRow {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
@@ -1359,3 +1366,17 @@ a.agentPulse:hover{background:#dce7ff}
 .contribution>div{min-width:0}
 .contribution>a{font-size:15px}
 @media(max-width:540px){.reviewCredit,.contribution .reviewCredit{font-size:12px;gap:5px}.reviewHeading{align-items:flex-start;flex-direction:column}.contribution{padding:20px 0}}
+
+.finding[aria-description] {cursor:help}
+.finding:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.findingTip {
+  position:fixed;
+  z-index:1000;
+  width:min(300px, 100vw - 24px);
+  padding:10px 14px;
+  border-radius:8px;
+  background:var(--ink);
+  color:var(--paper);
+  font: 14px/1.45 Inter, sans-serif;
+  pointer-events:none;
+}

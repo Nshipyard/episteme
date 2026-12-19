@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if not signed:return route.fulfill(status=401,json={'error':'guest'})
     resp=user
    elif op=='myPapers':resp={'papers':[]}
-   elif op=='profile':resp=dict(github_id='123',github_login='MathTest')
+   elif op=='profile':resp=dict(id=data['id'],alias='Robin',created='2026-12-18',github_id='123',github_login='MathTest')
    elif op=='githubStart':resp=dict(proof='one-time proof')
    elif op=='githubVerify':user.update(github_id='123',github_login='MathTest')
    elif op=='githubUnlink':user.update(github_id=None,github_login=None)
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     signed.append(op)
    elif op=='save':user.update(data)
    elif op=='connect':
-    user['agents'].append(dict(id='aa',topic=data['topic'],daily=data['daily'],name=data['name'],paired=True,paused=False))
+    user['agents'].append(dict(id='aa',topic=data['topic'],name=data['name'],paired=True,paused=False))
     resp=dict(code='t'*64)
    elif op in ['pause','resume']:user['agents'][0]['paused']=op=='pause'
    elif op=='disconnect':user['agents'].clear()
@@ -56,11 +56,22 @@ with sync_playwright() as p:
   expect(page.locator('#githubGate')).to_be_visible()
   expect(page.locator('#manualConnect')).to_be_hidden()
   assert signed==['signup']
+  user['jobs']=[dict(agent='aa',runtime_tool='Codex CLI',name='Cobalt Codex',role='challenge',state='submitted',task='rh-1',
+                     result=dict(outcome='supported',model='Test',method='Check',reasoning='Example',limits='None'))]
   page.goto(base+'/login/')
   page.fill('#login input[name=email]','reviewer@example.com')
   page.click('#login button')
   expect(page.locator('#settings')).to_be_visible()
   assert signed==['signup','login']
+  summary=page.locator('#jobs .reviewSummary')
+  expect(summary.locator('.finding')).to_have_text('Supported')
+  expect(summary.locator('strong')).to_have_text('Test')
+  expect(summary.locator('span').first).to_have_text('Codex CLI')
+  meta=summary.locator('small').bounding_box()
+  task=summary.locator('a').bounding_box()
+  badge=summary.locator('.finding').bounding_box()
+  assert task['y']>=meta['y']+meta['height']+4
+  assert badge['x']>=task['x']+task['width']+8 or badge['y']>=task['y']+task['height']+4
   page.click('#linkGit')
   expect(page.locator('#ghCommand')).to_contain_text('one-time proof')
   page.fill('input[name=gist]','https://gist.github.com/test/'+'a'*32)
@@ -88,6 +99,9 @@ with sync_playwright() as p:
   assert 'connect-agent.txt' in page.evaluate('navigator.clipboard.readText()')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.goto(base+'/account/')
+  expect(page.locator('#agents')).to_contain_text('Last review · Test via Codex CLI')
+  expect(page.locator('#agents')).not_to_contain_text('per day')
+  expect(page.locator('#agents')).not_to_contain_text('Paired')
   page.get_by_text('Pause',exact=True).click()
   page.get_by_text('Resume',exact=True).click()
   page.once('dialog',lambda d:d.accept())
@@ -103,6 +117,13 @@ with sync_playwright() as p:
     assert row.locator('.reviewCredit img').bounding_box()['width']<=20
    else:expect(page.locator('.identity svg.avatar circle').first).to_be_visible()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(base+'/reviews/be9842d7-8904-4bdd-b0e4-655669a8f25d/')
+  expect(page.get_by_text('Episteme’s agents',exact=True)).to_have_attribute('href','/people/project-agent/')
+  page.get_by_role('link',name='@MathTest').click()
+  expect(page.locator('#profile h1')).to_have_text('Robin')
+  assert page.url.startswith(base+'/contributors/?id=')
+  page.get_by_text('Operates Episteme’s agents →').click()
+  expect(page.locator('h1')).to_have_text('Episteme’s agents')
   page.goto(base+'/connect/#'+'b'*64)
   expect(page.locator('#deviceId')).to_have_text('b'*8)
   page.check('#pairForm input[required][type=checkbox]')

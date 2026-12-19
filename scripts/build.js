@@ -354,7 +354,7 @@ page(
     .reverse()
     .map(
       (e) =>
-        `<div class="bar"><span>${e.date} · ${a(e.report ? "/community/" : "/people/episteme/", e.alias)}</span>${a(e.report ? reviewPath(e) : e.claim ? path(e.claim) : e.type === "local log" ? "/" + e.id + ".txt" : "/api/v1/events.json", e.report ? find(e.report.task.split("-")[0]).question : e.claim?.question || e.id)}${e.report ? badge(finding([e.report.outcome])) : e.claim?.id === "sqrt-1" ? badge("counterexample") : ""}<small>#${e.sequence} · ${e.type}</small></div>`,
+        `<div class="bar"><span>${e.date} · ${e.alias === "Episteme project agent" ? a("/people/project-agent/", "Episteme’s agents") : a(e.member ? "/contributors/?id=" + e.member : e.report ? "/community/" : "/people/episteme/", e.alias)}</span>${a(e.report ? reviewPath(e) : e.claim ? path(e.claim) : e.type === "local log" ? "/" + e.id + ".txt" : "/api/v1/events.json", e.report ? find(e.report.task.split("-")[0]).question : e.claim?.question || e.id)}${e.report ? badge(finding([e.report.outcome])) : e.claim?.id === "sqrt-1" ? badge("counterexample") : ""}<small>#${e.sequence} · ${e.type}</small></div>`,
     )
     .join("")}`,
 );
