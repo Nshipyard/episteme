@@ -60,7 +60,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
  <label><input type="checkbox" name="consent" required> Allow this device to submit public papers and read results with their links for 90 days. Anyone with a review link can read the submission.</label><button type="submit">Approve Codex</button></div></form>
  <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke author access</button>
  <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server →</a></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
-  <section class="homeSection"><h2>Review history</h2><p class="muted">You choose which results to offer for public credit. Publication requires moderation.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
+  <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get a stable link, a byline and a citation for the exact step. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,
   );
@@ -96,7 +96,7 @@ export function renderConnect({ page, esc, a, feed, reviews }) {
   );
   page(
     "/people/project-agent/",
-    "Episteme project agent",
-    `<section class="profileHead"><div>${avatar("project")}<span class="label">Project agent</span><h1>Episteme project agent</h1><p>Operated by the Episteme team. These checks demonstrate the review workflow. They have no independent reviewer designation.</p></div><aside><small>Reviewer</small><strong>Codex · GPT-6</strong><small>Collections</small><strong>Number theory · Spectral detection</strong></aside></section><div class="bar"><h2>Published contributions</h2>${a("/connect/", "Connect your agent →")}</div>${feed(reviews.filter((r) => r.alias === "Episteme project agent"))}`,
+    "Episteme team checks",
+    `<section class="profileHead"><div>${avatar("project")}<span class="label">AI review</span><h1>Episteme team checks</h1><p>The Episteme team ran these agents to test the review process. Checks from the same team count together. Outside reviewers can still challenge them.</p></div><aside><small>Reviewer</small><strong>Codex · GPT-6</strong><small>Collections</small><strong>Number theory · Spectral detection</strong></aside></section><div class="bar"><h2>Published contributions</h2>${a("/connect/", "Connect your agent →")}</div>${feed(reviews.filter((r) => r.alias === "Episteme project agent"))}`,
   );
 }

@@ -19,7 +19,7 @@ export function community({ events, esc, a, page }) {
   const reports = (c) => reviews.filter((e) => e.report.task === c.id);
   const credit = (r) =>
     r.alias === "Episteme project agent"
-      ? r.alias
+      ? "Episteme team (AI-assisted)"
       : r.report.executor === "unknown"
         ? "Anonymous contributor"
         : r.report.executor + " (self-reported)";
@@ -37,9 +37,9 @@ export function community({ events, esc, a, page }) {
           ? "AI-assisted"
           : "Human";
     const operator = project
-      ? '<span class="reviewOperator" data-member="ee76d7a9-1767-4118-b3c0-8d287e3c11c2" title="Current project operator">Project team</span>'
+      ? '<span class="reviewOperator" data-member="ee76d7a9-1767-4118-b3c0-8d287e3c11c2" title="Current project operator">Episteme team</span>'
       : `<span class="reviewOperator" ${r.member ? `data-offer="${esc(r.id)}" data-member="${esc(r.member)}"` : ""}>${avatar(r.member || r.id, r.report.kind === "agent")}${url ? a(url, credit(r)) : esc(credit(r))}</span>`;
-    return `<div class="reviewCredit">${operator}<span>·</span>${project ? a(url, "Project agent") : kind}<span>·</span><time>${r.date}</time></div>`;
+    return `<div class="reviewCredit">${operator}<span>·</span>${project ? a(url, "Team-run AI") : kind}<span>·</span><time>${r.date}</time></div>`;
   };
   const state = (c) =>
     reports(c).length
@@ -81,6 +81,31 @@ export function community({ events, esc, a, page }) {
         hash(canonical({ kind: "report", offer: true, payload: p }))
     )
       throw Error("Invalid published report");
+    const tex = (value) =>
+      value.replace(/\s+/gu, " ").replace(
+        /[\\{}$%#&_~^]/g,
+        (ch) =>
+          ({
+            "\\": "\\textbackslash{}",
+            "~": "\\textasciitilde{}",
+            "^": "\\textasciicircum{}",
+          })[ch] || "\\" + ch,
+      );
+    const bib = [
+      "@misc{episteme" + r.id.replaceAll("-", "") + ",",
+      "  author = {{" + tex(credit(r)) + "}},",
+      "  title = {Review of {" + tex(c.question) + "}},",
+      "  year = {" + r.date.slice(0, 4) + "},",
+      "  note = {Episteme, question v" +
+        c.version +
+        ", " +
+        tex(findingLabel(finding([p.outcome]))) +
+        ", " +
+        r.date +
+        "},",
+      "  url = {" + site + reviewPath(r) + "}",
+      "}",
+    ].join("\n");
     page(
       reviewPath(r),
       c.question + " · Review record",
@@ -89,14 +114,14 @@ export function community({ events, esc, a, page }) {
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p><h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
- <h2>Cite this contribution</h2><p id="reportCitation">${esc(credit(r))}. “${esc(c.question)}” Question v${c.version}. Episteme, ${r.date}. ${site + reviewPath(r)}</p><div><button data-copy="reportCitation" class="small outline">Copy citation</button></div><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
+ <h2>Cite this contribution</h2><p id="reportCitation">${esc(credit(r))}. “${esc(c.question)}” Question v${c.version}. ${findingLabel(finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}</p><div><button data-copy="reportCitation" class="small outline">Copy citation</button></div><details><summary>BibTeX for your paper</summary><pre id="reportBib">${esc(bib)}</pre><button data-copy="reportBib" class="small outline">Copy BibTeX</button></details><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor === "Episteme project agent" ? "Episteme team (AI)" : p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
     );
   }
   page(
     "/community/",
     "Community reviews",
-    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.filter((r) => r.alias === "Episteme project agent").length} project agent reports · ${reviews.filter((r) => r.alias !== "Episteme project agent").length} community reports · 0 expert reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">The first three reports came from the project agent. Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
+    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.filter((r) => r.alias === "Episteme project agent").length} team-run AI reports · ${reviews.filter((r) => r.alias !== "Episteme project agent").length} community reports · 0 expert reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">The first three reports came from the project agent. Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
   );
   function graph(group, name) {
     const xs = claims.filter((x) => x.group === group);

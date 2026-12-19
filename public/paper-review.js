@@ -52,3 +52,41 @@ export function summarize(s) {
         : outcomes.length + " findings";
   return { result, priority, status, mixed, communityCount: community.length };
 }
+
+// One focused request. Keep unlisted URLs out of public citations.
+export function professorRequest(body, step, url, unlisted) {
+  const clean = (value) => value.replace(/\s+/gu, " ").trim();
+  const title = clean(body.title);
+  if (!step)
+    return `Subject: A first question about ${title}
+
+Dear Professor,
+
+I’m looking for the step in “${title}” that most needs scrutiny. If you have a moment, could you point me to one inference you would want justified? A section number by email would help.
+
+${url}
+
+Thank you for considering it.`;
+  const ask = step.mixed
+    ? "The checks reached different verdicts. A sentence on what the assumptions allow would help me revise the statement."
+    : step.result === "counterexample"
+      ? "A check flagged a possible counterexample. I’d value your judgment on whether it meets the assumptions."
+      : step.result === "gap"
+        ? "A check flagged a possible gap. One sentence on the missing justification would help me revise this step."
+        : "A short reply saying whether the inference holds, or naming one missing assumption, would help.";
+  return `Subject: One proof step in ${clean(step.location)}
+
+Dear Professor,
+
+Could you help me settle one question in “${title}” (${clean(body.version)})?
+
+${clean(step.question)}
+
+${ask} I’ve linked the exact passage, assumptions and checks. No sign-in or full-paper review needed.
+
+${url}${unlisted ? "\nThis unlisted link also opens the rest of the review. Please keep it private." : ""}
+
+A reply by email is enough. If I use your feedback, I’d like to credit the specific contribution in the paper, with your permission.
+
+Thank you for considering it.`;
+}

@@ -63,7 +63,7 @@ with sync_playwright() as p:
   expect(page.locator('.stepIndex')).to_contain_text(step['question'])
   page.get_by_text('Copy request to professor',exact=True).click()
   clip=page.evaluate('navigator.clipboard.readText()')
-  assert step['question'] in clip and '/research/#'+token in clip
+  assert step['question'] in clip and '/research/#'+token+'/step-0' in clip and 'reply by email' in clip
   assert page.url.endswith('/research/#'+token)
   assert not page.locator('textarea').count()
   assert not page.get_by_role('button',name='Refresh').count()

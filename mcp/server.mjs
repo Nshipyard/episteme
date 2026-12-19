@@ -21,10 +21,8 @@ async function post(payload) {
   const token = read("author.key");
   if (!/^[0-9a-f]{64}$/.test(token)) fail("Run the Episteme setup again.");
   const body = JSON.stringify(payload);
-  if (Buffer.byteLength(body) > 65536)
-    fail(
-      "Select a smaller self-contained scope. The complete request exceeds 64 KiB.",
-    );
+  if (Buffer.byteLength(body) > (payload.firstPass ? 262144 : 65536))
+    fail("Request too large. Allow 64 KiB, or 256 KiB with a first pass.");
   const response = await fetch(base + "/api/author", {
     method: "POST",
     redirect: "error",

@@ -23,9 +23,12 @@ export default async function handler(req, res) {
     !/^application\/json(;|$)/i.test(req.headers["content-type"] || "") ||
     !req.body ||
     typeof req.body.op !== "string" ||
-    Buffer.byteLength(JSON.stringify(req.body)) > 65536
+    Buffer.byteLength(JSON.stringify(req.body)) >
+      (req.body.op === "stagePaper" && req.body.firstPass ? 262144 : 65536)
   )
-    return reply(400, { error: "Send a JSON operation under 64 KiB" });
+    return reply(400, {
+      error: "JSON limit is 64 KiB, or 256 KiB for staging a first pass.",
+    });
   const { op, did } = req.body;
   if (
     ![

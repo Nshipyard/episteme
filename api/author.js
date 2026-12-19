@@ -15,9 +15,12 @@ export default async function handler(req, res) {
     req.method !== "POST" ||
     !/^application\/json(;|$)/i.test(req.headers["content-type"] || "") ||
     !req.body ||
-    Buffer.byteLength(JSON.stringify(req.body)) > 65536
+    Buffer.byteLength(JSON.stringify(req.body)) >
+      (req.body.op === "submit" && req.body.firstPass ? 262144 : 65536)
   )
-    return reply(400, { error: "POST JSON up to 64 KiB." });
+    return reply(400, {
+      error: "JSON limit is 64 KiB, or 256 KiB with a first pass.",
+    });
   const sid =
     req.headers.origin === "https://episteme.nshipyard.com"
       ? req.headers.cookie?.match(

@@ -1,4 +1,9 @@
-import { combinePaper, summarize, readerPath } from "./paper-review.js";
+import {
+  combinePaper,
+  summarize,
+  readerPath,
+  professorRequest,
+} from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
 import { avatar, githubAvatar } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
@@ -351,7 +356,13 @@ Proof passage: ${s.argument}`;
     const share = copyButton(url, "Share step");
     share.title = "Copy a link to this step for a mathematician";
     share.setAttribute("aria-live", "polite");
-    actions.append(share);
+    actions.append(
+      share,
+      copyButton(
+        professorRequest(body, s, url, unlisted),
+        "Copy email request",
+      ),
+    );
     if (unlisted)
       actions.append(
         el(
@@ -448,7 +459,9 @@ async function render(previous) {
     if (s.result === "supported" && dependsOnOpen(s))
       s.warning = "⚠ Unresolved prerequisite";
   const local = !!p.coverage?.[0]?.author;
-  const first = ordered[0];
+  const first =
+    ordered.find((s) => s.mixed && s.priority === ordered[0].priority) ||
+    ordered[0];
   const head = el("section", undefined, "briefHeader");
   head.id = "overview";
   const controls = el("div", undefined, "row noPrint paperTools");
@@ -470,7 +483,7 @@ async function render(previous) {
     head.append(
       el(
         "p",
-        "Author-team first pass · The author supplied the proof map and initial agent checks. These findings do not establish independent review.",
+        "The author’s agents selected and checked these steps. Outside reviews are counted separately.",
         "authorNotice",
       ),
     );
@@ -482,9 +495,14 @@ async function render(previous) {
       controls.append(
         share,
         copyButton(
-          first
-            ? `Could you check “${first.question}” in ${body.title} (${body.version}, ${first.location})? ${first.importance} You can see the evidence and other steps here — ${reviewerUrl}`
-            : `Could you review the selected proof passage in ${body.title} (${body.version})? No questions have been admitted yet. ${reviewerUrl}`,
+          professorRequest(
+            body,
+            first,
+            first
+              ? reviewerUrl + (archive ? "#" : "/") + "step-" + first.i
+              : reviewerUrl,
+            !archive,
+          ),
           "Copy request to professor",
         ),
         btn("Print / PDF", () => window.print()),
@@ -510,7 +528,27 @@ async function render(previous) {
       stat.append(icon, el("strong", String(n)), el("span", name));
       totals.append(stat);
     }
-    if (ordered.length) head.append(totals);
+    if (ordered.length) {
+      head.append(totals);
+      const gaps = ordered.filter((s) => s.result === "gap").length;
+      const mixed = ordered.filter((s) => s.mixed).length;
+      if (gaps || mixed)
+        head.append(
+          el(
+            "strong",
+            [
+              gaps && (gaps === 1 ? "1 possible gap" : gaps + " possible gaps"),
+              mixed &&
+                (mixed === 1
+                  ? "Different findings on 1 step"
+                  : "Different findings on " + mixed + " steps"),
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            "f-gap",
+          ),
+        );
+    }
     if (local) {
       const outside = ordered.filter((s) => s.communityCount).length;
       const merged = ordered.reduce(
@@ -520,11 +558,11 @@ async function render(previous) {
       head.append(
         el(
           "strong",
-          "Community feedback on " +
+          "Outside checks on " +
             outside +
             " of " +
             ordered.length +
-            " steps",
+            " steps. Findings apply only to the listed questions.",
         ),
       );
       if (merged)
@@ -537,20 +575,55 @@ async function render(previous) {
           ),
         );
     }
+    const flagged = (p.coverage || []).flatMap((round) =>
+      (round.decisions || [])
+        .filter((d) => ["revise", "escalate"].includes(d.action))
+        .map((d) => ({
+          ...d,
+          candidate: round.candidates.find((c) => c.id === d.id),
+        })),
+    );
+    if (flagged.length) {
+      const remaining = el("details", undefined, "paperScope");
+      remaining.append(
+        el(
+          "summary",
+          flagged.length === 1
+            ? "1 additional question needs clarification"
+            : flagged.length + " additional questions need clarification",
+        ),
+      );
+      remaining.append(
+        el(
+          "small",
+          "These proposals have no separate finding and are excluded from the totals.",
+        ),
+      );
+      for (const d of flagged) {
+        if (d.candidate)
+          remaining.append(
+            el(
+              "strong",
+              d.candidate.location + " · " + d.candidate.question,
+              "mappingMath",
+            ),
+          );
+        remaining.append(el("p", d.reason, "mappingMath"));
+      }
+      head.append(remaining);
+    }
     const community = ordered.reduce((n, s) => n + s.communityCount, 0);
     const project = ordered.some(
       (s) => s.recorded?.length || s.project?.length,
     );
-    if (ordered.length)
+    if (ordered.length && !local)
       head.append(
         el(
           "small",
           ordered.length +
             (p.group === "example" ? " versions · " : " steps · ") +
             (project && !community
-              ? local
-                ? "Author checks · Awaiting outside review"
-                : "Project checks · Awaiting outside review"
+              ? "Episteme team checks · Awaiting outside review"
               : community
                 ? community +
                   " community " +
@@ -638,7 +711,7 @@ async function render(previous) {
       !s.communityCount &&
       (s.recorded?.length || s.project?.length)
     )
-      statusBox.append(el("small", "Project checks"));
+      statusBox.append(el("small", "Episteme team checks"));
     jump.append(statusBox, name, el("span", "↓", "jumpIcon"));
     side.append(jump);
     const section = el("article", undefined, "evidenceBlock");
@@ -684,7 +757,7 @@ async function render(previous) {
       mark.innerHTML = avatar(item.byline, item.kind === "agent");
       title.append(
         mark,
-        el("span", item.byline + " · Published report"),
+        el("span", "Published report · " + item.byline),
         findingNode(finding([item.outcome])),
       );
       published.append(
@@ -696,7 +769,7 @@ async function render(previous) {
         el("div", item.reasoning, "reasoning"),
         el("h3", "Limits"),
         el("p", item.limits),
-        link(item.url, "Citation and receipt →"),
+        link(item.url, "Cite this review · View receipt →"),
       );
       section.append(published);
     }
@@ -741,7 +814,7 @@ async function render(previous) {
         agent,
         project
           ? r.recorded
-            ? "Project agent"
+            ? "Run by the Episteme team"
             : "Author team"
           : role === "followup"
             ? "Informed follow-up"
@@ -762,7 +835,7 @@ async function render(previous) {
         summary.append(
           el(
             "span",
-            r.recorded ? "Project" : "Author team",
+            r.recorded ? "Episteme team" : "Author team",
             "projectLabel originLabel",
           ),
         );

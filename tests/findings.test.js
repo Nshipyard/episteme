@@ -51,3 +51,26 @@ test("Combine only identical proof maps and keep disagreements visible without c
     "gap",
   );
 });
+
+import { professorRequest } from "../public/paper-review.js";
+test("Request one check with a direct link and permission for credit", () => {
+  const body = { title: "Paper", version: "v1" };
+  const s = {
+    location: "Lemma 4\npart 3",
+    question: "Does equality hold?",
+    mixed: true,
+  };
+  const url = "https://example.org/research/#reader/step-4";
+  const email = professorRequest(body, s, url, true);
+  assert.equal(email.split(url).length, 2);
+  assert.match(email, /Lemma 4 part 3/);
+  assert.match(email, /Does equality hold\?/);
+  assert.match(email, /different verdicts/);
+  assert.match(email, /keep it private/);
+  assert.match(email, /with your permission/);
+  assert.doesNotMatch(professorRequest(body, s, url, false), /unlisted/);
+  assert.doesNotMatch(
+    professorRequest(body, undefined, url, true),
+    /undefined/,
+  );
+});
