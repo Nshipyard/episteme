@@ -191,7 +191,7 @@ page(
   "/",
   title,
   `${home(a, promptBar)}
-<div class="bar"><h2>Paper reviews</h2>${a("/search/", "Browse research →")}</div>
+<div id="openReviews" hidden></div><div class="bar"><h2>Paper reviews</h2>${a("/search/", "Browse research →")}</div>
 <div class="split">${["riemann", "spectral"].map((g) => paperProgress(g)).join("")}</div>
 <h3>Example findings</h3>
 <ul class="exampleFindings">
@@ -222,6 +222,8 @@ page(
 );
 file("/single-agent.txt", authorPrompt);
 paperPages({ page, a, esc, file, json });
+// The public reader has its own canonical URL. Private token routes stay noindex.
+file("/public-reader.html",read("dist/research/index.html").replace('content="noindex"', 'content="index,follow"').replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g,""));
 json("/author-schema.json", authorSchema);
 page(
   "/single/",
@@ -233,7 +235,7 @@ page(
 page(
   "/search/",
   "Research",
-  `${intro("Research index", "Find an argument", "Search curated questions and source records from the manuscript import. Only curated questions have review packets.")}<div class="row"><input type="search" id="search" aria-label="Search research" placeholder="Try Riemann, spectral or a theorem name"><select id="filter" aria-label="Collection"><option value="">All collections</option><option value="example">Worked examples</option><option value="riemann">Riemann</option><option value="spectral">Spectral detection</option><option value="index">Source records only</option></select><select id="reviewFilter" aria-label="Review status"><option value="">All review statuses</option><option value="supported">Supported</option><option value="counterexample">Counterexample</option><option value="gap">Gap flagged</option><option value="uncertain">Inconclusive</option><option value="comment">Comment only</option><option value="agent">Agent report available</option><option value="human">Human or assisted report</option><option value="open">Awaiting first review</option><option value="witness" hidden>Worked counterexample</option></select></div><p id="count" role="status"></p>${claims.map((c) => `<div class="result" data-finding="${result(c)}" data-state="${state(c)}" data-human="${reports(c).some((r) => r.report.kind !== "agent")}" data-group="${c.group}" data-search="${esc(Object.values(c).join(" "))}"><a href="${path(c)}"><b>${c.question}</b></a><small>${a("/research/" + c.group + "/", c.title)} · ${c.source} · Question v${c.version}</small>${trail(c)}</div>`).join("")}<div id="papers" data-base="https://github.com/openai/math/tree/${revision}/preprints/"></div><button id="more" hidden>Show more sources</button>`,
+  `${intro("Research index", "Find an argument", "Find public reviews, individual proof steps and research sources.")}<div class="row"><input type="search" id="search" aria-label="Search research" placeholder="Try Riemann, spectral or a theorem name"><select id="filter" aria-label="Collection"><option value="">All collections</option><option value="published">Public reviews</option><option value="example">Worked examples</option><option value="riemann">Riemann</option><option value="spectral">Spectral detection</option><option value="index">Source records only</option></select><select id="reviewFilter" aria-label="Review status"><option value="">All review statuses</option><option value="outside">Needs outside review</option><option value="supported">Supported</option><option value="counterexample">Counterexample</option><option value="gap">Gap flagged</option><option value="uncertain">Inconclusive</option><option value="comment">Comment only</option><option value="agent">Agent report available</option><option value="human">Human or assisted report</option><option value="open">Awaiting first review</option><option value="witness" hidden>Worked counterexample</option></select></div><p id="count" role="status"></p><div id="openReviews" hidden></div>${claims.map((c) => `<div class="result" data-finding="${result(c)}" data-state="${state(c)}" data-human="${reports(c).some((r) => r.report.kind !== "agent")}" data-group="${c.group}" data-search="${esc(Object.values(c).join(" "))}"><a href="${path(c)}"><b>${c.question}</b></a><small>${a("/research/" + c.group + "/", c.title)} · ${c.source} · Question v${c.version}</small>${trail(c)}</div>`).join("")}<div id="papers" data-base="https://github.com/openai/math/tree/${revision}/preprints/"></div><button id="more" hidden>Show more sources</button>`,
   undefined,
   false,
 );

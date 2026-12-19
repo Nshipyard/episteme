@@ -187,10 +187,36 @@ test(
     await assert.rejects(run("readPaper", {}, { token }), { status: 404 });
     const { id } = (await run("myPapers", owner)).papers[0];
     await assert.rejects(run("withdrawPaper", first, { id }), { status: 404 });
+    await assert.rejects(run("publishPaper",owner,{id,consent:true}),{status:409});
     await run("withdrawPaper", owner, { id });
     await assert.rejects(run("readPaper", {}, note), { status: 404 });
     await assert.rejects(submit(a, job), { status: 409 });
     assert.equal((await run("next", a)).status, "limit");
+    const fresh = await run("requestPaper",owner,req);
+    const pub = {id:fresh.id, consent:true};
+    const lookup = {publicId:fresh.id};
+    assert.deepEqual((await run("publicPapers")).papers,[]);
+    await assert.rejects(run("readPaper",{},lookup),{status:404});
+    await assert.rejects(run("publishPaper",owner,{id:fresh.id}),{status:422});
+    await assert.rejects(run("publishPaper",first,pub),{status:404});
+    assert.deepEqual(await run("publishPaper",owner,pub),lookup);
+    assert.deepEqual(await run("publishPaper",owner,pub),lookup);
+    assert.equal((await run("readPaper",{},{token:fresh.reader})).publicId,fresh.id);
+    assert.equal((await run("readPaper",{},lookup)).expires,null);
+    assert.equal((await run("publicPapers")).papers[0].publicId,fresh.id);
+    assert.ok(!JSON.stringify(await run("publicPapers")).includes(fresh.reader));
+    await assert.rejects(run("withdrawPaper",owner,pub),{status:404});
+    const eligible = await pair(await user("External"),"External");
+    await assert.rejects(run("next",eligible,lookup),{status:422});
+    const target = {...lookup,publicConsent:true};
+    const otherGroup=await pair(await user("Colleague"),"Colleague","Author");
+    assert.equal((await run("next",otherGroup,target)).status,"waiting");
+    const item=await run("next",eligible,target);
+    assert.equal(item.target.question,q);
+    assert.ok(!JSON.stringify(item).includes(fresh.reader));
+    await submit(eligible,item);
+    assert.equal((await run("publicPapers")).papers[0].checks,1);
+    assert.equal((await run("readPaper",{},lookup)).steps[0].checks[0].result.outcome,"gap");
   },
 );
 

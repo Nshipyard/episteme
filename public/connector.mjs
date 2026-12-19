@@ -329,8 +329,12 @@ async function main() {
   const api = (data) => post(endpoint, data, config.token);
   let job;
   try {
+    const selected = process.argv.indexOf("--public-paper");
+    const publicId = process.argv[selected + 1];
+    if (selected >= 0 && !/^[0-9a-f-]{36}$/.test(publicId)) throw Error("Specify a public paper ID");
     job = await api({
       op: "next",
+      ...(selected >= 0 ? { publicId, publicConsent:true } : {}),
       once: true,
       tool,
       model: codex ? "openai/" + codexModel : model,

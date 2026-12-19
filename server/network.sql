@@ -75,3 +75,6 @@ ALTER TABLE assignments ADD COLUMN IF NOT EXISTS show_credit boolean NOT NULL DE
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS runtime_tool text;
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS runtime_model text;
 ALTER TABLE assignments ADD COLUMN IF NOT EXISTS runtime_tool text;
+
+-- Published reviews retain their original identity and stop aging out of the queue.
+ALTER TABLE papers ADD COLUMN IF NOT EXISTS published_at timestamptz;

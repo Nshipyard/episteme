@@ -380,7 +380,8 @@ async function render(previous) {
   let snapshot;
   const record = $("briefData");
   const stepHash = location.hash.match(/(?:#|\/)step-(\d+)$/);
-  let token = location.hash.slice(1).split("/")[0];
+  const publicId = location.pathname.match(/^\/research\/p\/([a-f0-9-]{36})\/?$/)?.[1];
+  let token = publicId ? "" : location.hash.slice(1).split("/")[0];
   const archive = record && !/^[a-f0-9]{64}$/.test(token);
   const ownerRoute = location.pathname === "/paper/";
   const preview = !archive && !ownerRoute && /^(preview|local)-/.test(token);
@@ -393,7 +394,7 @@ async function render(previous) {
         "Paper unavailable. Open My papers from the account that submitted it.",
       );
     return location.replace(
-      readerPath(mine) + (stepHash ? "/step-" + stepHash[1] : ""),
+      readerPath(mine) + (stepHash ? (mine.publicId ? "#" : "/") + "step-" + stepHash[1] : ""),
     );
   }
   if (archive) p = JSON.parse(record.textContent);
@@ -406,8 +407,8 @@ async function render(previous) {
     p.steps ??= p.body.steps.map((s) => ({ ...s, checks: [], notes: [] }));
     window.opener = null;
   } else {
-    if (!token) return location.replace("/search/");
-    p = await api("readPaper", { token });
+    if (!token && !publicId) return location.replace("/search/");
+    p = await api("readPaper", publicId ? { publicId } : { token });
     snapshot = JSON.stringify(p);
     if (
       previous &&
@@ -419,7 +420,7 @@ async function render(previous) {
     const canonicalPath = readerPath({ ...p, reader: token });
     if (canonicalPath.split("#")[0] !== location.pathname)
       return location.replace(
-        canonicalPath + (stepHash ? "/step-" + stepHash[1] : ""),
+        canonicalPath + (stepHash ? (p.publicId ? "#" : "/") + "step-" + stepHash[1] : ""),
       );
     if (record) {
       const published = JSON.parse(record.textContent);
@@ -430,8 +431,9 @@ async function render(previous) {
       p = combinePaper(p, published);
     }
   }
+  const isPublic = !!(archive || publicId);
   const reviewerUrl =
-    location.origin + location.pathname + (archive ? "" : "#" + token);
+    location.origin + location.pathname + (isPublic ? "" : "#" + token);
   const body = p.body,
     root = $("brief");
   document.title = body.title + " · Episteme";
@@ -469,7 +471,7 @@ async function render(previous) {
   meta.append(
     el(
       "span",
-      preview ? "Draft preview" : archive ? "Public review" : "Unlisted review",
+      preview ? "Draft preview" : isPublic ? "Public review" : "Unlisted review",
       "label",
     ),
     el("small", body.version),
@@ -499,9 +501,9 @@ async function render(previous) {
             body,
             first,
             first
-              ? reviewerUrl + (archive ? "#" : "/") + "step-" + first.i
+              ? reviewerUrl + (isPublic ? "#" : "/") + "step-" + first.i
               : reviewerUrl,
-            !archive,
+            !isPublic,
           ),
           "Copy request to professor",
         ),
@@ -626,7 +628,7 @@ async function render(previous) {
           "scopeLine",
         ),
       );
-    if (!archive && !preview)
+    if (!isPublic && !preview)
       head.append(
         el(
           "small",
@@ -640,6 +642,18 @@ async function render(previous) {
     controls.append(
       link("/research/" + p.group + "/graph/", "Argument graph →"),
     );
+  if (publicId) {
+    const canonical = document.querySelector('link[rel=canonical]') || document.createElement("link");
+    canonical.rel="canonical";
+    canonical.href=reviewerUrl;
+    document.head.append(canonical);
+    const request = el("details",undefined,"paperScope noPrint");
+    request.append(el("summary","Review with your agent"),
+      el("p","Ask a connected agent for one fresh check. The result and any notes will be public. Only participate if you have no conflict and your agent has not seen the findings."),
+      copyButton("Run one public Episteme check for paper "+publicId+" using a fresh, unexposed agent. Use the current verified Episteme connector from https://episteme.nshipyard.com/connect/ with --once --public-paper "+publicId+". The report and any notes will be public. Confirm no conflict of interest and permission to publish before running. Do not read existing findings or accept another paper. Return the receipt and stop.","Copy review prompt"),
+      link("/connect/","Connect your agent →"));
+    head.append(request);
+  }
   head.append(controls);
   const scope = el("details", undefined, "paperScope");
   scope.append(
@@ -676,7 +690,7 @@ async function render(previous) {
   }
   root.append(scope, layout);
   function anchor(id) {
-    return (archive ? "#" : "#" + token + "/") + id;
+    return (isPublic ? "#" : "#" + token + "/") + id;
   }
   function addResult(box, s) {
     if (preview && !local) return;
@@ -712,7 +726,7 @@ async function render(previous) {
     const marker = el("div", undefined, "bar");
     marker.append(
       el("small", s.location + " · " + (preview ? "Draft" : s.status)),
-      link(archive ? "#overview" : "#" + token, "↑ Overview", "noPrint"),
+      link(isPublic ? "#overview" : "#" + token, "↑ Overview", "noPrint"),
     );
     section.append(marker, el("h2", s.question));
     const row = el("div", undefined, "findingRow");
@@ -741,8 +755,8 @@ async function render(previous) {
     if (s.witness) section.prepend(el("strong", s.witness, "witnessText"));
     const src = s.source || body.url;
     if (s.source) section.append(link(src, "Open source ↗"));
-    const stepUrl = preview ? null : reviewerUrl + (archive ? "#" : "/") + id;
-    section.append(stepActions(body, s, stepUrl, src, !archive));
+    const stepUrl = preview ? null : reviewerUrl + (isPublic ? "#" : "/") + id;
+    section.append(stepActions(body, s, stepUrl, src, !isPublic));
     for (const item of s.publicReports || []) {
       const published = el("details", undefined, "publishedCheck");
       const title = el("summary", undefined, "identity");
@@ -947,7 +961,7 @@ if ($("builder"))
   builder().catch((e) => ($("paperMessage").textContent = e.message));
 if ($("brief")) {
   const identity = () =>
-    $("briefData") && !/^#[a-f0-9]{64}(?:\/|$)/.test(location.hash)
+    location.pathname.startsWith("/research/p/") || $("briefData") && !/^#[a-f0-9]{64}(?:\/|$)/.test(location.hash)
       ? location.pathname
       : location.hash.split("/")[0];
   const initial = identity();

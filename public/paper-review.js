@@ -1,6 +1,7 @@
 import { finding } from "./findings.js";
 
-export const readerPath = ({ group, reader }) =>
+export const readerPath = ({ group, reader, publicId }) =>
+  publicId ? "/research/p/" + publicId + "/" :
   "/research/" + (group ? group + "/" : "") + "#" + reader;
 
 // A public paper can enrich an unlisted request only for identical versioned

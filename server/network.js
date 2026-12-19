@@ -180,7 +180,9 @@ export async function network(pool, b, auth = {}) {
               a.id,
             );
           if (a.paused) return { status: "paused" };
-          const tasks = await paperTasks(a, many, b.coverage === true);
+          const publicId = b.publicId ?? null;
+          if (publicId !== null) check(!a.project_paper && typeof publicId==="string" && /^[0-9a-f-]{36}$/.test(publicId) && b.publicConsent===true,422,"Confirm a public review for this paper.");
+          const tasks = await paperTasks(a, many, b.coverage === true, publicId);
           const candidates = [...tasks];
           // Never prime a blind reviewer. A different account can read notes
           // only as a distinct, explicitly informed assignment after the pair.
@@ -206,7 +208,7 @@ export async function network(pool, b, auth = {}) {
               });
             }
           }
-          if (!a.project_paper) candidates.push(...plan);
+          if (!a.project_paper && !publicId) candidates.push(...plan);
           let row = await one(
             "SELECT * FROM assignments WHERE member=$1 AND state='assigned'",
             a.member,
@@ -352,7 +354,7 @@ export async function network(pool, b, auth = {}) {
       );
       check(me, 401, "Session expired");
       if (
-        ["myPapers", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
+        ["myPapers", "publishPaper", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
       )
         return manage(b, me, one, many);
       if (op === "logout") {

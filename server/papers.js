@@ -1,3 +1,4 @@
+import { finding } from "../public/findings.js";
 import { validateCheck } from "./check.js";
 import { boardRoles, recordRole } from "./coverage.js";
 import { boardTask, initialBoard, publicBoard } from "./coverage.js";
@@ -11,6 +12,7 @@ const published = new Map(
 const withRoute = ({ fingerprint, ...paper }) => ({
   ...paper,
   group: published.get(fingerprint),
+  ...(paper.published_at ? {publicId:paper.id,expires:null} : {}),
 });
 const str = (maxLength) => ({
   type: "string",
@@ -110,11 +112,20 @@ export function authorBoard(body, results) {
   return board;
 }
 export const isPaperOp = (op) =>
-  ["stagePaper", "draftPaper", "previewPaper", "readPaper", "pulse"].includes(
+  ["stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
     op,
   );
 export async function paperOp(b, one, many, ip) {
   const { op, body } = b;
+  if (op === "publicPapers") {
+    const papers = await many(`SELECT id AS "publicId", body->>'title' title, body->>'version' version, published_at,
+      jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
+      (SELECT count(*)::int FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive') AND task NOT LIKE '%/project/%') checks
+      ,ARRAY(SELECT jsonb_path_query_array(pair,'$[*].result.outcome') FROM jsonb_array_elements(board->'local') pair) AS local,
+      (SELECT jsonb_agg(jsonb_build_array(split_part(a.task,'/',2),a.result->>'outcome')) FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive','followup')) AS reports
+      FROM papers p WHERE published_at IS NOT NULL ORDER BY published_at DESC`);
+    return {papers:papers.map(({local,reports,...p})=>({...p,findings:Array.from({length:p.steps},(_,i)=>finding([...(local[i]||[]),...(reports||[]).filter(([step])=>Number(step)===i).map(([,outcome])=>outcome)]))}))};
+  }
   if (op === "pulse") {
     const row =
       await one(`SELECT (SELECT count(*)::int FROM papers WHERE expires>now()) papers,
@@ -158,7 +169,8 @@ export async function paperOp(b, one, many, ip) {
       status: "Draft only. Confirm the request before matching.",
     };
   }
-  fail(token(b.token), 404, "Missing or invalid link");
+  const publicRead = op === "readPaper" && typeof b.publicId === "string" && /^[0-9a-f-]{36}$/.test(b.publicId);
+  fail(publicRead || token(b.token), 404, "Missing or invalid link");
   if (op === "previewPaper") {
     // One-way derivative of the claim key grants read-only access until submission.
     const row = await one(
@@ -192,8 +204,8 @@ export async function paperOp(b, one, many, ip) {
     return { ...row, preview: hash(b.token) };
   }
   const paper = await one(
-    "SELECT id,body,board,fingerprint,created,expires FROM papers WHERE reader=$1 AND expires>now() FOR UPDATE",
-    b.token,
+    `SELECT id,body,board,fingerprint,created,published_at,CASE WHEN published_at IS NULL THEN expires END expires FROM papers WHERE ${publicRead ? "id::text=$1 AND published_at IS NOT NULL" : "reader=$1"} AND expires>now() FOR UPDATE`,
+    publicRead ? b.publicId : b.token,
   );
   fail(paper, 404, "Review link expired or withdrawn.");
   const checks = await many(
@@ -232,6 +244,7 @@ export async function paperOp(b, one, many, ip) {
   }
   return {
     ...out,
+    ...(paper.published_at ? {publicId:id} : {}),
     group: published.get(paper.fingerprint),
     coverage,
     steps: (board?.steps || paper.body.steps).map((step, i) => ({
@@ -265,17 +278,29 @@ export async function manage(b, me, one, many, firstPass) {
     return {
       papers: (
         await many(
-          `SELECT p.id,p.fingerprint,p.board IS NOT NULL AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
+          `SELECT p.id,p.published_at,p.body->>'version' AS version,p.body->>'claim' AS scope,p.fingerprint,p.board IS NOT NULL AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
           me.id,
         )
       ).map(withRoute),
     };
   }
   await many("SELECT pg_advisory_xact_lock(807319)");
+  if (b.op === "publishPaper") {
+    fail(b.consent === true,422,"Confirm publication rights and permanent public access.");
+    const p = await one("SELECT id,published_at,board,body FROM papers WHERE owner=$1 AND id::text=$2 AND expires>now() FOR UPDATE", me.id,b.id);
+    fail(p,404,"No active request for this account.");
+    if (!p.published_at) {
+      fail((p.board?.steps || p.body.steps).length,422,"Wait for question selection before publishing.");
+      // A private reviewer never consented to have a report or mapping made public.
+      fail(!(await one("SELECT 1 FROM assignments WHERE paper=$1 AND (state='submitted' OR (state='assigned' AND expires>now())) LIMIT 1",p.id)),409,"This request contains private reviewer work. It cannot be published without reviewer consent.");
+      await many("UPDATE papers SET published_at=now(),expires='infinity' WHERE id=$1",p.id);
+    }
+    return {publicId:p.id};
+  }
   if (b.op === "withdrawPaper") {
     fail(
       await one(
-        "DELETE FROM papers WHERE owner=$1 AND id::text=$2 RETURNING id",
+        "DELETE FROM papers WHERE owner=$1 AND id::text=$2 AND published_at IS NULL RETURNING id",
         me.id,
         b.id,
       ),
@@ -340,7 +365,7 @@ export async function manage(b, me, one, many, firstPass) {
     }
   }
   const prior = await one(
-    "SELECT id,reader,expires,board IS NOT NULL AND board ? 'local' AS has_local FROM papers WHERE owner=$1 AND fingerprint=$2",
+    "SELECT id,reader,expires,published_at,board IS NOT NULL AND board ? 'local' AS has_local FROM papers WHERE owner=$1 AND fingerprint=$2",
     me.id,
     fingerprint,
   );
@@ -355,7 +380,7 @@ export async function manage(b, me, one, many, firstPass) {
     return withRoute({ ...prior, fingerprint, reused: true });
   }
   fail(
-    (await one("SELECT count(*)::int n FROM papers WHERE owner=$1", me.id)).n <
+    (await one("SELECT count(*)::int n FROM papers WHERE owner=$1 AND published_at IS NULL", me.id)).n <
       5,
     429,
     "Five active requests per account. Withdraw an old request first.",
@@ -384,22 +409,23 @@ export async function manage(b, me, one, many, firstPass) {
     ),
   );
 }
-export async function paperTasks(a, many, coverage = false) {
-  if (!a.community && !a.project_paper) return [];
+export async function paperTasks(a, many, coverage = false, publicId = null) {
+  if (!a.community && !a.project_paper && !publicId) return [];
   const rows = a.project_paper
     ? await many(
-        "SELECT id,body,fingerprint FROM papers WHERE id=$1 AND owner=$2 AND expires>now()",
+        "SELECT id,body,fingerprint FROM papers WHERE id=$1 AND owner=$2 AND published_at IS NULL AND expires>now()",
         a.project_paper,
         a.member,
       )
     : await many(
         `SELECT p.id,p.body,p.fingerprint,p.board FROM papers p WHERE owner<>$1 AND team<>$2 AND expires>now()
+         AND (($4::text IS NULL AND published_at IS NULL) OR (published_at IS NOT NULL AND id::text=$4))
          AND NOT EXISTS(SELECT 1 FROM papers other WHERE other.expires>now() AND other.body->>'url'=p.body->>'url' AND (other.owner=$1 OR other.team=$2 OR other.author_github=$3 OR other.owner IN (SELECT id FROM contributors WHERE github_id=$3)))
          AND ($3::bigint IS NULL OR NOT EXISTS (SELECT 1 FROM assignments x WHERE x.paper=p.id AND x.operator_github=$3 AND x.member<>$1))
          ORDER BY EXISTS(SELECT 1 FROM assignments a WHERE a.paper=p.id AND a.state IN ('assigned','submitted') AND a.task NOT LIKE '%/project/%'), created,p.id`,
         a.member,
         a.team,
-        a.github_id || null,
+        a.github_id || null,publicId,
       );
   return rows.flatMap((p) => {
     const task = coverage && p.board && boardTask(p);

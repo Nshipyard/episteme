@@ -79,17 +79,17 @@ export async function author(pool, b, auth = {}) {
         };
       if (b.op === "review") {
         check(
-          key(b.reader) &&
+          (b.publicId ? typeof b.publicId === "string" : key(b.reader)) &&
             (await one(
-              "SELECT 1 FROM papers WHERE owner=$1 AND reader=$2 AND expires>now()",
+              b.publicId ? "SELECT 1 FROM papers WHERE owner=$1 AND id::text=$2 AND published_at IS NOT NULL" : "SELECT 1 FROM papers WHERE owner=$1 AND reader=$2 AND expires>now()",
               me.id,
-              b.reader,
+              b.publicId || b.reader,
             )),
           404,
           "Review unavailable.",
         );
         const r = await paperOp(
-          { op: "readPaper", token: b.reader },
+          { op: "readPaper", token: b.reader,publicId:b.publicId },
           one,
           many,
         );
@@ -136,7 +136,7 @@ export async function author(pool, b, auth = {}) {
         author_first_pass: row.local,
         questions: row.steps,
         reused: saved.reused === true,
-        visibility:
+        visibility: saved.publicId ? "Public. No expiry." :
           "Unlisted. Anyone with this link can read the review. Submission is not a verdict.",
       };
     };

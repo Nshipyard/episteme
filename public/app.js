@@ -227,6 +227,40 @@ if (author) {
     render();
   };
 }
+async function loadPublicReviews() {
+  const section=$("openReviews");
+  if(!section) return;
+  const res=await fetch("/api/network",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"publicPapers"})});
+  if(!res.ok) throw Error("Research index unavailable");
+  const {papers}=await res.json();
+  const home=!$("search");
+  const heading=document.createElement("h2");
+  heading.textContent=home?"Open for outside review":"Public paper reviews";
+  section.append(heading);
+  const list=home?papers.filter(p=>p.checks<2*p.steps).slice(0,3):papers;
+  for(const p of list){
+    const row=document.createElement("div"),a=document.createElement("a"),meta=document.createElement("small");
+    row.className="result";
+    row.dataset.search=p.title+" "+p.version;
+    row.dataset.group="published";
+    row.dataset.state=p.checks<2*p.steps?"outside":"complete";
+    row.dataset.outcomes=p.findings.join(" ");
+    a.href="/research/p/"+p.publicId+"/";
+    a.textContent=p.title;
+    meta.textContent=p.version+" · "+p.steps+" steps · "+p.checks+" of "+(2*p.steps)+" outside checks";
+    row.append(a,meta);
+    const {findingNode}=await import("./findings.js");
+    row.append(findingNode(p.findings));
+    section.append(row);
+  }
+  section.hidden=!list.length;
+}
+const listing=loadPublicReviews().catch(()=>{
+  if ($("openReviews") && $("search")) {
+    $("openReviews").textContent="Public reviews are temporarily unavailable.";
+    $("openReviews").hidden=false;
+  }
+});
 if ($("search")) {
   const q = $("search"),
     filter = $("filter"),
@@ -236,6 +270,7 @@ if ($("search")) {
   let limit = 25;
   const reviewFilter = $("reviewFilter");
   const display = () => {
+    let publicCount = 0;
     let count = 0,
       needle = q.value.trim().toLowerCase(),
       group = filter.value;
@@ -245,15 +280,16 @@ if ($("search")) {
       el.hidden =
         !!(
           reviewFilter.value &&
-          (reviewFilter.value === "human"
+            (el.dataset.outcomes ? !(el.dataset.state===reviewFilter.value || el.dataset.outcomes.split(" ").includes(reviewFilter.value) || (reviewFilter.value==="agent" && /supported|gap|uncertain|counterexample/.test(el.dataset.outcomes))) : reviewFilter.value === "human"
             ? el.dataset.human !== "true"
             : el.dataset.state !== reviewFilter.value &&
               el.dataset.finding !== reviewFilter.value)
         ) ||
         !!(group && group !== el.dataset.group) ||
         !match(el.dataset.search);
-      if (!el.hidden) count++;
+      if (!el.hidden) el.dataset.group === "published" ? publicCount++ : count++;
     });
+    if ($("openReviews")?.querySelector("h2")) $("openReviews").hidden=!publicCount;
     $("papers").replaceChildren();
     const rows =
       reviewFilter.value || (group && group !== "index")
@@ -272,8 +308,8 @@ if ($("search")) {
       $("papers").append(a);
     }
     $("count").textContent =
-      count + rows.length
-        ? `${count} review questions · ${rows.length} source records`
+      publicCount + count + rows.length
+        ? (publicCount ? publicCount + (publicCount===1?" public review · ":" public reviews · "):"") + `${count} review questions · ${rows.length} source records`
         : "No matches. Try a shorter term or clear the filter.";
     $("more").hidden = rows.length <= limit;
   };
@@ -290,6 +326,7 @@ if ($("search")) {
   };
   reviewFilter.value = params.get("status") || "";
   display();
+  listing.then(display);
 }
 if ($("notes")) store($("notes"), location.pathname + ":notes");
 if ($("task")) {

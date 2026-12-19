@@ -2,6 +2,10 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/research/p/:id", "destination": "/public-reader.html" },
+    { "source": "/research/p/:id/", "destination": "/public-reader.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

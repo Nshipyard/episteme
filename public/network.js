@@ -136,6 +136,7 @@ async function dashboard() {
     });
     box.append(
       link(url, paper.title),
+      el("small", [paper.version,paper.scope].filter(Boolean).join(" · ")),
       el(
         "p",
         (paper.audited && !paper.decided
@@ -146,12 +147,25 @@ async function dashboard() {
             : paper.decided
               ? "No questions admitted · "
               : "") +
-          "Expires " +
-          new Date(paper.expires).toLocaleDateString(),
+          (paper.publicId ? "Public · No expiry" : "Unlisted · Expires " + new Date(paper.expires).toLocaleDateString()),
       ),
-      copy,
-      remove,
     );
+    const actions = el("div","");
+    actions.className="row";
+    if (paper.publicId) copy.textContent="Copy public link";
+    else if (paper.steps) {
+      const publish = el("button","Publish review");
+      publish.className="small";
+      act(publish,async()=>{
+        if(!confirm("Publish “"+paper.title+"” ("+paper.version+") permanently? The supplied manuscript text, questions, checks and public bylines will be visible in Research and accessible to anyone. You cannot undo publication. Confirm you have permission to publish this material.")) return;
+        const result=await api("publishPaper",{id:paper.id, consent:true});
+        location.assign(readerPath(result));
+      });
+      actions.append(publish);
+    }
+    actions.append(copy);
+    if (!paper.publicId) actions.append(remove);
+    box.append(actions);
     if (paper.decided && paper.rounds < 3) {
       const appeal = el("button", "Request another coverage audit");
       appeal.className = "small outline";

@@ -180,6 +180,8 @@ export function createServer(call = post) {
     { review_url: z.string().url() },
     ({ review_url }) => {
       const u = new URL(review_url);
+      const id = u.pathname.match(/^\/research\/p\/([a-f0-9-]{36})\/$/);
+      if (id && u.origin === base) return call({op:"review",publicId:id[1]});
       if (
         u.origin !== base ||
         u.pathname !== "/research/" ||
