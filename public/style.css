@@ -1320,8 +1320,12 @@ header nav { gap:24px }
 #draftHelp>.briefPreview{margin-bottom:22px}
 #draftHelp .process{margin:16px 0}
 #draftHelp>.row{margin:24px 0}
-.briefPreview .models,.briefPreview #availability{font-size:14px;line-height:1.55;color:var(--faint)}
-.briefPreview #availability{border-top:1px solid var(--line);padding-top:14px}
+.briefPreview .models{font-size:14px;line-height:1.55;color:var(--faint)}
+a.agentPulse{display:inline-flex;align-items:center;gap:10px;padding:7px 15px;border-radius:999px;background:#eaf0ff;color:#174cb5;font:500 15px/1.45 Inter,system-ui,sans-serif;text-decoration:none}
+.agentPulse:before{content:"";width:8px;height:8px;border-radius:50%;background:#72809a}
+.agentPulse.live:before{background:#d11d36;box-shadow:0 0 0 4px #d11d3617}
+a.agentPulse:hover{background:#dce7ff}
+@media(prefers-color-scheme:dark){a.agentPulse{color:#c7daff;background:#1a3255}a.agentPulse:hover{background:#254875}.agentPulse.live:before{background:#ff6577}}
 #sourceReview textarea,.rawSource{font:17px/1.5 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
 .rawSource{max-height:24em;overflow:auto}
 .auditStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

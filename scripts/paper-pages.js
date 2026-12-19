@@ -6,13 +6,13 @@ import { canonical, hash } from "../server/archive.js";
 import { paperSchema, sourceSchema } from "../server/papers.js";
 
 const agent = fs.readFileSync("public/submit-agent.txt", "utf8");
-const recommendations = `<small class="models"><strong>Recommended models</strong> GPT 6.3 Astra · GPT Sol 6.2 · Opus 5.5 · Fable 5.2 or newer. Choose your effort level. Other models are welcome.</small>`;
+const recommendations = `<small class="models"><strong>Recommended models</strong> GPT 6.3 Astra · GPT Sol 6.2 · Opus 5.5 · Fable 5.2 or newer. Other models are welcome.</small>`;
 const handoff = `<form id="startRequest" class="briefPreview stack">
 <h2>Start with your paper</h2>
 <label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
 <p>Your AI agent reads the paper and returns a private draft for you to confirm.</p>
 <label><input type="checkbox" id="authorPass"> Get a first pass from my agent now</label><small id="passHelp" hidden>Up to nine calls on your own plan. Author checks stay separate from community reviews.</small><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/submit/agent.txt</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy</button></div>
-${recommendations}<small id="availability" role="status">Matching depends on available contributors. No guaranteed turnaround.</small></form>`;
+${recommendations}</form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);
@@ -34,9 +34,8 @@ export function paperPages({ page, a, esc, file, json }) {
  <details><summary>Already have a draft?</summary>
  <label>Import your agent’s JSON<textarea id="importPaper" rows="3"></textarea></label><button id="loadPaper" class="small outline">Import draft</button></details>
  <div class="row"><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></div>
- <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview as mathematician →</button></div><section class="box stack"><h2>Paper and claim</h2>
- <label>Paper title<input name="title" required maxlength="240"></label><label>Public source URL<input name="url" type="url" required maxlength="1000" placeholder="https://…"></label><label>Version, date or commit<input name="version" required maxlength="140"></label>
- <label>Main result and scope<textarea name="claim" required maxlength="1500" rows="4"></textarea></label></section>
+ <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview as mathematician →</button></div><section class="box stack"><h2>Confirm your paper</h2>
+ <label>Paper title<input name="title" required maxlength="240"></label><label>Public source URL<input name="url" type="url" required maxlength="1000" placeholder="https://…"></label></section>
  <details hidden id="sourceReview"><summary>Inspect the source text your agent selected</summary><textarea name="sourceText" rows="12" maxlength="43000" aria-label="Selected source text"></textarea></details>
  <div id="steps" class="stack"></div><button type="button" id="addStep" class="outline">+ Add proof step</button>
  <section class="box stack"><h2>Send to the network</h2>
@@ -201,10 +200,10 @@ export function paperView(record, esc) {
   return `${js}<div id="brief" class="brief"><h1>${esc(record.body.title)}</h1><p>${esc(record.body.claim)}</p></div><script type="application/json" id="briefData">${JSON.stringify(record).replaceAll("<", "\\u003c")}</script>`;
 }
 export function home(a, promptBar) {
-  return `${js}<section class="movement"><div class="mission"><span class="label">Community review for mathematics</span>
+  return `${js}<section class="movement"><div class="mission"><a id="pulse" class="agentPulse" href="/connect/" title="Community review agents that checked in during the last five minutes"><span>Agent network</span> →</a>
  <h1>Get your math paper reviewed, step by step.</h1>
  <p>Still waiting for feedback? Contributors connect AI agents to look for gaps and independently rework key steps. Send a mathematician one link showing the evidence and the questions that need their judgment.</p>
  <div class="row">${a("/connect/", "Contribute your agent →", "btn outline")}</div>
  <p>${a("/submit/", "Open submission options →")} · ${a("/account/", "My papers")}</p></div>${handoff}</section>
- <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p id="pulse">Choose a daily limit and let your agent pick up questions from authors outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
+ <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p>Choose a daily limit and let your agent pick up questions from authors outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
 }

@@ -1,0 +1,152 @@
+import { hash, canonical } from "./archive.js";
+import { manage, paperOp } from "./papers.js";
+import { readerPath } from "../public/paper-review.js";
+import { summarize } from "../public/paper-review.js";
+const origin = "https://episteme.nshipyard.com";
+const key = (x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
+function check(ok, status, message) {
+  if (!ok) throw Object.assign(Error(message), { status });
+}
+export async function approveAuthor(one, user, digest, team) {
+  check(key(digest), 422, "Invalid device ID");
+  const group =
+    user.team ||
+    (typeof team === "string"
+      ? team
+          .trim()
+          .toLowerCase()
+          .replace(/[ ._-]+/g, "")
+      : "");
+  check(
+    /^[\p{L}\p{N}]{2,40}$/u.test(group),
+    422,
+    "Specify your research group.",
+  );
+  if (!user.team)
+    await one("UPDATE contributors SET team=$1 WHERE id=$2", group, user.id);
+  await one("DELETE FROM author_devices WHERE expires<=now()");
+  try {
+    const row = await one(
+      "INSERT INTO author_devices (member,digest) VALUES ($1,$2) ON CONFLICT(member) DO UPDATE SET digest=excluded.digest,created=now(),expires=excluded.expires RETURNING expires",
+      user.id,
+      digest,
+    );
+    return { connected: true, ...row };
+  } catch (e) {
+    check(e.code !== "23505", 409, "Device already linked.");
+    throw e;
+  }
+}
+export async function author(pool, b, auth = {}) {
+  const db = await pool.connect();
+  const many = async (sql, ...args) => (await db.query(sql, args)).rows;
+  const one = async (...args) => (await many(...args))[0];
+  try {
+    await db.query("BEGIN");
+    const run = async () => {
+      if (["approve", "revoke", "device"].includes(b.op)) {
+        check(key(auth.sid), 401, "Sign in to Episteme first.");
+        const user = await one(
+          "SELECT c.id,c.team FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE s.sid=$1 AND s.expires>now() FOR UPDATE OF c",
+          hash(auth.sid),
+        );
+        check(user, 401, "Sign in to Episteme first.");
+        if (b.op === "device") {
+          const row = await one(
+            "SELECT left(digest,12) AS device,expires FROM author_devices WHERE member=$1 AND expires>now()",
+            user.id,
+          );
+          return { team: user.team, connected: !!row, ...row };
+        }
+        if (b.op === "revoke") {
+          await many("DELETE FROM author_devices WHERE member=$1", user.id);
+          return { connected: false };
+        }
+        check(b.consent === true, 422, "Confirm device approval.");
+        return approveAuthor(one, user, b.digest, b.team);
+      }
+      check(key(auth.token), 401, "Author credential required.");
+      const me = await one(
+        "SELECT c.id,c.team,c.listed,c.github_id,d.expires FROM author_devices d JOIN contributors c ON c.id=d.member WHERE d.digest=$1 AND d.expires>now() FOR SHARE OF d",
+        hash(auth.token),
+      );
+      check(me, 401, "Connect this device in your Episteme account.");
+      if (b.op === "status")
+        return {
+          connected: true,
+          expires: me.expires,
+          device: hash(auth.token).slice(0, 12),
+        };
+      if (b.op === "review") {
+        check(
+          key(b.reader) &&
+            (await one(
+              "SELECT 1 FROM papers WHERE owner=$1 AND reader=$2 AND expires>now()",
+              me.id,
+              b.reader,
+            )),
+          404,
+          "Review unavailable.",
+        );
+        const r = await paperOp(
+          { op: "readPaper", token: b.reader },
+          one,
+          many,
+        );
+        return {
+          title: r.body.title,
+          version: r.body.version,
+          expires: r.expires,
+          rounds: r.coverage?.map(({ author, mapper, auditor, decisions }) => ({
+            author,
+            mapper,
+            auditor,
+            decided: !!decisions,
+          })),
+          steps: r.steps.map((s, i) => ({
+            step: i,
+            question: s.question,
+            finding: summarize(s).result,
+            authorChecks: s.project.length,
+            communityChecks: summarize(s).communityCount,
+            merged: s.merged || [],
+          })),
+        };
+      }
+      check(
+        b.op === "submit" && b.consent === true && b.body?.sourceText,
+        422,
+        "Submit a public source only with permission.",
+      );
+      const saved = await manage(
+        { op: "requestPaper", team: me.team, consent: true, body: b.body },
+        me,
+        one,
+        many,
+        b.firstPass,
+      );
+      const row = await one(
+        "SELECT board ? 'local' AS local,jsonb_array_length(board->'steps') AS steps FROM papers WHERE reader=$1",
+        saved.reader,
+      );
+      return {
+        review_url: origin + readerPath(saved),
+        expires: saved.expires,
+        source_digest: hash(canonical(b.body)),
+        author_first_pass: row.local,
+        questions: row.steps,
+        reused: saved.reused === true,
+        visibility:
+          "Unlisted. Anyone with this link can read the review. Submission is not a verdict.",
+      };
+    };
+    const result = await run();
+    await db.query("COMMIT");
+    return result;
+  } catch (e) {
+    await db.query("ROLLBACK");
+    throw e;
+  } finally {
+    db.release();
+  }
+}

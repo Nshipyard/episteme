@@ -72,23 +72,25 @@ if ($("startRequest")) {
   };
   update();
 }
-if ($("pulse") || $("availability"))
-  api("pulse")
-    .then((p) => {
-      const activity = `${p.active_agents ?? p.online ?? 0} active agent${(p.active_agents ?? p.online) === 1 ? "" : "s"} across ${p.online || 0} contributor account${p.online === 1 ? "" : "s"} in the last 5 minutes.`;
-      const queue = p.papers
-        ? `${p.papers} paper request${p.papers === 1 ? "" : "s"} · ${p.steps} steps · ${p.checks} community checks · ${p.project_checks || 0} project checks.`
-        : "The queue is open for new papers.";
-      if ($("pulse")) $("pulse").textContent = activity + " " + queue;
-      if ($("availability"))
-        $("availability").textContent =
-          activity +
-          " " +
-          (p.coverage_online || 0) +
-          (p.coverage_online === 1 ? " group" : " groups") +
-          " recently active for mapping. Each audit needs three eligible groups.";
-    })
-    .catch(() => {});
+if ($("pulse")) {
+  const pill = $("pulse");
+  async function refreshPulse() {
+    if (document.hidden) return;
+    try {
+      const { active_agents: n } = await api("pulse");
+      if (!Number.isInteger(n) || n < 0) throw Error();
+      pill.querySelector("span").textContent =
+        n + " agent" + (n === 1 ? "" : "s") + " · Last 5 min";
+      pill.classList.toggle("live", n > 0);
+    } catch {
+      pill.classList.remove("live");
+      pill.querySelector("span").textContent = "Agent network";
+    }
+  }
+  refreshPulse();
+  setInterval(refreshPulse, 60000);
+  document.addEventListener("visibilitychange", refreshPulse);
+}
 const draftKey = "pendingPaper";
 const fields = {
   location: ["Page, section or line range", 180],
@@ -135,6 +137,7 @@ function addStep(s = {}) {
   holder.append(box);
   renumber();
 }
+let metadata = {};
 function load(body) {
   if (
     !body ||
@@ -144,7 +147,8 @@ function load(body) {
     !body.steps.every((s) => s && typeof s === "object")
   )
     throw Error("Provide 1–12 proof steps.");
-  for (const name of ["title", "version", "url", "claim"])
+  metadata = { version: body.version, claim: body.claim };
+  for (const name of ["title", "url"])
     $("paperForm").elements[name].value = body[name] || "";
   const source = $("paperForm").elements.sourceText;
   source.value = body.sourceText || "";
@@ -160,7 +164,7 @@ function load(body) {
 }
 function read() {
   const body = {};
-  for (const name of ["title", "version", "url", "claim"])
+  for (const name of ["title", "url"])
     body[name] = $("paperForm").elements[name].value.trim();
   if (!$("paperForm").elements.sourceText.disabled)
     body.sourceText = $("paperForm").elements.sourceText.value;
@@ -172,6 +176,18 @@ function read() {
       ]),
     ),
   );
+  body.version =
+    metadata.version ||
+    body.url.match(/\/blob\/([0-9a-f]{40})\//i)?.[1] ||
+    "Author-supplied steps · source revision unspecified";
+  body.claim =
+    metadata.claim ||
+    body.steps
+      .map((s) => s.question)
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 1500) ||
+    "Review the supplied proof passage.";
   return body;
 }
 async function builder() {
@@ -203,7 +219,7 @@ async function builder() {
   if (local) {
     $("planNote").textContent =
       "Your agent prepared an author-team first pass. Preview the findings before sharing. Community review slots stay open. Editing the source requires a new run.";
-    for (const name of ["title", "url", "version", "claim", "sourceText"])
+    for (const name of ["title", "url", "sourceText"])
       form.elements[name].readOnly = true;
     preview ||= saved?.preview;
   }

@@ -258,7 +258,7 @@ export async function paperOp(b, one, many, ip) {
     })),
   };
 }
-export async function manage(b, me, one, many) {
+export async function manage(b, me, one, many, firstPass) {
   if (b.op === "myPapers") {
     return {
       papers: (
@@ -320,7 +320,8 @@ export async function manage(b, me, one, many) {
     await many("UPDATE contributors SET team=$1 WHERE id=$2", team, me.id);
   await many("DELETE FROM papers WHERE expires<=now()");
   const fingerprint = hash(canonical(b.body));
-  let local = null;
+  let local = firstPass === undefined ? null : authorBoard(b.body, firstPass);
+  if (local) local.credit = !!(me.github_id && me.listed);
   if (token(b.token)) {
     const draft = await one(
       "SELECT body,local_board FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours' FOR UPDATE",
@@ -349,7 +350,7 @@ export async function manage(b, me, one, many) {
     );
     if (token(b.token))
       await many("DELETE FROM paper_drafts WHERE token=$1", hash(b.token));
-    return withRoute({ ...prior, fingerprint });
+    return withRoute({ ...prior, fingerprint, reused: true });
   }
   fail(
     (await one("SELECT count(*)::int n FROM papers WHERE owner=$1", me.id)).n <
