@@ -1332,3 +1332,12 @@ header nav { gap:24px }
 .coveragePanel summary{overflow-wrap:anywhere}
 .dependencyRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
 @media(max-width:500px){.auditStages{gap:4px}.auditStages>div{padding:7px 4px;font-size:13px}.auditStages small{font-size:12px}}
+#startRequest{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#startRequest>*{margin:0}
+#startRequest input{margin-bottom:0}
+#startRequest .copyBar code{word-break:normal}
+@media(max-width:540px){
+ #startRequest .copyBar{flex-direction:column;align-items:stretch;padding:11px}
+ #startRequest .copyBar code{flex:auto;font-size:13px}
+ #startRequest button{justify-content:center}
+}

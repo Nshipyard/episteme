@@ -104,6 +104,8 @@ with sync_playwright() as p:
   expect(page.locator('#model')).to_be_hidden()
   page.locator('#evidence').fill('Try $x=-1$')
   expect(page.locator('#mathPreview math')).to_be_attached()
+  expect(page.locator('#method')).to_be_hidden()
+  page.click('#disclosures summary')
   for k in ['evidence','method','limitations']:page.fill('form #'+k,'Scoped reply '+k)
   page.reload()
   page.click('#response summary')

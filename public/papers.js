@@ -389,11 +389,27 @@ async function render() {
   const ordered = p.steps
     .map((s, i) => ({ ...s, i, ...summarize(s) }))
     .sort((a, b) => a.priority - b.priority);
-  const first = ordered[0] || {
-    question: body.claim,
-    location: body.version,
-    importance: "The proof map is pending.",
-  };
+  const unresolved = new Set(),
+    resolved = new Set();
+  const indexed = [...ordered].sort((a, b) => a.i - b.i);
+  function dependsOnOpen(s) {
+    if (resolved.has(s.i)) return false;
+    if (unresolved.has(s.i)) return true;
+    if (
+      s.requires?.some(
+        (i) => indexed[i].result !== "supported" || dependsOnOpen(indexed[i]),
+      )
+    ) {
+      unresolved.add(s.i);
+      return true;
+    }
+    resolved.add(s.i);
+    return false;
+  }
+  for (const s of ordered)
+    if (s.result === "supported" && dependsOnOpen(s))
+      s.warning = "⚠ Unresolved prerequisite";
+  const first = ordered[0];
   const head = el("section", undefined, "briefHeader");
   head.id = "overview";
   const controls = el("div", undefined, "row noPrint paperTools");
@@ -418,7 +434,9 @@ async function render() {
     controls.append(
       share,
       copyButton(
-        `Could you check “${first.question}” in ${body.title} (${body.version}, ${first.location})? ${first.importance} You can see the evidence and other steps here — ${reviewerUrl}`,
+        first
+          ? `Could you check “${first.question}” in ${body.title} (${body.version}, ${first.location})? ${first.importance} You can see the evidence and other steps here — ${reviewerUrl}`
+          : `Could you review the selected proof passage in ${body.title} (${body.version})? No questions have been admitted yet. ${reviewerUrl}`,
         "Copy request to professor",
       ),
       btn("Print / PDF", () => window.print()),
@@ -450,22 +468,23 @@ async function render() {
     const project = ordered.some(
       (s) => s.recorded?.length || s.project?.length,
     );
-    head.append(
-      el(
-        "small",
-        ordered.length +
-          (p.group === "example" ? " versions · " : " steps · ") +
-          (project && !community
-            ? "Project checks · Awaiting outside review"
-            : community
-              ? community +
-                " community " +
-                (community === 1 ? "check" : "checks")
-              : "No community checks yet") +
-          ". Findings apply only to these steps.",
-        "scopeLine",
-      ),
-    );
+    if (ordered.length)
+      head.append(
+        el(
+          "small",
+          ordered.length +
+            (p.group === "example" ? " versions · " : " steps · ") +
+            (project && !community
+              ? "Project checks · Awaiting outside review"
+              : community
+                ? community +
+                  " community " +
+                  (community === 1 ? "check" : "checks")
+                : "No community checks yet") +
+            ". Findings apply only to these steps.",
+          "scopeLine",
+        ),
+      );
     if (!archive)
       head.append(
         el(
@@ -507,6 +526,7 @@ async function render() {
   function addResult(box, s) {
     if (preview) return;
     box.append(findingNode(s.result));
+    if (s.warning) box.append(el("small", s.warning, "f-gap"));
     if (s.mixed) box.append(el("small", "Checks differ"));
   }
   for (const s of ordered) {
@@ -842,6 +862,7 @@ function coveragePanel(p, body, ordered, preview) {
         findingNode(s.result),
         el("span", s.question, "mappingMath"),
       );
+      if (s.warning) row.append(el("small", s.warning, "f-gap"));
       graph.append(row);
     }
     panel.append(graph);

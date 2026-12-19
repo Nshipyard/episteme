@@ -90,6 +90,7 @@ export function boardTask(p) {
     claim,
     sourceText,
     manifest: p.fingerprint,
+    ...(r.focus ? { focus: r.focus } : {}),
   };
   if (!r.mapper || !r.auditor)
     return { id, paper: p.id, target, roles: ["mapper", "auditor"] };

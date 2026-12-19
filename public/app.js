@@ -300,6 +300,7 @@ if ($("task")) {
   if (form) {
     store(form, b.id + ":reply");
     const syncDisclosures = () => {
+      form.elements.method.required = form.elements.kind.value !== "human";
       $("disclosures").open =
         form.elements.kind.value !== "human" ||
         form.elements.exposure.value === "prior results seen";
@@ -354,6 +355,7 @@ if ($("task")) {
           [...new FormData(form)].filter(([, v]) => v.trim()),
         ),
       };
+      if (r.kind === "human" && !r.method) r.method = "Method not specified";
       const issue = validate(b, r);
       $("feedback").textContent =
         issue || "Ready to save. This report stays on your device.";

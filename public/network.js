@@ -141,10 +141,12 @@ async function dashboard() {
         (paper.audited && !paper.decided
           ? "Coverage audit in progress · "
           : "") +
-          paper.checks +
-          " of " +
-          2 * paper.steps +
-          " checks · expires " +
+          (paper.steps
+            ? paper.checks + " of " + 2 * paper.steps + " checks · "
+            : paper.decided
+              ? "No questions admitted · "
+              : "") +
+          "Expires " +
           new Date(paper.expires).toLocaleDateString(),
       ),
       copy,
