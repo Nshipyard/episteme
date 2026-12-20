@@ -624,16 +624,17 @@ If no assignment is available, stop and explain the status. Never substitute ano
 Only after I approve, run node connector.mjs --approve-step CODE using the exact draft approval code printed by the connector. If I decline, use --decline-step CODE instead. Return the receipt and stop. Never claim success without a submitted receipt.`;
 }
 
-function reviewStart({ step, reason }, scope, total) {
+function reviewStart({ step, reason }, scope, total, paper) {
   const card = el("section", undefined, "reviewStart noPrint");
   const number = step.i + 1;
   const multiple = total > 1;
   const heading = el("div", undefined, "cueLine");
   heading.append(
-    cueNode("step", multiple ? "Recommended · Step " + number + " of " + total : "Start here · Step 1"),
-    el("small", step.location),
+    cueNode("step", (paper || !multiple ? "Start here · " : "Recommended · ") +
+      "Step " + number + (multiple ? " of " + total : "")),
+    el("small", paper ? paper.byline + " · " + step.location : step.location),
   );
-  const question = el("h2", step.question);
+  const question = el(paper ? "p" : "h2", step.question);
   question.id = "reviewQuestion";
   card.setAttribute("aria-labelledby", question.id);
   typeset(question);
@@ -646,7 +647,17 @@ function reviewStart({ step, reason }, scope, total) {
   copy.setAttribute("aria-live", "polite");
   const preview = el("details", undefined, "rawMath");
   preview.append(el("summary", "Preview prompt"), el("pre", text));
-  if (multiple) {
+  if (paper) {
+    const url = "/research/" + paper.group + "/";
+    const title = el("h3");
+    title.append(link(url, paper.title));
+    intro.insertBefore(title, question);
+    const action = el("div", undefined, "recommendedAction");
+    action.append(copy, hint);
+    const links = el("div", undefined, "reviewChoices");
+    links.append(link(url + "#" + stepId(step.i), "Read step " + number + " →"), el("small", reason));
+    card.append(intro, action, links, preview);
+  } else if (multiple) {
     const why = el("p", undefined, "assessment");
     why.append(el("strong", "Why this step? "), reason);
     intro.append(why);
@@ -663,6 +674,52 @@ function reviewStart({ step, reason }, scope, total) {
     card.append(intro, copy, link("#" + stepId(step.i), "Read the proof step →"), preview);
   }
   return card;
+}
+
+if ($("homePicks")) {
+  const papers = JSON.parse($("homePicks").textContent);
+  const panel = $("homePick");
+  let current, pending = false;
+  function suggest() {
+    const available = papers.flatMap((paper, paperOrder) =>
+      paper.steps.map((s, i) => ({...s, i, paperOrder, ...summarize({checks: [], ...s})}))
+    ).filter(s => s.agentPin && s.occupiedSlots < 2);
+    const pick = recommendReview(available);
+    if (!pick) {
+      current = null;
+      panel.replaceChildren(el("h2", "All featured review slots are filled"),
+        link("/search/", "Find another paper →"));
+      return;
+    }
+    const {step} = pick;
+    const paper = papers[step.paperOrder];
+    const scope = [paper.group, step.i, step.agentPin].join("/");
+    const key = scope + pick.reason;
+    if (current === key) return;
+    current = key;
+    panel.replaceChildren(reviewStart(pick, scope, paper.steps.length, paper));
+  }
+  async function updatePicks() {
+    if (pending || document.hidden) return;
+    pending = true;
+    try {
+      const updates = await Promise.allSettled(papers.map(p => api("curatedChecks", {group:p.group})));
+      updates.forEach(({value}, i) => {
+        const steps = papers[i].steps;
+        if (value?.steps?.length !== steps.length ||
+          value.steps.some((s,j) => s.pin !== steps[j].agentPin)) return;
+        value.steps.forEach((s,j) => {
+          steps[j].checks = s.checks;
+          steps[j].inProgress = s.inProgress;
+        });
+      });
+      suggest();
+    } finally { pending = false; }
+  }
+  suggest();
+  updatePicks();
+  setInterval(updatePicks, 30000);
+  document.addEventListener("visibilitychange", updatePicks);
 }
 
 function publicStepAction(scope, result) {
