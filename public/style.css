@@ -334,6 +334,94 @@ details[open] > summary {
   margin: 18px 0;
   font: 16px/1.6 Inter;
 }
+.reviewReceipt {
+  --edge: #c9c3b8;
+  --inset: clamp(18px, 4vw, 28px);
+  margin: 32px 0 28px;
+  background: white;
+  border: 1px solid var(--edge);
+  box-shadow: 0 3px 9px #382c1710;
+  break-inside: avoid;
+}
+.receiptHeading,
+.receiptLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 var(--inset);
+  padding: 16px 0;
+}
+.receiptHeading {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--edge);
+}
+.receiptHeading h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.receiptHeading span,
+.reviewReceipt dt {
+  font: 500 14px/1.5 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.reviewReceipt dl {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 20px var(--inset);
+  margin: 0;
+}
+.reviewReceipt dt {
+  color: var(--faint);
+  padding-top: 2px;
+}
+.reviewReceipt dd {
+  margin: 0;
+}
+.receiptMeta {
+  position: relative;
+  border-top: 1px dashed var(--edge);
+  font: 16px/1.55 ui-monospace, monospace;
+}
+.receiptMeta code {
+  font: inherit;
+}
+.receiptMeta::before,
+.receiptMeta::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 9px;
+  height: 18px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  left: -1px;
+}
+.receiptMeta::after {
+  left: auto;
+  right: -1px;
+  transform: rotate(180deg);
+}
+.receiptLinks {
+  border-top: 1px solid var(--edge);
+}
+@media (max-width: 640px) {
+  .reviewReceipt dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .reviewReceipt dt:not(:first-child) {
+    margin-top: 10px;
+  }
+  .receiptLinks {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .stack > * + * {
   margin-top: 18px;
 }

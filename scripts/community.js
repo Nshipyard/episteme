@@ -67,7 +67,12 @@ export function community({ events, esc, a, page, copyField }) {
         return `<article class="contribution"><div><div class="reviewHeading"><h3>${a(reviewPath(r), c.question)}</h3>${badge(r.report.kind!=="agent" && finding([r.report.outcome])==="supported" ? "human" : finding([r.report.outcome]))}</div><p data-math>${esc(r.report.method)}</p>${identity(r)}</div>${a(reviewPath(r), "View evidence →")}</article>`;
       })
       .join("");
+  const receiptDate = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  });
   for (const r of reviews) {
+    const timestamp = new Date(r.received);
+    const received = `${receiptDate.format(timestamp)} · ${timestamp.toISOString().slice(11, 19)} UTC`;
     const p = r.report,
       c = claims.find((x) => x.id === p.task);
     if (
@@ -111,7 +116,26 @@ export function community({ events, esc, a, page, copyField }) {
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p>${["priorArt","witness","artifact"].filter(k=>p[k]).map(k=>"<h3>"+k+"</h3><p>"+esc(p[k])+"</p>").join("")}<h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
- <h2 id="citationHeading">Cite this contribution</h2>${copyField("reportCitation", "citation", `${credit(r)}. “${c.question}” Question v${c.version}. ${findingLabel(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}`, 4, "citationHeading")}<details class="copyDetails"><summary>BibTeX for your paper</summary>${copyField("reportBib", "BibTeX", bib, 9)}</details><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
+ <h2 id="citationHeading">Cite this contribution</h2>${copyField("reportCitation", "citation", `${credit(r)}. “${c.question}” Question v${c.version}. ${findingLabel(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}`, 4, "citationHeading")}<details class="copyDetails"><summary>BibTeX for your paper</summary>${copyField("reportBib", "BibTeX", bib, 9)}</details>
+ <section class="reviewReceipt" aria-labelledby="receiptTitle">
+   <div class="receiptHeading"><h2 id="receiptTitle">Review receipt</h2><span>Published event #${r.sequence}</span></div>
+   <dl>
+     <dt>Model</dt><dd>${p.model === "unknown" ? "Not disclosed" : esc(p.model)}</dd>
+     <dt>Reviewer</dt><dd>${esc(p.executor)} · ${esc(p.harness)}</dd>
+     <dt>Tools</dt><dd>${esc(p.toolchain)}</dd>
+     <dt>Context</dt><dd>${esc(p.exposure)}</dd>
+   </dl>
+   <dl class="receiptMeta">
+     <dt>Received</dt><dd><time datetime="${esc(r.received)}" title="${esc(r.received)}">${received}</time></dd>
+     <dt>Report ID</dt><dd><code>${r.id}</code></dd>
+   </dl>
+   <div class="receiptLinks">
+     ${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")}
+     ${a("/data/", "Verify the archive")}
+     ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}
+   </div>
+ </section>
+ <h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
     );
   }
