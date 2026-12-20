@@ -27,6 +27,7 @@ export function scholar(body, url) {
 export function renderRecord(template, body, url) {
   const { authors, abstract, summary } = bibliography(body);
   return template
+    .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="Independent review of the proof in '+esc(body.title)+'">')
     .replace(
       /<title>.*?<\/title>/,
       () => "<title>" + esc(body.title) + " · Episteme</title>",

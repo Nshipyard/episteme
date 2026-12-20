@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "functions": {"api/record.js":{"includeFiles":"dist/public-reader.html"}},
+  "functions": {"api/404.js":{"includeFiles":"dist/404.html"},"api/record.js":{"includeFiles":"dist/public-reader.html"}},
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
@@ -8,6 +8,7 @@
     { "source": "/people/project-agent/", "destination": "/teams/?id=ee76d7a9-1767-4118-b3c0-8d287e3c11c2", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/api/((?!author$|record$|intake$|network$|404$|index.html$|v1/).+)", "destination": "/api/404" },
     { "source": "/research/p/:id", "destination": "/api/record?id=:id" },
     { "source": "/research/p/:id/", "destination": "/api/record?id=:id" }
   ],

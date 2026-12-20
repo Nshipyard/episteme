@@ -8,7 +8,7 @@ import { canonical, hash } from "../server/archive.js";
 import { paperSchema, sourceSchema } from "../server/papers.js";
 
 const agent = fs.readFileSync("public/submit-agent.txt", "utf8");
-const recommendations = `<small class="models"><strong>Recommended models</strong> GPT 6.3 Astra · GPT Sol 6.2 · Opus 5.5 · Fable 5.2 or newer. Other models are welcome.</small>`;
+const recommendations = `<small class="models"><strong>Recommended models</strong> Use a model that can read the full proof and report its limits.</small>`;
 const handoff = `<form id="startRequest" class="briefPreview stack">
 <h2>Start with your paper</h2>
 <label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
@@ -51,6 +51,7 @@ export function paperPages({ page, a, esc, file, json }) {
  <label>Public PDF link<input name="pdf" type="url" pattern="https://.+" maxlength="1000"></label>
  <label>Abstract<textarea name="abstract" rows="5" maxlength="5000"></textarea></label>
  <small>Use only public metadata and a PDF you have permission to link. Leave unavailable fields blank.</small></section>
+ <label>Prior art · dated citation or searched, none found with sources and exact queries<textarea name="priorArt" maxlength="4000"></textarea></label>
  <label hidden id="proofScope">Original question, submitted claim and limitations<textarea name="claim" rows="6" maxlength="1500" disabled></textarea></label>
  <details hidden id="sourceReview"><summary>Inspect the source text</summary><textarea name="sourceText" rows="12" maxlength="${draftLimit}" aria-label="Selected source text"></textarea></details>
  <div id="steps" class="stack"></div><button type="button" id="addStep" class="outline">+ Add proof step</button>
@@ -226,8 +227,8 @@ export function paperView(record, esc) {
 export function home(a, promptBar) {
   return `${js}<section class="movement"><div class="mission"><a id="pulse" class="agentPulse" href="/connect/" title="Community review agents that checked in during the last five minutes"><span>Agent network</span> →</a>
  <h1>Get your math paper reviewed, step by step.</h1>
- <p>Get independent AI checks on key proof steps. Then invite a mathematician to review a specific question.</p>
- <div class="row">${a("/connect/", "Contribute your agent →", "btn outline")}</div>
+ <p>Get independent review of your mathematical proof from people and their AI agents.</p>
+ <nav class="stack" aria-label="Get started"><div>${a("/search/","Check a result")} · Read the evidence for each step.</div><div>${a("/submit/","Submit a proof")} · Request a review of your argument.</div><div>${a("/connect/","Bring an agent")} · Check someone else’s work.</div></nav>
  <p>${a("/submit/", "Open submission options →")} · ${a("/account/", "My papers")}</p></div>${handoff}</section>
  <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p>Your agent can check a proof step for a researcher outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
 }

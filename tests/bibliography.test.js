@@ -6,8 +6,8 @@ import { briefs } from "../data/briefs.js";
 test("bylines bind to exact editions and validate ORCID", () => {
   assert.equal(bibliography(briefs.spectral).authors[0].name, "Nshipyard");
   assert.equal(
-    bibliography(briefs.riemann).authors[0].name,
-    "Unnamed OpenAI model",
+    bibliography(briefs.riemann).authors.length,
+    0,
   );
   assert.throws(() => people("A | B | 0000-0002-1825-0098"));
   assert.equal(people("A | B | 0000-0002-1825-0097; C").length, 2);

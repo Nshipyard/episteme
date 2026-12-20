@@ -195,7 +195,7 @@ function load(body) {
   )
     throw Error("Provide 1–12 proof steps.");
   metadata = { version: body.version, claim: body.claim };
-  for (const name of ["title", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url"])
+  for (const name of ["title", "priorArt", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url"])
     $("paperForm").elements[name].value = body[name] || "";
   const source = $("paperForm").elements.sourceText;
   const scope = $("paperForm").elements.claim;
@@ -215,7 +215,7 @@ function load(body) {
 }
 function read() {
   const body = {};
-  for (const name of ["title", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url"])
+  for (const name of ["title", "priorArt", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url"])
     body[name] = $("paperForm").elements[name].value.trim();
   for (const key of Object.keys(body)) if (!body[key]) delete body[key];
   if (!$("paperForm").elements.sourceText.disabled)
@@ -271,7 +271,7 @@ async function builder() {
   if (local) {
     $("planNote").textContent =
       "Your agent prepared an author-team first pass. Preview the findings before sharing. Community review slots stay open. Editing the source requires a new run.";
-    for (const name of ["title", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url", "sourceText", "claim"])
+    for (const name of ["title", "priorArt", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url", "sourceText", "claim"])
       form.elements[name].readOnly = true;
     preview ||= saved?.preview;
   }
@@ -523,8 +523,10 @@ async function render(previous) {
     update(button);
     return button;
   };
+
   const ordered = p.steps
     .map((s, i) => ({ ...s, i, ...summarize(s) }))
+    .filter(s => !archive || s.questionRef)
     .sort((a, b) => a.priority - b.priority);
   const unresolved = new Set(),
     resolved = new Set();
@@ -599,7 +601,7 @@ async function render(previous) {
       );
     const totals = el("div", undefined, "reviewTotals");
     const counts = [
-      ["supported", "Supported", (s) => s.result === "supported"],
+      ["supported", "Agent checked · self-reported", (s) => s.result === "supported"],
       [
         "counterexample",
         "Counterexamples",
@@ -607,13 +609,13 @@ async function render(previous) {
       ],
       [
         "open",
-        "Unchecked",
+        "Awaiting review",
         (s) => s.result === "open",
       ],
       [
         "gap",
         "Other findings",
-        (s) => ["gap","uncertain","comment"].includes(s.result),
+        (s) => ["known","gap","uncertain","comment"].includes(s.result),
       ],
     ];
     for (const [kind, name, test] of counts) {
@@ -790,6 +792,7 @@ async function render(previous) {
       ])
     : [];
   root.replaceChildren(head);
+  if (body.priorArt) root.append(el("h2","Prior art"),el("p",body.priorArt));
   if (ordered.length > 1) root.append(start, side);
   if (p.coverage || body.sourceText) {
     const panel = coveragePanel(p, body, ordered, preview);
@@ -810,6 +813,9 @@ async function render(previous) {
   function addResult(box, s) {
     if (preview && !local) return;
     box.append(findingNode(s.result));
+    for (const r of s.publicReports || []) box.append(el("small",[r.kind,r.byline,r.model,r.date].join(" · ")));
+    for (const r of [...(s.recorded||[]), ...s.checks].filter(r=>r.result))
+      box.append(el("small",["Agent",r.group||r.github_login,r.result.model,r.received || "Date unrecorded"].filter(Boolean).join(" · ")));
     if (local && s.project?.length && !s.communityCount)
       box.append(el("small", "Author only"));
     if (!archive && !preview && !s.archiveOnly && box.classList.contains("stepStatus"))
@@ -1011,7 +1017,7 @@ async function render(previous) {
         review.append(
           el(
             "small",
-            "Receipt " + r.id + " · " + new Date(r.received).toLocaleString(),
+            "Receipt " + r.id + " · " + (Number.isFinite(Date.parse(r.received)) ? new Date(r.received).toLocaleString() : "Date unrecorded"),
           ),
         );
       if (x.note) {
@@ -1051,8 +1057,9 @@ async function render(previous) {
     if (indexed.length > 1) {
       const nav = el("nav", undefined, "bar noPrint stepNav");
       nav.setAttribute("aria-label", "Paper order from step " + (s.i+1));
-      if (s.i) nav.append(link(anchor("step-" + (s.i-1)), "← Previous step"));
-      if (s.i+1 < indexed.length) nav.append(link(anchor("step-" + (s.i+1)), "Next step →"));
+      const pos=indexed.findIndex(x=>x.i===s.i);
+      if (pos>0) nav.append(link(anchor("step-" + indexed[pos-1].i), "← Previous step"));
+      if (pos+1 < indexed.length) nav.append(link(anchor("step-" + indexed[pos+1].i), "Next step →"));
       section.append(nav);
     }
     content.append(section);

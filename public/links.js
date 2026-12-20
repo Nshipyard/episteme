@@ -132,7 +132,7 @@ if ($("linkView")) {
           "method",
           "evidence",
           "limitations",
-          "citation",
+          "citation","priorArt","witness","artifact",
           "kind",
           "model",
           "assistance",
@@ -145,7 +145,7 @@ if ($("linkView")) {
     if (report) {
       const a = el("a", "Read the original question →");
       a.href = "/tasks/" + encodeURIComponent(p.task) + "/";
-      view.append(findingNode(finding([p.outcome])), a);
+      view.append(findingNode(p.kind!=="agent" && finding([p.outcome])==="supported" ? "human" : finding([p.outcome])), a);
     }
     for (const key of entries) {
       if (p[key])

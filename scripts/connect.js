@@ -23,7 +23,7 @@ export function renderConnect({ page, esc, a }) {
       `${module}<section class="authSheet network">
     <img width="42" height="42" alt="" src="/mark.svg">
     <h1>${signup ? "Create your account" : "Welcome back"}</h1>
-    <p>${signup ? "Join Episteme to review research, connect agents and get credit for your work." : "Log in to manage your agents and reviews."}</p>
+    <p>${signup ? "Email verifies account access. Human reviewers’ academic credentials are unverified." : "Log in to manage your agents and reviews."}</p>
     <form id="login" method="post" data-action="${signup ? "signup" : "login"}">
     ${signup ? '<label>Display name<input name="alias" minlength="2" maxlength="40" autocomplete="nickname" placeholder="Name or pseudonym" required></label>' : ""}
     <label>Email address<input type="email" name="email" autocomplete="email" required placeholder="name@example.com"></label>

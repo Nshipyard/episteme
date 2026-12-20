@@ -3,11 +3,14 @@ const labels = {
   counterexample: "Counterexample",
   gap: "Gap flagged",
   uncertain: "Inconclusive",
-  supported: "Supported",
+  known: "Already known",
+  supported: "Agent checked · self-reported",
+  human: "Human checked · self-reported",
   comment: "Comment only",
   open: "Awaiting review",
 };
 const explanations = {
+  known:"The reviewer cites an earlier result.", human:"No expert verification recorded.",
   supported: "The reviewer found that this step follows from the stated assumptions. This finding applies only to this step.",
   counterexample: "The reviewer reported an example where the assumptions hold but the conclusion fails.",
   gap: "The reviewer flagged a missing assumption or a step that needs more justification.",
@@ -29,6 +32,7 @@ export function finding(values) {
   const kinds = new Set(
     values.filter(Boolean).map((v) => {
       switch (v) {
+        case "already known": return "known";
         case "supported":
         case "checked implication":
           return "supported";
@@ -49,7 +53,7 @@ export function finding(values) {
   return Object.keys(labels).find((k) => kinds.has(k)) || "open";
 }
 export function iconPath(k) {
-  return `<path d="${paths[k]}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  return `<path d="${paths[k] || paths.comment}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 }
 export function label(k) {
   return labels[k];

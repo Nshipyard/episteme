@@ -32,7 +32,7 @@ export function bibliography(b) {
     spectral,
     pdf,
     authors: people(
-      spectral ? "Nshipyard" : model ? "Unnamed OpenAI model" : b.authors,
+      spectral ? "Nshipyard" : model ? "" : b.authors,
     ),
     date: spectral ? "2026-12-17" : b.publicationDate,
     abstract:

@@ -1,3 +1,4 @@
+import {datedCitation} from "./protocol.js";
 import { bibliography,authorPath } from "./bibliography.js";
 import { wireShare } from "./links.js";
 import { validate, template } from "./protocol.js";
@@ -355,12 +356,21 @@ if ($("task")) {
   if (form) {
     store(form, b.id + ":reply");
     const syncDisclosures = () => {
+      const outcome=form.elements.outcome.value;
+      for(const [name,active] of Object.entries({witness:outcome==="counterexample",artifact:["checked implication","reproduction"].includes(outcome)})){
+        const input=form.elements[name];
+        input.disabled=input.hidden=input.previousElementSibling.hidden=!active;
+        input.required=active;
+      }
+      form.elements.priorArt.required=outcome==="already known";
+      form.elements.artifact.type="url";
       form.elements.method.required = form.elements.kind.value !== "human";
       $("disclosures").open =
         form.elements.kind.value !== "human" ||
         form.elements.exposure.value === "prior results seen";
     };
     syncDisclosures();
+    form.elements.outcome.addEventListener("change",syncDisclosures);
     form.elements.kind.addEventListener("change", syncDisclosures);
     async function previewMath() {
       const out = $("mathPreview");
@@ -378,6 +388,7 @@ if ($("task")) {
     );
     previewMath();
     function invalidate() {
+      form.querySelectorAll(".fieldError").forEach(n=>n.remove());
       $("saveReport").hidden = true;
       current = null;
       $("feedback").textContent = "";
@@ -396,14 +407,25 @@ if ($("task")) {
     }
     reveal();
     window.addEventListener("hashchange", reveal);
-    $("recorded-evidence").ontoggle = () => {
-      if ($("recorded-evidence").open) {
-        form.elements.exposure.value = "prior results seen";
-        form.dispatchEvent(new Event("input"));
-      }
-    };
     form.onsubmit = (e) => {
       e.preventDefault();
+      invalidate();
+      let first;
+      for (const input of form.elements) {
+        if (input.disabled || !input.name) continue;
+        const msg = input.required && !input.value.trim() ? "This field is required." :
+          input.name==="artifact" && !/^https:\/\//.test(input.value) ? "Enter an HTTPS link." :
+          input.name==="priorArt" && input.required && !datedCitation(input.value) ? "Give the publication and year." : input.validationMessage;
+        if(!msg) continue;
+        const error=document.createElement("small");
+        error.className="fieldError";
+        error.role="alert";
+        error.textContent=msg;
+        input.after(error);
+        if(input.closest("details#disclosures")) $("disclosures").open=true;
+        first ||= input;
+      }
+      if(first) return first.focus();
       const r = {
         ...template(b),
         ...Object.fromEntries(

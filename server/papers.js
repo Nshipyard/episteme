@@ -59,7 +59,7 @@ export const sourceSchema = record({
 // Optional for drafts and published records created before bylines.
 for (const schema of [paperSchema, sourceSchema])
   Object.assign(schema.properties, {
-    authors:str(2000), abstract:str(5000), pdf:str(1000),
+    priorArt:str(4000), authors:str(2000), abstract:str(5000), pdf:str(1000),
     publicationDate:{...str(10),pattern:"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
     previous:{...str(36),pattern:"^[a-f0-9-]{36}$"},
   });
@@ -479,6 +479,7 @@ export async function paperTasks(a, many, coverage = false, publicId = null) {
         version: p.body.version,
         url: p.body.url,
         claim: p.body.claim,
+        ...(p.body.priorArt ? {priorArt:p.body.priorArt}:{}),
         ...step,
         ...(p.board?.local ? { sourceText: p.body.sourceText } : {}),
         manifest: p.fingerprint,

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+case "${1:-doctor}" in
+doctor) node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'; pg_isready -h /tmp ;;
+launch) npm ci && npm run build ;;
+drive)
+  db="episteme_check_$$_$(date +%s)"
+  createdb -h /tmp "$db"
+  trap 'dropdb -h /tmp "$db"' EXIT
+  npm run build
+  TEST_DATABASE_URL="postgresql://$(whoami)@localhost/$db?host=/tmp" npm test ;;
+evidence) git diff --check; node --test tests/findings.test.js ;;
+cleanup) echo "drive drops its own disposable database on exit" ;;
+*) exit 2 ;;
+esac

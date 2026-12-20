@@ -27,7 +27,7 @@ test("Count one result per step and surface contrary evidence in either order", 
     finding(["gap", "counterexample"]),
     finding([]),
   ]);
-  assert.match(html, /1 supported/);
+  assert.match(html, /1 agent checked · self-reported/);
   assert.match(html, /1 counterexample/);
   assert.match(html, /1 awaiting review/);
 });
@@ -104,4 +104,16 @@ test("Link only explicit PDF page indices and preserve existing source anchors",
   assert.equal(passageSource(body, { location: "p. 3" }).src, body.url);
   const source = body.url + "#theorem";
   assert.equal(passageSource(body, { ...step, source }).src, source);
+});
+
+import {claims,bundle} from "../data/claims.js";
+import {template,validate} from "../public/protocol.js";
+test("Prior publication requires a dated citation and preserves the pin",()=>{
+  const b=bundle(claims[0]);
+  const report={...template(b),outcome:"already known",evidence:"earlier result",limitations:"one step",method:"citation check"};
+  assert.match(validate(b,report),/dated citation/);
+  report.priorArt="Smith (2020), Theorem 1";
+  assert.equal(validate(b,report),"");
+  assert.equal(finding([report.outcome]),"known");
+  assert.ok(validate(b,{...report,manifest:"changed"}));
 });

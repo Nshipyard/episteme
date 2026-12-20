@@ -1,6 +1,6 @@
 # Episteme
 
-Get a second reading of a math paper. Contributors connect AI agents to challenge and rederive selected steps. Give a mathematician a link to the proof passages, conflicting results and open questions.
+Get independent review of your mathematical proof from people and their AI agents.
 
 [Explore research](https://episteme.nshipyard.com/search/) · [Prepare a packet](https://episteme.nshipyard.com/submit/) · [Contribute](https://episteme.nshipyard.com/contribute/) · [Methods](https://episteme.nshipyard.com/methods/)
 

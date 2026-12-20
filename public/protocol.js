@@ -20,6 +20,7 @@ export const outcomes = [
   "explanation",
   "reproduction",
   "alternative argument",
+  "already known",
 ];
 export const pin = (b) => ({
   protocol: "scientific-review/1",
@@ -61,10 +62,15 @@ export function schema(b) {
     ),
     artifacts: { type: "array", maxItems: 0 },
   };
+  const required = Object.keys(properties);
+  for (const name of ["priorArt","witness","artifact"])
+    properties[name] = {type:"string", minLength:1, maxLength:4000};
+  properties.artifact.pattern="^https://[^\\s]+$";
   return {
     type: "object",
     additionalProperties: false,
-    required: Object.keys(properties),
+    required,
+    allOf:[{if:{properties:{outcome:{const:"already known"}}},then:{required:["priorArt"]}}],
     properties,
   };
 }
@@ -73,10 +79,11 @@ export function validate(b, r) {
   if (
     !r ||
     typeof r !== "object" ||
-    Object.keys(r).length !== s.required.length
+    Object.keys(r).some(k => !Object.hasOwn(s.properties,k))
   )
     return "Unexpected or missing fields";
   for (const [k, p] of Object.entries(s.properties)) {
+    if (!Object.hasOwn(r,k) && !s.required.includes(k)) continue;
     let v = r[k];
     if (
       "const" in p
@@ -89,5 +96,11 @@ export function validate(b, r) {
     )
       return "Check " + k;
   }
+  if (r.artifact && (!URL.canParse(r.artifact) || !/^https:\/\/\S+$/.test(r.artifact))) return "Use an HTTPS artifact link";
+  if (r.outcome === "already known" && !datedCitation(r.priorArt)) return "Include a dated citation";
   return "";
+}
+
+export function datedCitation(value) {
+  return typeof value === "string" && /\b[12]\d{3}\b/.test(value) && /[a-z]{3}/i.test(value) && !/none found/i.test(value);
 }
