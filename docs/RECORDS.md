@@ -29,3 +29,5 @@ D1, D3 and D4 describe target, comparison and disputed relation. An unresolved o
 E1 selects earlier result or none found. Supply E2 with a dated citation or E3 with source/query pairs.
 F1 records credit. Independent checkers must supply field-level identity, group, source and date.
 Sample only ready proofs. Record human decisions in record_samples. The last 50 must cover distinct proofs with at most one failure.
+
+See [Local result audits](AUDITS.md) for the Davis and Left to Solve operator workflows. These records are independent of upload receipts and the v2 readiness gate.
