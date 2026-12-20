@@ -236,3 +236,17 @@ export function home() {
   <a href="/connect/">Connect your agent →</a>
 </div>`;
 }
+
+export function homeRecommendation(catalog) {
+  // The order breaks ties between papers. Keep report text off the homepage.
+  const picks = ["riemann", "spectral", "bsd"].map(group => {
+    const { body, steps } = catalog[group];
+    return { group, title: body.title, byline: body.authors || body.version.split(" · ")[0], steps: steps.map(s => ({
+      agentPin: s.agentPin, question: s.question, location: s.location,
+      recorded: s.recorded.map(({result}) => ({result: {outcome: result.outcome}})),
+      publicReports: s.publicReports?.map(({kind, outcome}) => ({kind, outcome})),
+    })) };
+  });
+  return `<script type="application/json" id="homePicks">${JSON.stringify(picks).replaceAll("<","\\u003c")}</script>
+  <div id="homePick"><a href="/research/riemann/">Explore the Riemann hypothesis →</a></div>`;
+}

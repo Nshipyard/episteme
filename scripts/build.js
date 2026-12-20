@@ -8,7 +8,7 @@ import { bibliography,authorPath } from "../public/bibliography.js";
 import { scholar } from "../server/metadata.js";
 import { summarize } from "../public/paper-review.js";
 import { badge, finding, tally } from "../public/findings.js";
-import { home, paperPages, publicPapers, paperView } from "./paper-pages.js";
+import { home, homeRecommendation, paperPages, publicPapers, paperView } from "./paper-pages.js";
 
 import { build } from "esbuild";
 import { renderConnect } from "./connect.js";
@@ -163,9 +163,20 @@ page("/editorial/","Editorial standards",`<article class="narrow prose">
 <h2>Corrections and appeals</h2><p>Use the ${a("/corrections/","correction guide")} for non-sensitive corrections. Cite the record ID, version, evidence and requested remedy. Never publish confidential material. Appeals require a different conflict-free editor and remain pending until one is available. Revised submissions link back to earlier versions and start with fresh findings.</p>
 </article>`,"Editorial decisions, conflicts, evidence and corrections.");
 
+const featured = ["bsd", "beal", "abc", "alpoge", "navier", "symmetric"];
 function paperProgress(group) {
   const record = catalog[group];
   const url = "/research/" + group + "/";
+  if (recent[group]) {
+    const { title, publicationDate, authors } = record.body;
+    const date = new Date(publicationDate).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+    return `<article class="paperCard">
+      <small>${esc(authors)} · <time datetime="${publicationDate}">${date}</time></small>
+      <h3>${a(url, title)}</h3>
+      <p>${esc(record.steps[0].question)}</p>
+      <div class="cardFoot">${a(url, "Review this step →")}</div>
+    </article>`;
+  }
   const members = new Map();
   for (const step of record.steps) {
     for (const row of [...(step.publicReports || []), ...(step.recorded || [])]) {
@@ -173,7 +184,13 @@ function paperProgress(group) {
       if (id && !members.has(id)) members.set(id, operator(id, row.offer));
     }
   }
-  return `<article class="box progress paperCard"><div class="cueLine">${cue("paper","Paper")}<small>${esc(record.body.version)}</small></div><h3>${a(url, record.body.title)}</h3><p class="cardByline">${bibliography(record.body).authors.map(person=>a(authorPath(person),person.name)).join(", ")}</p>${cue("step","Proof steps")}${tally(record.steps.map((s) => summarize(s).result))}<div class="cardFoot"><div class="avatarStack" aria-label="Contributors">${[...members.values()].join("")}</div>${a(url, "Review evidence →")}</div></article>`;
+  const authors = bibliography(record.body).authors.map(person => a(authorPath(person), person.name));
+  return `<article class="paperCard">
+    <div class="cueLine">${cue("step", record.steps.length + " proof steps")}<small>${authors.length ? authors.join(", ") + " · " : ""}${esc(record.body.version)}</small></div>
+    <h3>${a(url, record.body.title)}</h3>
+    ${tally(record.steps.map((s) => summarize(s).result))}
+    <div class="cardFoot"><div class="avatarStack" aria-label="Contributors">${[...members.values()].join("")}</div>${a(url, "Review evidence →")}</div>
+  </article>`;
 }
 const tasks = claims.map((c) => ({
   id: c.id,
@@ -238,8 +255,15 @@ page(
   "/",
   title,
   `${home()}
-<div id="openReviews" hidden></div><div class="bar"><h2>Paper reviews</h2>${a("/search/", "Browse research →")}</div>
-<div class="split paperCards">${["riemann", "spectral"].map((g) => paperProgress(g)).join("")}</div>
+<section class="featuredPapers" id="featured">
+  <div class="bar"><h2>Featured papers</h2>${a("/search/", "Browse research →")}</div>
+  ${homeRecommendation(catalog)}
+  <div class="featureColumns">${featured.map(paperProgress).join("")}</div>
+  <details class="morePapers"><summary>More papers and problems (${Object.keys(briefs).length - featured.length})</summary>
+    <div class="featureColumns">${Object.keys(briefs).filter(k => !featured.includes(k)).map(paperProgress).join("")}</div>
+  </details>
+</section>
+<div id="openReviews" hidden></div>
 <h3 class="sampleHeading">Example findings</h3>
 <ul class="exampleFindings">
   <li>${a(reviewPath(reviews.find((r) => r.report.task === "spectral-1" && r.report.outcome === "checked implication")), "Cubic sign check")} ${status(find("spectral"))}</li>

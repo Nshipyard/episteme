@@ -67,6 +67,7 @@ export function recommendReview(available) {
     Number(b.mixed) - Number(a.mixed) ||
     Number(b.result === "open") - Number(a.result === "open") ||
     a.occupiedSlots - b.occupiedSlots ||
+    (a.paperOrder ?? 0) - (b.paperOrder ?? 0) ||
     a.i - b.i
   );
   if (!step) return;
