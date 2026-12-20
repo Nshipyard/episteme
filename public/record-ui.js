@@ -42,7 +42,26 @@ export function recordHeader({
     );
     head.append(block);
   }
-  if (!isPublic || preview) return;
+  if (preview) return;
+  if (!isPublic) {
+    const checks = el("details");
+    checks.append(el("summary", "Review quality checks · appointed editors"));
+    checks.addEventListener(
+      "toggle",
+      async () => {
+        if (!checks.open) return;
+        const me = await api("me").catch(() => null);
+        if (me?.editor) qualityForms(checks, p, el, api);
+        else
+          checks.append(
+            el("p", "Sign in as an appointed editor to check a review."),
+          );
+      },
+      { once: true },
+    );
+    head.append(checks);
+    return;
+  }
   const id = p.publicId || p.group;
   controls.append(
     copyButton(
@@ -82,7 +101,7 @@ export function recordHeader({
     p.steps.some(
       (s) =>
         [...(s.checks || []), ...(s.recorded || []), ...(s.project || [])].some(
-          (r) => r.result,
+          (r) => r.result && r.role !== "human",
         ) || s.followup?.result,
     ) || reports.some((r) => r.kind === "agent");
   const status = el("details", undefined, "paperScope");
@@ -173,7 +192,59 @@ export function recordHeader({
         }
       };
       status.append(form);
+      qualityForms(status, p, el, api);
     },
     { once: true },
   );
+}
+
+function qualityForms(status, p, el, api) {
+  for (const [i, step] of p.steps.entries()) {
+    for (const review of [...step.checks, step.followup].filter(
+      (r) => r?.result && r.id && r.digest,
+    )) {
+      const audit = el("form", undefined, "stack");
+      const notes = el("textarea"),
+        verdict = el("select"),
+        result = el("output");
+      verdict.add(new Option("Choose quality decision", ""));
+      verdict.add(new Option("Pass · award one credit", "pass"));
+      verdict.add(new Option("Fail · no credit", "fail"));
+      verdict.required = true;
+      notes.placeholder = "Explain your independent check to the reviewer";
+      notes.minLength = 12;
+      notes.maxLength = 500;
+      notes.required = true;
+      audit.append(
+        el(
+          "strong",
+          "Step " + (i + 1) + " · " + review.role + " · " + review.result.model,
+        ),
+        el("p", review.result.reasoning),
+        el(
+          "small",
+          "Check the pin, reasoning, evidence, limits and conflicts. Decisions are final.",
+        ),
+        verdict,
+        notes,
+        el("button", "Record quality decision"),
+        result,
+      );
+      audit.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const saved = await api("spotCheck", {
+            id: review.id,
+            digest: review.digest,
+            pass: verdict.value === "pass",
+            reason: notes.value,
+          });
+          audit.replaceChildren(el("p", "Recorded · " + saved.event));
+        } catch (error) {
+          result.textContent = error.message;
+        }
+      };
+      status.append(audit);
+    }
+  }
 }

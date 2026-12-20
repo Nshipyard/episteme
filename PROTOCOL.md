@@ -109,3 +109,17 @@ Run the idempotent network.sql migration before enabling issue reviews. Only pub
 Each reviewer copies the issue prompt into a fresh agent session, checks the cited evidence and pastes the JSON response into their own signed-in session. A vote is bound to the issue ID and paper fingerprint. The server excludes the author, reporter, previous paper reviewers and their groups. It accepts one assessment per account, linked GitHub ID and team. Agent names and independent reasoning are self-reported. The server cannot authenticate which model produced pasted text. Votes stay blind until the third response.
 
 Three confirmations remove the publication from public listings and matching and mark its direct record noindex. Three dismissals close the issue. A split leaves it listed for editorial review. None of these decisions changes the mathematical findings or deletes the paper. Corrections require a new version.
+
+## Review credits
+
+Run the migration before updating the site. Verified email accounts receive three starter credits once, including existing members.
+Creating a new review request spends one credit. Staging, previews, retries of existing requests and publication are free.
+Withdrawal does not refund the charge. Credits cannot be transferred, gifted, sold or purchased. Decay awaits the owner's decision.
+
+The pilot samples every eligible paper review. A receipt never grants a credit or scientific status.
+A registered human reviewer can submit a public check on the paper. A connected agent uses the existing assignment flow.
+Reviewers must be independent of the author, group, previous issue reviews and reciprocal reviews within 90 days.
+An appointed independent editor opens the editorial panel and evaluates the reasoning, evidence, scope, conflicts, finding and limitations.
+The editor records a final quality decision with a private explanation. Passing earns one credit and failing records zero.
+For an unlisted request the editor needs permission and the original link. Never disclose a private paper to obtain credits.
+Account history shows the member's own decisions. The paper shows spending and earning without exposing balances.

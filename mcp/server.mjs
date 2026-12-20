@@ -122,7 +122,7 @@ export function createServer(call = post) {
   );
   tool(
     "submit_paper",
-    "Submit a user-authorized public paper for unlisted review. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Supply sourceText for PDFs or non-GitHub files. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
+    "Submit a user-authorized public paper for unlisted review at a cost of one review credit. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Supply sourceText for PDFs or non-GitHub files. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
     {
       consent: z
         .literal(true)

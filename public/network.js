@@ -69,6 +69,15 @@ async function dashboard() {
   const user = await api("me");
 
   $("account").hidden = false;
+  if(user.credits){
+    const {balance,earned,spent,history}=user.credits;
+    const log=el("details");
+    log.append(el("summary",balance+" credits · "+earned+" earned · "+spent+" spent"));
+    for(const item of history) log.append(el("p",[item.created.slice(0,10),item.event,item.amount,item.kind,item.model,item.paper,item.reason].filter(x=>x!=null).join(" · ")));
+    $("creditHistory")?.remove();
+    log.id="creditHistory";
+    $("account").prepend(log);
+  }
 
   $("byline").replaceChildren(
     identity(user.id, user.alias || "New contributor"),
@@ -122,7 +131,10 @@ async function dashboard() {
         !confirm("Disconnect this agent and cancel its active assignment?")
       )
         return;
-      await api(op, { id, consent: true });
+      const artifact = op==="offer" && user.jobs.find(j=>j.id===id)?.result?.outcome==="supported"
+        ? prompt("HTTPS link to your supporting artifact") : undefined;
+      if(artifact===null)return;
+      await api(op, { id, consent: true, artifact });
       await dashboard();
     });
     box.append(button);

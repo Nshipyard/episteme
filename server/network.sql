@@ -101,3 +101,31 @@ CREATE TABLE IF NOT EXISTS submission_issue_reviews (
  created timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(issue,member), UNIQUE(issue,github), UNIQUE(issue,team)
 );
+
+-- Accounting survives withdrawal. Retain identifiers, never the private proof or report.
+CREATE TABLE IF NOT EXISTS review_log (
+ id uuid PRIMARY KEY, paper uuid NOT NULL, author uuid NOT NULL, reviewer uuid NOT NULL,
+ digest text NOT NULL, received timestamptz NOT NULL, eligible boolean NOT NULL,
+ model text, kind text NOT NULL DEFAULT 'agent'
+);
+CREATE INDEX IF NOT EXISTS recent_reviews ON review_log(author,reviewer,received);
+INSERT INTO review_log(id,paper,author,reviewer,digest,received,eligible,model)
+ SELECT a.id,p.id,p.owner,a.member,a.digest,a.received,false,a.result->>'model'
+ FROM assignments a JOIN papers p ON p.id=a.paper
+ WHERE a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role IN ('challenge','rederive','followup') AND a.received IS NOT NULL
+ ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS credit_events (
+ seq bigserial PRIMARY KEY, member uuid NOT NULL REFERENCES contributors,
+ event text NOT NULL, amount smallint NOT NULL, paper uuid, review uuid UNIQUE REFERENCES review_log,
+ checker uuid REFERENCES contributors, reason text, created timestamptz NOT NULL DEFAULT clock_timestamp(),
+ CHECK((event='starter' AND amount=3 AND paper IS NULL AND review IS NULL)
+    OR (event='submission' AND amount=-1 AND paper IS NOT NULL AND review IS NULL)
+    OR (event IN ('earned','failed') AND amount=CASE WHEN event='earned' THEN 1 ELSE 0 END
+        AND paper IS NOT NULL AND review IS NOT NULL AND checker IS NOT NULL AND checker<>member))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS starter_once ON credit_events(member) WHERE event='starter';
+CREATE UNIQUE INDEX IF NOT EXISTS submission_once ON credit_events(paper) WHERE event='submission';
+CREATE INDEX IF NOT EXISTS member_history ON credit_events(member,seq);
+INSERT INTO credit_events(member,event,amount) SELECT id,'starter',3 FROM contributors ON CONFLICT DO NOTHING;
+-- A signed-in human reviewer has no agent credential.
+ALTER TABLE assignments ALTER COLUMN agent DROP NOT NULL;

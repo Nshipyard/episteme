@@ -192,10 +192,40 @@ test(
     await assert.rejects(run("readPaper", {}, note), { status: 404 });
     await assert.rejects(submit(a, job), { status: 409 });
     assert.equal((await run("next", a)).status, "limit");
+    const balance=async account=>(await run("me",account)).credits;
+    assert.equal((await balance(owner)).balance,0);
+    await assert.rejects(run("requestPaper",owner,req),{status:409});
+    const writer=await user("Writer"), auditor=await user("Auditor");
+    await pair(writer,"Writer");
+    await pair(auditor,"Auditor");
+    process.env.EPISTEME_EDITORS=(await run("me",auditor)).github_id;
+    assert.equal((await balance(writer)).balance,3);
+    const paid=[];
+    for(let i=0;i<2;i++){
+      const paper=await run("requestPaper",writer,{...req,team:"Writer",body:{...body,url:"https://example.org/"+i}});
+      paid.push(paper);
+      assert.equal((await balance(writer)).balance,2-i);
+      await run("publishPaper",writer,{id:paper.id,consent:true});
+      paper.fingerprint=(await run("readPaper",{},{publicId:paper.id})).fingerprint;
+      const review={id:paper.id,digest:paper.fingerprint,step:0,consent:true,result:{method:"Inspection",reasoning:"Check the endpoint",limits:"One step",outcome:"gap"}};
+      await assert.rejects(run("humanReview",writer,review),{status:403});
+      const colleague=await user("ColleagueTest"+i);
+      await pair(colleague,"ColleagueTest"+i,"Writer");
+      await assert.rejects(run("humanReview",colleague,review),{status:403});
+      for(const outcome of ["supported","counterexample","already known"])
+        await assert.rejects(run("humanReview",owner,{...review,result:{...review.result,outcome}}),{status:422});
+      const receipt=await run("humanReview",owner,review);
+      const quality={id:receipt.id,digest:paper.fingerprint,pass:true,reason:"The boundary check covers this step."};
+      await assert.rejects(run("spotCheck",owner,quality),{status:403});
+      await run("spotCheck",auditor,quality);
+      await assert.rejects(run("spotCheck",auditor,quality),{status:409});
+      assert.equal((await balance(owner)).earned,i+1);
+    }
+    delete process.env.EPISTEME_EDITORS;
     const fresh = await run("requestPaper",owner,req);
     const pub = {id:fresh.id, consent:true};
     const lookup = {publicId:fresh.id};
-    assert.deepEqual((await run("publicPapers")).papers,[]);
+    assert.equal((await run("publicPapers")).papers.length,2);
     await assert.rejects(run("readPaper",{},lookup),{status:404});
     await assert.rejects(run("publishPaper",owner,{id:fresh.id}),{status:422});
     await assert.rejects(run("publishPaper",first,pub),{status:404});
@@ -206,6 +236,7 @@ test(
     assert.equal((await run("publicPapers")).papers[0].publicId,fresh.id);
     assert.ok(!JSON.stringify(await run("publicPapers")).includes(fresh.reader));
     await assert.rejects(run("withdrawPaper",owner,pub),{status:404});
+    await assert.rejects(run("humanReview",writer,{id:fresh.id,digest:fresh.fingerprint,consent:true,step:0,result}),{status:403});
     const external = await user("External");
     const {id: reviewer} = await run("save", external, {alias:"External", listed:true, team_name:"Test Lab"});
     const eligible = await pair(external,"External");
@@ -235,6 +266,16 @@ test(
     process.env.EPISTEME_EDITORS=[(await run("me",editor)).github_id,(await run("me",external)).github_id].join(",");
     await assert.rejects(run("editorialDecision",external,decision),{status:403});
     await run("editorialDecision",editor,decision);
+    await run("spotCheck",editor,{id:item.id,digest:item.digest,pass:true,reason:"Structured reasoning on the pinned scope."});
+    assert.equal((await balance(external)).balance,4);
+    assert.equal((await balance(external)).history[0].model,"fixture");
+    assert.equal((await balance(owner)).spent,5);
+    const failed=await user("FailedReview");
+    await pair(failed,"FailedReview");
+    const rejected=await run("humanReview",failed,{id:fresh.id,digest:(await run("readPaper",{},lookup)).fingerprint,step:0,consent:true,result});
+    await run("spotCheck",editor,{id:rejected.id,digest:(await run("readPaper",{},lookup)).fingerprint,pass:false,reason:"Missing justification for the endpoint."});
+    assert.equal((await balance(failed)).balance,3);
+    assert.equal((await balance(failed)).history[0].event,"failed");
     const reviewed=await run("readPaper",{},lookup);
     assert.equal(reviewed.editorial[0].decision,"listed");
     assert.equal(reviewed.steps[0].checks[0].result.outcome,"gap");

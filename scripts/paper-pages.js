@@ -51,16 +51,16 @@ export function paperPages({ page, a, esc, file, json }) {
  <label>Public PDF link<input name="pdf" type="url" pattern="https://.+" maxlength="1000"></label>
  <label>Abstract<textarea name="abstract" rows="5" maxlength="5000"></textarea></label>
  <small>Use only public metadata and a PDF you have permission to link. Leave unavailable fields blank.</small></section>
- <label>Prior art · dated citation or searched, none found with sources and exact queries<textarea name="priorArt" maxlength="4000"></textarea></label>
+ <label>Prior art · dated citation or searched, none found followed by one source | exact query per line<textarea name="priorArt" maxlength="4000"></textarea></label>
  <label hidden id="proofScope">Original question, submitted claim and limitations<textarea name="claim" rows="6" maxlength="1500" disabled></textarea></label>
  <details hidden id="sourceReview"><summary>Inspect the source text</summary><textarea name="sourceText" rows="12" maxlength="${draftLimit}" aria-label="Selected source text"></textarea></details>
  <div id="steps" class="stack"></div><button type="button" id="addStep" class="outline">+ Add proof step</button>
  <section class="box stack"><h2>Request outside review</h2>
  <p><span id="planNote">Reviewers will check only the steps you list.</span></p>
  <button type="button" class="outline" id="previewBottom">Preview as mathematician →</button><div id="authLinks" class="row">${a("/signup/?next=submit", "Sign up to submit", "btn")}${a("/login/?next=submit", "Log in")}</div>
- <div id="approve" hidden><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>Working alone? Use your account name. This group is fixed after setup. Members of your group cannot provide outside checks.</small>
+ <div id="approve" hidden><p id="creditBalance">One new request costs 1 credit.</p><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>Working alone? Use your account name. This group is fixed after setup. Members of your group cannot provide outside checks.</small>
  <p><label><input id="permission" type="checkbox"> I have permission to share these public excerpts with other operators and their AI providers. Anyone with the review link can read the excerpts, agent reports and follow-ups for 30 days.</label></p>
- <button id="sendPaper">Request review →</button></div></section></form><p id="paperMessage" role="status"></p></div>`,
+ <button id="sendPaper">Request review · 1 credit →</button></div></section></form><p id="paperMessage" role="status"></p></div>`,
     undefined,
     false,
   );
@@ -187,6 +187,9 @@ export function publicPapers(reports) {
       for (const check of step.recorded || []) {
         check.id = hash(canonical([key, i, check]));
         check.profile_id = reviewOwner(check);
+        // Both historical trial files entered the repository on 18 December.
+        // Preserve the original ID, and distinguish recording from execution.
+        check.recordedDate = "2026-12-18";
       }
     }
     papers[key] = dataset;

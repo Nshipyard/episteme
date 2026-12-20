@@ -1,3 +1,5 @@
+import {validPriorArt} from "../public/protocol.js";
+import {debit} from "./credits.js";
 import { erdosRecord } from "../public/erdos.js";
 import { issueStatus } from "./submission-issues.js";
 import { people } from "../public/bibliography.js";
@@ -75,6 +77,7 @@ function verify(body) {
     422,
     "Include the source passage (at least 80 characters) or complete each step. Source drafts allow 1 MiB of JSON and manual steps allow 48 KB.",
   );
+  fail(!body.priorArt||validPriorArt(body.priorArt),422,"Prior art requires a dated citation or searched, none found followed by source | exact query on each line.");
   const proof = erdosRecord(body.url);
   if (proof && body.sourceText && hash(body.sourceText) === proof.digest) {
     fail(body.version === proof.version && body.authors === proof.credit &&
@@ -150,7 +153,7 @@ export async function paperOp(b, one, many, ip) {
       jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
       (SELECT count(*)::int FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive') AND task NOT LIKE '%/project/%') checks
       ,ARRAY(SELECT jsonb_path_query_array(pair,'$[*].result.outcome') FROM jsonb_array_elements(board->'local') pair) AS local,
-      (SELECT jsonb_agg(jsonb_build_array(split_part(a.task,'/',2),a.result->>'outcome')) FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive','followup')) AS reports
+      (SELECT jsonb_agg(jsonb_build_array(split_part(a.task,'/',2),CASE WHEN a.role='human' AND a.result->>'outcome'='supported' THEN 'human' ELSE a.result->>'outcome' END)) FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive','followup','human')) AS reports
       FROM papers p WHERE published_at IS NOT NULL AND delisted_at IS NULL ORDER BY published_at DESC`);
     return {papers:papers.map(({local,reports,...p})=>({...p,findings:Array.from({length:p.steps},(_,i)=>finding([...(local[i]||[]),...(reports||[]).filter(([step])=>Number(step)===i).map(([,outcome])=>outcome)]))}))};
   }
@@ -242,7 +245,7 @@ export async function paperOp(b, one, many, ip) {
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.team_name END team_name,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_id END github_id,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_login END github_login
- FROM assignments a JOIN contributors c ON c.id=a.member JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
+ FROM assignments a JOIN contributors c ON c.id=a.member LEFT JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
     paper.id,
   );
   const { id, board, ...out } = paper;
@@ -273,6 +276,10 @@ export async function paperOp(b, one, many, ip) {
   }
   return {
     ...out,
+    activity:await many(`SELECT created,event,amount,NULL AS reason FROM credit_events WHERE paper=$1 AND event IN ('earned','submission')
+      UNION ALL SELECT created,'Flagged · '||category,0,reason FROM submission_issues WHERE paper=$1
+      UNION ALL SELECT created,'Issue review · '||verdict,0,r.reason FROM submission_issue_reviews r WHERE issue IN (SELECT id FROM submission_issues WHERE paper=$1)
+      UNION ALL SELECT delisted_at,'Delisted',0,NULL FROM papers WHERE id=$1 AND delisted_at IS NOT NULL ORDER BY created`,id),
     ...(paper.published_at ? {publicId:id, issue:await issueStatus(id,one), editorial:await decisions(id,one,many),
       revisions:await many(`WITH RECURSIVE history AS (
         SELECT id,body->>'previous' parent FROM papers WHERE id=$1
@@ -436,8 +443,7 @@ export async function manage(b, me, one, many, firstPass) {
       "This draft is no longer available.",
     );
   }
-  return withRoute(
-    await one(
+  const created = await one(
       "INSERT INTO papers(owner,team,body,fingerprint,reader,board,author_github) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,reader,expires,fingerprint",
       me.id,
       team,
@@ -446,8 +452,9 @@ export async function manage(b, me, one, many, firstPass) {
       secret(),
       local || (b.body.sourceText ? initialBoard() : null),
       me.github_id || null,
-    ),
-  );
+    );
+  await debit(me.id,created.id,one);
+  return withRoute(created);
 }
 export async function paperTasks(a, many, coverage = false, publicId = null) {
   if (!a.community && !a.project_paper && !publicId) return [];
@@ -459,6 +466,9 @@ export async function paperTasks(a, many, coverage = false, publicId = null) {
       )
     : await many(
         `SELECT p.id,p.body,p.fingerprint,p.board FROM papers p WHERE delisted_at IS NULL AND owner<>$1 AND team<>$2 AND expires>now()
+    AND NOT EXISTS(SELECT 1 FROM submission_issues i WHERE i.paper=p.id AND
+        (i.reporter=$1 OR i.team=$2 OR i.github=$3 OR EXISTS(SELECT 1 FROM submission_issue_reviews v WHERE v.issue=i.id AND (v.member=$1 OR v.team=$2 OR v.github=$3))))
+         AND NOT EXISTS(SELECT 1 FROM review_log r WHERE r.author=$1 AND r.reviewer=p.owner AND r.received>now()-interval '90 days')
          AND (($4::text IS NULL AND published_at IS NULL) OR (published_at IS NOT NULL AND id::text=$4))
          AND NOT EXISTS(SELECT 1 FROM papers other WHERE other.expires>now() AND other.body->>'url'=p.body->>'url' AND (other.owner=$1 OR other.team=$2 OR other.author_github=$3 OR other.owner IN (SELECT id FROM contributors WHERE github_id=$3)))
          AND ($3::bigint IS NULL OR NOT EXISTS (SELECT 1 FROM assignments x WHERE x.paper=p.id AND x.operator_github=$3 AND x.member<>$1))

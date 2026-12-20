@@ -74,6 +74,7 @@ export async function author(pool, b, auth = {}) {
       if (b.op === "status")
         return {
           connected: true,
+          balance:(await one("SELECT sum(amount)::int AS total FROM credit_events WHERE member=$1",me.id)).total,
           expires: me.expires,
           device: hash(auth.token).slice(0, 12),
         };

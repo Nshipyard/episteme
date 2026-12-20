@@ -1,3 +1,4 @@
+import {humanReview,credits,recordReview,spotCheck} from "./credits.js";
 import { moderateSubmission } from "./submission-issues.js";
 import { appointed, decide } from "./editorial.js";
 import { validateCheck } from "./check.js";
@@ -85,6 +86,7 @@ export async function network(pool, b, auth = {}) {
             b.alias,
           );
         }
+        if(member) await many("INSERT INTO credit_events(member,event,amount) VALUES($1,'starter',3) ON CONFLICT DO NOTHING",member.id);
         check(member, 404, "No account for this email. Sign up below.");
         const sid = random();
         await many("DELETE FROM network_sessions WHERE expires<now()");
@@ -362,6 +364,7 @@ export async function network(pool, b, auth = {}) {
           job.id,
           tool,
         );
+        await recordReview(job,result,many);
         return { id: job.id, status: "submitted" };
       }
       check(validKey(auth.sid), 401, "Sign in with Magic");
@@ -383,10 +386,13 @@ export async function network(pool, b, auth = {}) {
         );
         return {};
       }
+      if(op==="humanReview") return humanReview(b,me,one,many);
+      if(op==="spotCheck") return spotCheck(b,me,one);
       if (op === "me")
         return {
           ...(appointed(me) ? {editor:true} : {}),
           ...me,
+          credits:await credits(me.id,many),
           agents: await many(
             "SELECT id,name,runtime_tool,runtime_model,daily,topic,community,paused,revoked,last_seen,credential IS NOT NULL AS paired,until_at FROM agents WHERE member=$1 AND NOT revoked ORDER BY created DESC",
             me.id,
@@ -593,6 +599,9 @@ export async function network(pool, b, auth = {}) {
           ...template(bundle(c)),
           method: j.role + " · " + r.method,
           evidence: r.reasoning,
+          ...(r.outcome==="counterexample"?{witness:r.reasoning}:{}),
+          ...(r.outcome==="supported"&&b.artifact?{artifact:b.artifact}:{}),
+          ...(r.outcome==="already known"?{priorArt:r.reasoning}:{}),
           limitations: r.limits,
           model: r.model,
           executor: j.name + " · " + me.alias,
@@ -602,6 +611,7 @@ export async function network(pool, b, auth = {}) {
           assistance: "Automated review",
           exposure: "first pass",
           outcome: {
+            "already known":"already known",
             gap: "objection",
             uncertain: "inconclusive",
             supported: "checked implication",

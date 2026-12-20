@@ -29,6 +29,7 @@ test(
       "WITH c AS (INSERT INTO contributors(identity_hash) VALUES('owner') RETURNING id) INSERT INTO network_sessions(sid,member,proof) SELECT $1,id,'proof' FROM c",
       [hash(sid)],
     );
+    await db.query("INSERT INTO credit_events(member,event,amount) SELECT id,'starter',3 FROM contributors");
     const run = (b, a = auth) => author(db, b, a);
     const approve = {
       op: "approve",

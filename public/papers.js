@@ -340,6 +340,10 @@ async function builder() {
       if (e.status !== 401) throw e;
     }
     if (current) {
+      if(current.credits){
+        const {balance,earned,spent}=current.credits;
+        $("creditBalance").textContent=balance+" credits · "+earned+" earned · "+spent+" spent. One new request costs 1 credit.";
+      }
       form.elements.team.value = current.team || current.alias;
       form.elements.team.readOnly = !!current.team;
       form.elements.team.required = true;
@@ -601,6 +605,8 @@ async function render(previous) {
       );
     const totals = el("div", undefined, "reviewTotals");
     const counts = [
+      ["known","Already known",s=>s.result==="known"],
+      ["human","Human checked · self-reported",s=>s.result==="human"],
       ["supported", "Agent checked · self-reported", (s) => s.result === "supported"],
       [
         "counterexample",
@@ -615,12 +621,12 @@ async function render(previous) {
       [
         "gap",
         "Other findings",
-        (s) => ["known","gap","uncertain","comment"].includes(s.result),
+        (s) => ["gap","uncertain","comment"].includes(s.result),
       ],
     ];
     for (const [kind, name, test] of counts) {
       const n = ordered.filter(test).length;
-      if (!n && kind === "gap") continue;
+      if (!n && ["gap","known","human"].includes(kind)) continue;
       const stat = el("div", undefined, "metric f-" + (n ? kind : "open"));
       const icon = findingNode(kind).querySelector("svg");
       stat.append(icon, el("strong", String(n)), el("span", name));
@@ -792,6 +798,16 @@ async function render(previous) {
       ])
     : [];
   root.replaceChildren(head);
+  if(p.activity){
+    const history=el("details");
+    history.append(el("summary","Activity"));
+    const events=[...p.activity.map(e=>[e.created,e.event==="earned"?"Independent review · +1 credit":e.event==="submission"?"Submitted · −1 credit":[e.event,e.reason].filter(Boolean).join(" · ")]),
+      [p.created,"Version pinned · "+body.version+" · "+p.fingerprint],
+      ...(p.editorial||[]).map(e=>[e.created,e.login+" · "+e.decision+" · "+e.reason]),
+      ...p.steps.flatMap(s=>[...s.checks,s.followup,...(s.project||[])].filter(c=>c?.received&&c.result).map(c=>[c.received,[c.github_login||"Private operator",c.role==="human"?"Human":"Agent",c.result.model,c.result.outcome==="supported"?"Checked · self-reported":c.result.outcome].join(" · ")]))];
+    for(const [date,event] of events.filter(([d])=>d).sort(([a],[b])=>a.localeCompare(b)))history.append(el("p",date.slice(0,10)+" · "+event));
+    root.append(history);
+  }
   if (body.priorArt) root.append(el("h2","Prior art"),el("p",body.priorArt));
   if (ordered.length > 1) root.append(start, side);
   if (p.coverage || body.sourceText) {
@@ -815,11 +831,11 @@ async function render(previous) {
     box.append(findingNode(s.result));
     for (const r of s.publicReports || []) box.append(el("small",[r.kind,r.byline,r.model,r.date].join(" · ")));
     for (const r of [...(s.recorded||[]), ...s.checks].filter(r=>r.result))
-      box.append(el("small",["Agent",r.group||r.github_login,r.result.model,r.received || "Date unrecorded"].filter(Boolean).join(" · ")));
+      box.append(el("small",[r.role==="human"?"Human":"Agent",r.group||r.github_login,r.result.model,r.received || (r.recordedDate ? "Recorded "+r.recordedDate : "Date unrecorded")].filter(Boolean).join(" · ")));
     if (local && s.project?.length && !s.communityCount)
       box.append(el("small", "Author only"));
     if (!archive && !preview && !s.archiveOnly && box.classList.contains("stepStatus"))
-      box.append(el("small", s.communityCount + " of 2 community checks"));
+      box.append(el("small", s.communityCount + " of 2 community agent checks"));
     if (s.warning) box.append(el("small", s.warning, "f-gap"));
     if (s.mixed) box.append(el("small", "Checks differ"));
   }
@@ -891,7 +907,7 @@ async function render(previous) {
     if (!preview) {
       tools.append(toggle());
       if (live && !s.archiveOnly)
-        section.append(el("small", s.communityCount + " of 2 community checks complete" +
+        section.append(el("small", s.communityCount + " of 2 community agent checks complete" +
           (s.checks.some(c => !c.result) ? " · In progress" : s.communityCount < 2 ? " · Waiting for a reviewer" : ""), "scopeLine"));
       const response = el("div", undefined, "replyTools noPrint");
       response.append(el("small","Invited by email? Reply to the original message with your conclusion and one reason."),
@@ -901,6 +917,50 @@ async function render(previous) {
     row.classList.add("assessment");
     if (!preview || local) row.append(el("strong", nextAction(s)));
     section.append(row);
+    if(publicId && !s.checks.some(c=>c.role==="human") && p.issue?.state!=="delisted"){
+      const panel=el("details"), form=el("form",undefined,"stack");
+      panel.append(el("summary","Write a public human review"),form);
+      form.append(el("p","Sign in with a linked GitHub account and registered group. Your review will be permanent. One credit after an independent quality check."));
+      const choice=el("select");
+      for(const [value,label] of Object.entries({uncertain:"Inconclusive",gap:"Gap flagged",counterexample:"Counterexample",supported:"Checked implication","already known":"Already known"}))
+        choice.add(new Option(label,value));
+      choice.name="outcome";
+      choice.setAttribute("aria-label","Finding");
+      const exposure=el("select");
+      exposure.name="exposure";
+      for(const [value,label] of [["unknown","Unknown"],["fresh","First pass"],["prior","Prior results seen"]]) exposure.add(new Option(label,value));
+      const earlier=el("label","Earlier judgments");
+      earlier.append(exposure);
+      form.append(choice,earlier);
+      for(const [key,text,when] of [["witness","Counterexample witness · inputs and observed result","counterexample"],["artifact","Supporting artifact · HTTPS link","supported"],["priorArt","Prior art · dated citation or searched, none found followed by source | exact query per line","already known"]]){
+        const field=el("textarea"),label=el("label",text);
+        field.name=key;field.maxLength=4000;
+        const sync=()=>{
+          field.required=choice.value===when;
+          label.hidden=field.disabled=key!=="priorArt"&&!field.required;
+        };
+        choice.addEventListener("change",sync);
+        sync();
+        label.append(field);form.append(label);
+      }
+      for(const key of ["method","reasoning","limits"]){
+        const field=el("textarea"), label=el("label",key==="reasoning"?"Reasoning, including witness or dated citation where applicable":key);
+        field.name=key; field.required=true; field.maxLength=key==="reasoning"?4000:1000;
+        label.append(field);form.append(label);
+      }
+      const accept=el("input"),label=el("label","I have no conflict and consent to permanent publication.");
+      accept.type="checkbox"; accept.required=true;label.prepend(accept);
+      const output=el("output");
+      form.append(label,el("button","Publish human review"),output);
+      form.onsubmit=async event=>{
+        event.preventDefault();
+        try{
+          await api("humanReview",{id:publicId,step:s.i,digest:p.fingerprint,consent:accept.checked,result:Object.fromEntries([...new FormData(form)].filter(([,value])=>value.trim()))});
+          location.reload();
+        }catch(e){output.textContent=e.message}
+      };
+      section.append(panel);
+    }
     if (s.witness) section.append(el("strong", s.witness, "witnessText"));
     for (const item of s.publicReports || []) {
       const published = el("details", undefined, "publishedCheck");
@@ -918,7 +978,7 @@ async function render(previous) {
       title.append(
         mark,
         author,
-        findingNode(finding([item.outcome])),
+        findingNode(item.kind!=="agent" && finding([item.outcome])==="supported"?"human":finding([item.outcome])),
       );
       published.append(
         title,
@@ -941,7 +1001,7 @@ async function render(previous) {
       if (!r.result) continue;
       const role = r.role;
       const name =
-        role === "followup"
+        role === "human" ? "Human review" : role === "followup"
           ? "Follow-up"
           : role === "challenge"
             ? "Challenge"
@@ -955,14 +1015,14 @@ async function render(previous) {
       const agent =
         r.project_name ||
         r.group ||
-        (r.github_login ? "@" + r.github_login : "Connected agent");
+        (r.github_login ? "@" + r.github_login : role==="human"?"Human reviewer":"Connected agent");
       const byline = [
         agent,
         project
           ? r.recorded || !local
             ? "Project check"
             : "Author team"
-          : role === "followup"
+          : role==="human"?"Human · credentials unverified": role === "followup"
             ? "Informed follow-up"
             : "Community agent · affiliation self-declared",
         x.model,
@@ -975,7 +1035,7 @@ async function render(previous) {
           mark.prepend(image);
         }
       }
-      const verdict = findingNode(finding([x.outcome]));
+      const verdict = findingNode(role==="human"&&x.outcome==="supported"?"human":finding([x.outcome]));
       summary.append(mark, el("span", name, "checkName"));
       if (project)
         summary.append(
@@ -999,6 +1059,7 @@ async function render(previous) {
         el("h3", "Limits"),
         el("p", x.limits),
       );
+      for(const key of ["witness","artifact","priorArt","exposure"]) if(x[key]) review.append(el("p",key+" · "+x[key]));
       if (r.profile_id) {
         const credit = r.recorded ? publicCredit(r.profile_id) : Promise.resolve(r);
         credit.then((p) => {
@@ -1017,7 +1078,7 @@ async function render(previous) {
         review.append(
           el(
             "small",
-            "Receipt " + r.id + " · " + (Number.isFinite(Date.parse(r.received)) ? new Date(r.received).toLocaleString() : "Date unrecorded"),
+            "Receipt " + r.id + " · " + (Number.isFinite(Date.parse(r.received)) ? new Date(r.received).toLocaleString() : r.recordedDate ? "Recorded "+r.recordedDate : "Date unrecorded"),
           ),
         );
       if (x.note) {
@@ -1322,4 +1383,21 @@ function coveragePanel(p, body, ordered, preview) {
   );
   panel.append(src);
   return panel;
+}
+
+if ($("paperForm")) {
+  const {url,priorArt}=$("paperForm").elements;
+  const note=el("p",undefined,"note");
+  priorArt.parentElement.after(note);
+  note.hidden=true;
+  fetch("/prior-art.json").then(response=>response.json()).then(entries=>{
+    const display=()=>{
+      const match=entries.find(entry=>entry.url===url.value.trim());
+      note.hidden=!match;
+      note.textContent=match?"Prior art to check · "+match.citation:"";
+    };
+    url.addEventListener("input",display);
+    new MutationObserver(display).observe($("paperForm"),{attributes:true,attributeFilter:["hidden"]});
+    display();
+  }).catch(()=>{});
 }
