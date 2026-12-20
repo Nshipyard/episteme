@@ -75,3 +75,37 @@ test(
     }
   },
 );
+
+import { drawArt, paperArt } from "../server/paper-art.js";
+test("subject artwork is stable, distinct within a topic and selected from public text", () => {
+  for (const [subject, title] of Object.entries({
+    number: "The Riemann hypothesis",
+    spectral: "Spectral detection",
+    geometry: "Riemannian geometry",
+    graph: "Sparse graphs",
+    probability: "Gaussian distributions",
+    topology: "Torus knots",
+    algebra: "Square roots over the reals",
+    general: "A short note",
+  })) {
+    const card = paperCard({ ...body, title }, "first");
+    assert.equal(card.art.subject, subject);
+    const svg = drawArt(card.art);
+    assert.equal(svg, drawArt(paperArt({ title }, "first")));
+    assert.notEqual(svg, drawArt(paperArt({ title }, "second")));
+    assert.doesNotMatch(svg, /NaN|Infinity/);
+  }
+  assert.equal(
+    paperArt({ title: "A note", abstract: "Prime gaps", claim: "Curvature" })
+      .subject,
+    "number",
+  );
+  assert.equal(
+    paperArt({ title: "A note", claim: "Eigenvalues" }).subject,
+    "spectral",
+  );
+  assert.equal(
+    paperArt({ title: "Torus knots", abstract: "Sparse graphs" }).subject,
+    "topology",
+  );
+});

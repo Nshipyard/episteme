@@ -1,4 +1,3 @@
-import { paperArt } from "../server/paper-art.js";
 import {
   badge,
   finding,
@@ -127,7 +126,7 @@ export function community({ events, esc, a, page, copyField }) {
  <h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
       true,
-      { art:paperArt(c,c.group), title:c.question, label:"Review record · v"+c.version, sub:c.source,
+      { paperGroup:c.group, title:c.question, label:"Review record · v"+c.version, sub:c.source,
         heading:"What was checked", excerpt:p.method },
     );
   }

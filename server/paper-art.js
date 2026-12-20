@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 // These hints choose decorative artwork only. Title matches take precedence.
 const subjects = {
   number:
-    /\b(number theor\w*|riemann hypothesis|primes?|zeta|diophantine|arithmetic progressions?|modular forms?|goldbach|erd[oőö]s conjecture)\b/i,
+    /\b(number theor\w*|riemann hypothesis|primes?|zeta|diophantine|arithmetic progressions?|modular forms?|goldbach|twin prime)\b/i,
   graph:
     /\b(graphs?|networks?|vertices|adjacency|chromatic|hypergraphs?|combinatorics)\b/i,
   spectral:
@@ -15,7 +15,7 @@ const subjects = {
   geometry:
     /\b(geometr\w+|manifolds?|curvature|geodesics?|surfaces?|triangles?|euclidean|riemannian|polytopes?)\b/i,
   algebra:
-    /\b(algebra\w*|polynomials?|quadratic\w*|matrices|matrix|rings?|group theory|fields?|equations?|square roots?|factorization)\b/i,
+    /\b(algebra\w*|polynomials?|quadratic\w*|matrices|matrix|rings?|group theory|finite fields?|equations?|square roots?|factorization)\b/i,
 };
 export function paperArt(body, id) {
   let subject = "general";
@@ -71,7 +71,7 @@ export function drawArt({ subject, seed }) {
         const r = sqrt(i / limit),
           t = tau * sqrt(i) + phase;
         art += dot(
-          [r * 113 * cos(t), r * 100 * sin(t)],
+          [r * (102 + 18 * c) * cos(t), r * 100 * sin(t)],
           i % 7 === Math.floor(6 * b) + 1 ? 3.9 : 2.65,
           i % 7 === Math.floor(6 * b) + 1 ? gold : blue,
         );
@@ -171,29 +171,27 @@ export function drawArt({ subject, seed }) {
       // Paint a torus knot from back to front to preserve crossings.
       const q = a < 0.5 ? 3 : 5;
       const knot = (t) => {
-        const r = 72 + 32 * cos(q * t + phase);
+        const r = 72 + (26 + 6 * b) * cos(q * t + phase);
         return [1.28 * r * cos(2 * t + c), r * sin(2 * t + c)];
       };
-      const parts = Array.from({ length: 240 }, (_, i) => (tau * i) / 240).sort(
-        (s, t) => sin(q * s + phase) - sin(q * t + phase),
-      );
-      art = parts
-        .map(
-          (t) =>
-            curve(
-              (v) => knot(t + (v * tau) / 240),
-              1,
-              'stroke="white" stroke-width="21"',
-            ) +
-            curve(
-              (v) => knot(t + (v * tau) / 240),
-              1,
-              'stroke="' +
-                (sin(q * t + phase) > 0.8 ? gold : blue) +
-                '" stroke-width="13"',
-            ),
-        )
-        .join("");
+      // Draw each rear arc first, then bridge crossings with the front arcs.
+      art = curve((t) => knot(t * tau), 360, 'stroke-width="13"');
+      art += series(q, (i) => {
+        const front = (v) => knot((tau * i + Math.PI * v - phase) / q);
+        return (
+          curve(
+            front,
+            64,
+            'stroke="white" stroke-width="21" stroke-linecap="butt"',
+          ) +
+          curve(front, 64, 'stroke-width="13"') +
+          curve(
+            (v) => front(0.33 + 0.34 * v),
+            28,
+            'stroke="' + gold + '" stroke-width="13"',
+          )
+        );
+      });
       break;
     }
     case "algebra": {
@@ -218,8 +216,11 @@ export function drawArt({ subject, seed }) {
       art = series(18, (i) =>
         curve((t) => {
           const angle = t * tau,
-            r = 67 + 32 * cos(angle * petals + phase + i * 0.14) + i * 0.74;
-          return [1.3 * r * cos(angle), 0.91 * r * sin(angle)];
+            r =
+              67 +
+              32 * cos(angle * petals + phase + i * (0.07 + 0.13 * b)) +
+              i * 0.74;
+          return [(1.2 + 0.13 * c) * r * cos(angle), 0.91 * r * sin(angle)];
         }, 200),
       );
     }

@@ -1,4 +1,3 @@
-import { paperArt } from "../server/paper-art.js";
 import { stepId } from "../public/step-links.js";
 import { walkthrough } from "./review-demo.js";
 import { briefs } from "../data/briefs.js";
@@ -16,7 +15,7 @@ import { renderConnect } from "./connect.js";
 import fs from "node:fs";
 import { dirname } from "node:path";
 import katex from "katex";
-import { shareCard } from "../server/share-card.js";
+import { paperCard, shareCard } from "../server/share-card.js";
 import { pageCard } from "./share-pages.js";
 import {
   claims,
@@ -344,7 +343,7 @@ for (const c of claims) {
     throwOnError: false,
     output: "htmlAndMathml",
   });
-  const questionCard = { art:paperArt(c,c.group), id:c.id, title:c.question, label:"Proof question · v"+c.version,
+  const questionCard = { paperGroup:c.group, id:c.id, title:c.question, label:"Proof question · v"+c.version,
     sub:c.source, heading:"Claim under review", excerpt:c.statement };
   page(
     url,
@@ -564,4 +563,9 @@ for(const name of ["submit/agent","submit-agent","connect-agent","review-agent",
 const leads = JSON.parse(read("data/named-drafts.json")).filter(r=>r.proof.fields.E2);
 json("/prior-art.json",leads.flatMap(({problem,proof})=>[problem.fields.A1.source,problem.fields.A3.source,proof.fields.C1.value].map(url=>({url,citation:proof.fields.E2.value}))));
 
-for (const [path,card] of cards) file(path, await shareCard(card));
+// Keep step and report illustrations tied to their parent paper, even when
+// the step title describes a different field.
+for (const [path, card] of cards) {
+  if (card.paperGroup) card.art = paperCard(catalog[card.paperGroup].body, card.paperGroup).art;
+  file(path, await shareCard(card));
+}
