@@ -4,7 +4,9 @@ import { erdosRecord } from "../public/erdos.js";
 import { issueStatus } from "./submission-issues.js";
 import { people } from "../public/bibliography.js";
 import { decisions } from "./editorial.js";
-import { draftLimit } from "../public/proof-source.js";
+import { sourceBytes, sourceChunk } from "./sources.js";
+import { archiveLimit, checkExcerpt, sourceScope } from "../public/source-pin.js";
+import { draftLimit, requestLimit } from "../public/proof-source.js";
 import { finding } from "../public/findings.js";
 import { validateCheck } from "./check.js";
 import { boardRoles, recordRole } from "./coverage.js";
@@ -58,6 +60,10 @@ export const sourceSchema = record({
   steps: { type: "array", maxItems: 0 },
   sourceText: { ...str(draftLimit), minLength: 80 },
 });
+Object.assign(sourceSchema.properties,{
+  archive:record({url:str(1000),commit:str(64),sha256:{type:"string",pattern:"^[a-f0-9]{64}$"},bytes:{type:"integer",minimum:1,maximum:archiveLimit}}),
+  theorem:str(500),omissions:str(8192),
+});
 // Optional for drafts and published records created before bylines.
 for (const schema of [paperSchema, sourceSchema])
   Object.assign(schema.properties, {
@@ -73,10 +79,11 @@ const secret = () => randomBytes(32).toString("hex");
 const token = (x) => typeof x === "string" && /^[a-f0-9]{64}$/.test(x);
 function verify(body) {
   fail(
-    validate(body) && Buffer.byteLength(JSON.stringify(body)) <= (body.sourceText ? draftLimit : 48000),
+    validate(body) && Buffer.byteLength(JSON.stringify(body)) <= (body.sourceText ? requestLimit : 48000),
     422,
-    "Include the source passage (at least 80 characters) or complete each step. Source drafts allow 1 MiB of JSON and manual steps allow 48 KB.",
+    "Include the source passage (at least 80 characters) or complete each step. Excerpts allow 512 KiB of UTF-8 and manual steps allow 48 KB.",
   );
+  try { checkExcerpt(body); } catch(e) { fail(false,422,e.message); }
   fail(!body.priorArt||validPriorArt(body.priorArt),422,"Prior art requires a dated citation or searched, none found followed by source | exact query on each line.");
   const proof = erdosRecord(body.url);
   if (proof && body.sourceText && hash(body.sourceText) === proof.digest) {
@@ -143,11 +150,12 @@ export function authorBoard(body, results) {
   return board;
 }
 export const isPaperOp = (op) =>
-  ["stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
+  ["sourceChunk", "stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
     op,
   );
 export async function paperOp(b, one, many, ip) {
   const { op, body } = b;
+  if (op === "sourceChunk") return sourceChunk(b,one);
   if (op === "publicPapers") {
     const papers = await many(`SELECT id AS "publicId", body->>'title' title, body->>'version' version, body->>'authors' authors, body->>'url' url, body->>'previous' previous, published_at,
       jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
@@ -173,6 +181,7 @@ export async function paperOp(b, one, many, ip) {
     verify(body);
     const local =
       b.firstPass === undefined ? null : authorBoard(body, b.firstPass);
+    const content=await sourceBytes(body);
     await many("SELECT pg_advisory_xact_lock(807320)");
     await many(
       "DELETE FROM paper_drafts WHERE created<=now()-interval '24 hours'",
@@ -195,6 +204,7 @@ export async function paperOp(b, one, many, ip) {
       bucket,
       local,
     );
+    if(content) await many("INSERT INTO paper_sources(draft,digest,content) VALUES($1,$2,$3)",hash(key),body.archive.sha256,content);
     return {
       url: "https://episteme.nshipyard.com/submit/#" + key,
       status: "Draft only. Confirm the request before matching.",
@@ -401,6 +411,7 @@ export async function manage(b, me, one, many, firstPass) {
       "SELECT body,local_board FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours' FOR UPDATE",
       hash(b.token),
     );
+    if (draft?.body.archive) fail(canonical(draft.body.archive)===canonical(b.body.archive||null),422,"Keep the staged archive pin or start a new draft.");
     if (draft?.local_board) {
       fail(
         canonical(draft.body) === canonical(b.body),
@@ -432,6 +443,9 @@ export async function manage(b, me, one, many, firstPass) {
     429,
     "Five active requests per account. Withdraw an old request first.",
   );
+  const cached = token(b.token) && b.body.archive ? await one(
+    "SELECT content FROM paper_sources WHERE draft=$1 AND digest=$2",hash(b.token),b.body.archive.sha256) : null;
+  const content=await sourceBytes(b.body,cached?.content);
   if (b.token) {
     fail(
       token(b.token) &&
@@ -453,6 +467,7 @@ export async function manage(b, me, one, many, firstPass) {
       local || (b.body.sourceText ? initialBoard() : null),
       me.github_id || null,
     );
+  if(content) await many("INSERT INTO paper_sources(paper,digest,content) VALUES($1,$2,$3)",created.id,b.body.archive.sha256,content);
   await debit(me.id,created.id,one);
   return withRoute(created);
 }
@@ -489,6 +504,7 @@ export async function paperTasks(a, many, coverage = false, publicId = null) {
         version: p.body.version,
         url: p.body.url,
         claim: p.body.claim,
+        ...sourceScope(p.body),
         ...(p.body.priorArt ? {priorArt:p.body.priorArt}:{}),
         ...step,
         ...(p.board?.local ? { sourceText: p.body.sourceText } : {}),

@@ -45,7 +45,7 @@ test("Pin GitHub branches and preserve Lean source across navigation sections", 
   assert.deepEqual(body.steps, []);
 });
 
-test("Reject unsafe links, oversized downloads and JSON expansion", async () => {
+test("Reject unsafe links, oversized excerpts and UTF-8 expansion", async () => {
   const url =
     "https://github.com/example/math/blob/" + "b".repeat(40) + "/Proof.lean";
   for (const bad of [
@@ -56,11 +56,11 @@ test("Reject unsafe links, oversized downloads and JSON expansion", async () => 
     assert.equal(leanLink(bad), null);
   await assert.rejects(
     importLean(url, async () => new Response("a".repeat(draftLimit + 1))),
-    /1 MiB/,
+    /512 KiB/,
   );
   assert.throws(
-    () => checkDraft({ sourceText: "α".repeat(draftLimit / 2) }),
-    /1 MiB/,
+    () => checkDraft({ sourceText: "α".repeat(draftLimit / 2 + 1) }),
+    /512 KiB/,
   );
 });
 

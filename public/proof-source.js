@@ -1,14 +1,12 @@
 import { matchedRecord, enrichProof, erdosRecord } from "./erdos.js";
 import { people } from "./bibliography.js";
-export const draftLimit = 1024 * 1024;
+import { checkExcerpt, excerptLimit, readSource } from "./source-pin.js";
+export const draftLimit = excerptLimit;
 export const requestLimit = 1280 * 1024;
 
 export function checkDraft(body) {
   people(body.authors);
-  if (new TextEncoder().encode(JSON.stringify(body)).length > draftLimit)
-    throw Error(
-      "Draft exceeds 1 MiB including JSON. Select a smaller passage and describe omissions.",
-    );
+  checkExcerpt(body);
 }
 
 export function leanLink(url) {
@@ -25,7 +23,7 @@ export function leanLink(url) {
   return { repo: m[1], ref: m[2], path: m[3] };
 }
 
-export async function importLean(url, get = fetch) {
+export async function importLean(url, get = fetch, select) {
   const file = leanLink(url);
   if (!file) throw Error("Use a public GitHub file link ending in .lean.");
   const { repo, ref, path } = file;
@@ -48,24 +46,34 @@ export async function importLean(url, get = fetch) {
     if (!/^[0-9a-f]{40}$/.test(version))
       throw Error("Invalid GitHub revision.");
   }
-  const response = await get(
-    `https://raw.githubusercontent.com/${repo}/${version}/${path}`,
-    options,
-  );
-  if (!response.ok)
-    throw Error(
-      "Cannot read this public Lean file. Check the path and revision.",
-    );
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let size = 0,
-    sourceText = "";
-  for await (const chunk of response.body) {
-    size += chunk.length;
-    if (size > draftLimit)
-      throw Error("File exceeds 1 MiB. Select a smaller passage.");
-    sourceText += decoder.decode(chunk, { stream: true });
+  const pinned = "https://github.com/" + repo + "/blob/" + version + "/" + path;
+  const { archive, bytes } = await readSource(pinned, get);
+  let sourceText = new TextDecoder("utf-8", {
+    fatal: true,
+    ignoreBOM: true,
+  }).decode(bytes);
+  let selection = {};
+  if (bytes.length > draftLimit) {
+    if (!select)
+      throw Error(
+        "Source exceeds 512 KiB. Select one theorem and disclose omissions. Full source " +
+          pinned +
+          " SHA-256 " +
+          archive.sha256,
+      );
+    const chosen = await select(sourceText, archive);
+    if (
+      !chosen ||
+      !sourceText.replace(/\r\n?/g, "\n").includes(chosen.sourceText) ||
+      !chosen.omissions?.trim()
+    )
+      throw Error("Select an exact passage and describe omissions.");
+    sourceText = chosen.sourceText;
+    selection = {
+      theorem: chosen.theorem,
+      omissions: chosen.omissions + " " + pinned,
+    };
   }
-  sourceText += decoder.decode();
   if (
     Array.from(sourceText).length < 80 ||
     !sourceText.trim() ||
@@ -75,12 +83,16 @@ export async function importLean(url, get = fetch) {
   const body = {
     title: path.split("/").at(-1).slice(0, 240),
     version,
-    url: `https://github.com/${repo}/blob/${version}/${path}`,
+    url: pinned,
+    archive,
+    ...selection,
     claim:
       "Review the declarations in this Lean file. Imported modules are external dependencies.",
     sourceText,
     steps: [],
   };
+  if (body.theorem)
+    body.claim = "Review " + body.theorem + " in the selected excerpt only.";
   const record = await matchedRecord(body);
   if (record) Object.assign(body, enrichProof(body, record));
   else {

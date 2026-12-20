@@ -1,4 +1,5 @@
-import { draftLimit } from "../public/proof-source.js";
+import { sourceScope } from "../public/source-pin.js";
+import { checkDraft, requestLimit } from "../public/proof-source.js";
 // Optional local first pass. No provider API keys or server inference.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { Worker } from "node:worker_threads";
@@ -18,9 +19,10 @@ import Ajv from "ajv";
 if (process.argv[2] !== "--codex" || !process.argv[3])
   throw Error("Usage: node mcp/prepare.mjs --codex public-source.json");
 const body = JSON.parse(readFileSync(process.argv[3], "utf8"));
+checkDraft(body);
 if (
   !new Ajv().validate(sourceSchema, body) ||
-  Buffer.byteLength(JSON.stringify(body)) > draftLimit
+  Buffer.byteLength(JSON.stringify(body)) > requestLimit
 )
   throw Error("Invalid source draft");
 const id = hash(canonical(body));
@@ -100,6 +102,7 @@ for (const [i, step] of paper.board.steps.entries()) {
     url,
     claim,
     sourceText,
+    ...sourceScope(body),
     ...step,
     manifest: id,
   };

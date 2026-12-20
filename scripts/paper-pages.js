@@ -54,7 +54,11 @@ export function paperPages({ page, a, esc, file, json }) {
  <small>Use only public metadata and a PDF you have permission to link. Leave unavailable fields blank.</small></section>
  <label>Prior art · dated citation or searched, none found followed by one source | exact query per line<textarea name="priorArt" maxlength="4000"></textarea></label>
  <label hidden id="proofScope">Original question, submitted claim and limitations<textarea name="claim" rows="6" maxlength="1500" disabled></textarea></label>
- <details hidden id="sourceReview"><summary>Inspect the source text</summary><textarea name="sourceText" rows="12" maxlength="${draftLimit}" aria-label="Selected source text"></textarea></details>
+ <section hidden id="archiveFields" class="box stack"><h2>Full source archive</h2>
+ <small id="archiveLabel" style="overflow-wrap:anywhere"></small>
+ <label>Selected theorem (for excerpts)<input name="theorem" maxlength="500"></label>
+ <label>Omitted material and archived source URL<textarea name="omissions" rows="3" maxlength="8192"></textarea></label></section>
+ <details hidden id="sourceReview"><summary>Inspect the working excerpt · 512 KiB maximum</summary><textarea name="sourceText" rows="12" maxlength="${draftLimit}" aria-label="Selected source text"></textarea></details>
  <div id="steps" class="stack"></div><button type="button" id="addStep" class="outline">+ Add proof step</button>
  <section class="box stack"><h2>Request outside review</h2>
  <p><span id="planNote">Reviewers will check only the steps you list.</span></p>

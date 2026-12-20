@@ -1,3 +1,4 @@
+import { fileLocation, readSource } from "../public/source-pin.js";
 import { importLean, leanLink } from "../public/proof-source.js";
 import { matchedRecord, enrichProof } from "../public/erdos.js";
 import {
@@ -48,33 +49,15 @@ async function post(payload) {
     fail((await response.json()).error || "Episteme request failed.");
   return response.json();
 }
+function decodeSource(file) {
+  if (file.archive.bytes > draftLimit || fileLocation(file.archive.url).pdf)
+    fail("Supply a 512 KiB excerpt, theorem and omissions for this source.");
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+    file.bytes,
+  );
+}
 export async function sourceText(url) {
-  const match =
-    /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/([a-f0-9]{40})\/([\w./-]+\.(?:typ|md|tex|txt|lean))$/.exec(
-      url,
-    );
-  if (!match || url.split("/").some((x) => x === ".." || x === "."))
-    fail("Supply a public excerpt or a commit-pinned GitHub text file.");
-  const res = await fetch(
-    "https://raw.githubusercontent.com/" + match.slice(1).join("/"),
-    {
-      redirect: "error",
-      signal: AbortSignal.timeout(18000),
-      credentials: "omit",
-    },
-  );
-  if (!res.ok) fail("Unable to read the pinned public source.");
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of res.body) {
-    size += chunk.length;
-    if (size > draftLimit)
-      fail("Choose a shorter excerpt and describe the omissions.");
-    chunks.push(chunk);
-  }
-  return new TextDecoder("utf-8", { fatal: true }).decode(
-    Buffer.concat(chunks),
-  );
+  return decodeSource(await readSource(url));
 }
 export function createServer(call = post) {
   const server = new McpServer({ name: "episteme", version: "1.0.0" });
@@ -122,7 +105,7 @@ export function createServer(call = post) {
   );
   tool(
     "submit_paper",
-    "Submit a user-authorized public paper for unlisted review at a cost of one review credit. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Supply sourceText for PDFs or non-GitHub files. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
+    "Submit a user-authorized public paper for unlisted review at a cost of one review credit. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Use a pinned GitHub file or versioned arXiv PDF up to 16 MiB. For PDFs and sources over 512 KiB supply sourceText, theorem and omissions. Set version to the commit or arXiv revision. Use sourceSha256 to require a specific file. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
     {
       consent: z
         .literal(true)
@@ -139,6 +122,12 @@ export function createServer(call = post) {
         .min(1)
         .max(1500)
         .describe("Theorem or proof scope and omissions")
+        .optional(),
+      theorem: z.string().trim().min(1).max(500).optional(),
+      omissions: z.string().trim().min(1).max(6000).optional(),
+      sourceSha256: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
         .optional(),
       sourceText: z.string().min(80).max(draftLimit).optional(),
       prepared_id: z
@@ -184,14 +173,26 @@ export function createServer(call = post) {
         } else {
           if (!title || !version || !claim)
             fail("Include title, version, url and claim.");
+          const file = fileLocation(url) ? await readSource(url) : null;
+          if (!file && !args.sourceText)
+            fail("Supply the excerpt or a pinned source.");
           body = {
             url,
+            ...(file ? { archive: file.archive } : {}),
+            ...(args.theorem ? { theorem: args.theorem } : {}),
+            ...(args.omissions
+              ? {
+                  omissions: args.omissions.includes(url)
+                    ? args.omissions
+                    : args.omissions + " " + url,
+                }
+              : {}),
             title,
             ...(args.authors ? { authors: args.authors } : {}),
             version,
             claim,
             steps: [],
-            sourceText: args.sourceText ?? (await sourceText(url)),
+            sourceText: args.sourceText ?? decodeSource(file),
           };
         }
       }
@@ -199,6 +200,8 @@ export function createServer(call = post) {
         const record = await matchedRecord(body);
         if (record) body = enrichProof(body, record);
       }
+      if (args.sourceSha256 && args.sourceSha256 !== body.archive?.sha256)
+        fail("Source digest changed.");
       checkDraft(body);
       return call({ op: "submit", consent, body, firstPass });
     },

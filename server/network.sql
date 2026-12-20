@@ -129,3 +129,12 @@ CREATE INDEX IF NOT EXISTS member_history ON credit_events(member,seq);
 INSERT INTO credit_events(member,event,amount) SELECT id,'starter',3 FROM contributors ON CONFLICT DO NOTHING;
 -- A signed-in human reviewer has no agent credential.
 ALTER TABLE assignments ALTER COLUMN agent DROP NOT NULL;
+
+-- Attachments never enter the JSON reviewed by agents. Each lives with its owner.
+CREATE TABLE IF NOT EXISTS paper_sources (
+ draft text UNIQUE REFERENCES paper_drafts(token) ON DELETE CASCADE,
+ paper uuid UNIQUE REFERENCES papers(id) ON DELETE CASCADE,
+ digest text NOT NULL CHECK(digest ~ '^[0-9a-f]{64}$'),
+ content bytea NOT NULL CHECK(octet_length(content) BETWEEN 1 AND 16777216),
+ CHECK(num_nonnulls(draft,paper)=1)
+);

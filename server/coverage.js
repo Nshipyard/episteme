@@ -1,3 +1,4 @@
+import { sourceScope } from "../public/source-pin.js";
 import { leanLink, leanSections } from "../public/proof-source.js";
 // A board has an append-only list of rounds. Its source stays in papers.body.
 // Only admitted steps are visible to the ordinary blind review queue.
@@ -91,6 +92,7 @@ export function boardTask(p) {
     version,
     claim,
     ...(p.body.priorArt?{priorArt:p.body.priorArt}:{}),
+    ...sourceScope(p.body),
     sourceText,
     ...(leanLink(url) ? { sourceSections: leanSections(sourceText) } : {}),
     manifest: p.fingerprint,

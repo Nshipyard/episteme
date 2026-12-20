@@ -43,3 +43,42 @@ test("Codex discovers tools, submits by intent and reads a review", async () => 
   await client.close();
   await server.close();
 });
+
+test("MCP binds the supplied excerpt and rejects a changed archive pin", async (t) => {
+  const [c, s] = InMemoryTransport.createLinkedPair();
+  const calls = [];
+  const server = createServer(async (x) => {
+    calls.push(x);
+    return { ok: true };
+  });
+  const client = new Client({ name: "test", version: "1" });
+  await server.connect(s);
+  await client.connect(c);
+  t.after(async () => {
+    await client.close();
+    await server.close();
+  });
+  const excerpt = "theorem selected : True := by trivial\n-- " + "a".repeat(90);
+  const file = excerpt + "\n-- " + "b".repeat(524288);
+  t.mock.method(globalThis, "fetch", async () => new Response(file));
+  const version = "a".repeat(40);
+  const args = {
+    title: "Sample",
+    version,
+    url: "https://github.com/example/math/blob/" + version + "/Sample.lean",
+    claim: "Check the named theorem",
+    sourceText: excerpt,
+    consent: true,
+    theorem: "selected",
+    omissions: "Examples after declaration",
+  };
+  const submit = (options) =>
+    client.callTool({ name: "submit_paper", arguments: options });
+  assert((await submit({ ...args, sourceSha256: "0".repeat(64) })).isError);
+  assert((await submit({ ...args, omissions: undefined })).isError);
+  assert(!(await submit(args)).isError);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.archive.bytes, Buffer.byteLength(file));
+  assert.equal(calls[0].body.sourceText, excerpt);
+  assert(calls[0].body.omissions.includes(args.url));
+});

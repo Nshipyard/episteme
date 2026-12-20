@@ -1,3 +1,4 @@
+import { selectTheorem, downloadSource } from "./source-ui.js";
 import { cueNode } from "./review-cues.js";
 import { issuePanel } from "./submission-issues.js";
 import { matchedRecord, erdosRecord } from "./erdos.js";
@@ -92,11 +93,11 @@ if ($("startRequest")) {
     lean.disabled = true;
     $("handoffStatus").textContent = "Reading public Lean source from GitHub…";
     try {
-      const body = await importLean(url);
+      const body = await importLean(url,fetch,selectTheorem);
       if (input.value.trim() !== url || !$("paperForm").hidden) return;
       $("manualMap").click();
       load(body);
-      $("planNote").textContent = (body.authors ? "Check the credited result and original question. " : "Ask your agent to verify the title, attribution and original question before submission. ") + "Imported the full file at " + body.version.slice(0, 12) +
+      $("planNote").textContent = (body.authors ? "Check the credited result and original question. " : "Ask your agent to verify the title, attribution and original question before submission. ") + (body.theorem ? "Selected one theorem at " : "Imported the full file at ") + body.version.slice(0, 12) +
         " in " + leanSections(body.sourceText).length + " sections. Preview the source, then request an unlisted review. Private reviewer contributions cannot be published.";
       if (!body.authors) {
         $("planNote").after(copyButton(
@@ -196,7 +197,10 @@ function load(body) {
     !body.steps.every((s) => s && typeof s === "object")
   )
     throw Error("Provide 1–12 proof steps.");
-  metadata = { version: body.version, claim: body.claim };
+  metadata = { version: body.version, claim: body.claim, archive:body.archive, original:body.sourceText };
+  $("archiveFields").hidden=!body.archive;
+  $("archiveLabel").textContent=body.archive ? body.archive.bytes+" bytes · SHA-256 "+body.archive.sha256 : "";
+  for(const k of ["theorem","omissions"]) $("paperForm").elements[k].value=body[k]||"";
   for (const name of ["title", "priorArt", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url"])
     $("paperForm").elements[name].value = body[name] || "";
   const source = $("paperForm").elements.sourceText;
@@ -222,6 +226,14 @@ function read() {
   for (const key of Object.keys(body)) if (!body[key]) delete body[key];
   if (!$("paperForm").elements.sourceText.disabled)
     body.sourceText = $("paperForm").elements.sourceText.value;
+  if(metadata.archive && body.sourceText){
+    body.archive=metadata.archive;
+    if(metadata.original?.replace(/\r\n?/g,"\n")===body.sourceText) body.sourceText=metadata.original;
+    for(const k of ["theorem","omissions"]){
+      const value=$("paperForm").elements[k].value.trim();
+      if(value)body[k]=value;
+    }
+  }
   body.steps = Array.from($("steps").children, (n) =>
     Object.fromEntries(
       Object.keys(fields).map((key) => [
@@ -273,7 +285,7 @@ async function builder() {
   if (local) {
     $("planNote").textContent =
       "Your agent prepared an author-team first pass. Preview the findings before sharing. Community review slots stay open. Editing the source requires a new run.";
-    for (const name of ["title", "priorArt", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url", "sourceText", "claim"])
+    for (const name of ["title", "priorArt", "authors", "abstract", "pdf", "previous", "publicationDate", "version", "url", "sourceText", "claim", "theorem", "omissions"])
       form.elements[name].readOnly = true;
     preview ||= saved?.preview;
   }
@@ -812,6 +824,24 @@ async function render(previous) {
       ...p.steps.flatMap(s=>[...s.checks,s.followup,...(s.project||[])].filter(c=>c?.received&&c.result).map(c=>[c.received,[c.github_login||"Private operator",c.role==="human"?"Human":"Agent",c.result.model,c.result.outcome==="supported"?"Checked · self-reported":c.result.outcome].join(" · ")]))];
     for(const [date,event] of events.filter(([d])=>d).sort(([a],[b])=>a.localeCompare(b)))history.append(el("p",date.slice(0,10)+" · "+event));
     root.append(history);
+  }
+  if(body.archive){
+    const pin=body.archive;
+    const box=el("details");
+    box.append(el("summary","Full source · "+pin.bytes.toLocaleString()+" bytes"),el("p","SHA-256 "+pin.sha256));
+    if(/^https:\/\//.test(pin.url)) box.append(link(pin.url,"Open pinned source ↗"));
+    if(body.theorem) root.append(el("h2","Selected theorem · "+body.theorem),el("p","Omissions · "+body.omissions));
+    if(!archive && !token.startsWith("local-")){
+      const access=publicId ? {publicId} : preview ? {preview:true,token:token.slice(8)} : {token};
+      const button=btn("Verify and download archive",async()=>{
+        button.disabled=true;
+        try{await downloadSource(pin,offset=>api("sourceChunk",{...access,offset}));button.textContent="Verified · download again";}
+        catch(e){button.textContent=e.message;}
+        finally{button.disabled=false;}
+      });
+      box.append(button);
+    }
+    root.append(box);
   }
   if (body.priorArt) root.append(el("h2","Prior art"),el("p",body.priorArt));
   if (!proof || body.claim !== [proof.question,proof.target,proof.relation].join(" ")) root.append(scope);
@@ -1368,7 +1398,7 @@ function coveragePanel(p, body, ordered, preview) {
     const viewer = el("details");
     const picker = el("select");
     picker.setAttribute("aria-label", "Lean source section");
-    picker.append(new Option("Entire file", "all"));
+    picker.append(new Option(body.theorem ? "Entire excerpt" : "Entire file", "all"));
     for (const [i, part] of sections.entries())
       picker.append(new Option(`Lines ${part.start}–${part.end} · ${part.name}`, i));
     const code = el("pre", undefined, "rawSource leanSource");
@@ -1377,7 +1407,7 @@ function coveragePanel(p, body, ordered, preview) {
       const part = sections[picker.value];
       code.textContent = part ? lines.slice(part.start - 1, part.end).join("") : body.sourceText;
       code.scrollTop = 0;
-      original.href = body.url.split("#")[0] + (part ? `#L${part.start}-L${part.end}` : "");
+      original.href = body.url.split("#")[0] + (part && !body.theorem ? `#L${part.start}-L${part.end}` : "");
     };
     const theorem = sections.findIndex(part=>part.name.startsWith("theorem OMA."));
     picker.value = String(Math.max(0,theorem));

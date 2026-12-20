@@ -41,6 +41,10 @@ test(
       url: "https://github.com/example/proofs/blob/" + "a".repeat(40) + "/Large.lean",
       sourceText: "-- αβγ\n".repeat(50000),
     };
+    const {hash}=await import("../server/archive.js");
+    large.version="a".repeat(40);
+    large.archive={url:large.url,commit:large.version,bytes:Buffer.byteLength(large.sourceText),sha256:hash(large.sourceText)};
+    t.mock.method(globalThis,"fetch",async()=>new Response(large.sourceText));
     const largeDraft = await run("stagePaper", { ip: "large" }, { consent: true, body: large });
     const largeSaved = await run("draftPaper", {}, { token: largeDraft.url.split("#")[1] });
     assert.deepEqual(largeSaved.body, large);
