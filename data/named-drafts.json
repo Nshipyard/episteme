@@ -1,0 +1,1287 @@
+[
+  {
+    "problem": {
+      "id": "wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/octal_game",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic#lean",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem main : ∀ d : ℕ → ℕ, IsFiniteOctal d →\n    ∃ p, 0 < p ∧ ∃ N, ∀ n, N ≤ n → nimValue d (n + p) = nimValue d n",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic#lean",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic#lean",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-305962",
+      "problem": "wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/305962",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem main : ∀ d : ℕ → ℕ, IsFiniteOctal d →\n    ∃ p, 0 < p ∧ ∃ N, ∀ n, N ≤ n → nimValue d (n + p) = nimValue d n",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/305962",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Are the nim-sequences of all finite octal games eventually periodic?",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/octal_game",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/octal_game",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/octal_game",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@KirAnRumyantsev1",
+          "source": "https://lefttosolve.com/p/wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "Green26.green_26.variants.open",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "Green26.green_26.variants.open",
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.26",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/26.lean#L85",
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem green_26.variants.open :\n    ∀ (p : ℕ) [Fact p.Prime],\n      (∃ C, ∀ n, ∀ A : Fin C → Set (𝔽 p n), (∀ i, IsCube (A i)) →\n      ∑ i, A i = univ)",
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/26.lean#L85",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/26.lean#L85",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-299398",
+      "problem": "Green26.green_26.variants.open",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/299398",
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem green_26.variants.open :\n    ∀ (p : ℕ) [Fact p.Prime],\n      (∃ C, ∀ n, ∀ A : Fin C → Set (𝔽 p n), (∀ i, IsCube (A i)) →\n      ∑ i, A i = univ)",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/26.lean#L85",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/299398",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Green's Open Problem 26",
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.26",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.26",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.26",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@LearnChtholly",
+          "source": "https://lefttosolve.com/p/Green26.green_26.variants.open",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "Green53.green_53",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "Green53.green_53",
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/53.lean#L40",
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem green_53 :\n    ∃ (c : ℕ → ℕ), ∀ (n K : ℕ) (A : Fin K → Set (𝔽₂ n)),\n      (⋃ i, A i) = Set.univ →\n      Pairwise (Disjoint on A) →\n      ∃ (i : Fin K) (S : AffineSubspace (ZMod 2) (𝔽₂ n)),\n        (S : Set (𝔽₂ n)) ⊆ A i + A i ∧\n        n ≤ Module.finrank (ZMod 2) S.direction + c K",
+          "source": "https://lefttosolve.com/p/Green53.green_53#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/53.lean#L40",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/53.lean#L40",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-297587",
+      "problem": "Green53.green_53",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/297587",
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem green_53 :\n    ∃ (c : ℕ → ℕ), ∀ (n K : ℕ) (A : Fin K → Set (𝔽₂ n)),\n      (⋃ i, A i) = Set.univ →\n      Pairwise (Disjoint on A) →\n      ∃ (i : Fin K) (S : AffineSubspace (ZMod 2) (𝔽₂ n)),\n        (S : Set (𝔽₂ n)) ⊆ A i + A i ∧\n        n ≤ Module.finrank (ZMod 2) S.direction + c K",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/53.lean#L40",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/297587",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Green's Open Problem 53",
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.53",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@bdilouya",
+          "source": "https://lefttosolve.com/p/Green53.green_53",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "wp-dittert-conjecture",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "wp-dittert-conjecture",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Dittert_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://lefttosolve.com/p/wp-dittert-conjecture#lean",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem main : ∀ n : ℕ, 0 < n → ∀ A : Matrix (Fin n) (Fin n) ℝ,\n    (∀ i j, 0 ≤ A i j) → ∑ i, ∑ j, A i j = (n : ℝ) →\n      dittertPhi A ≤ dittertPhi (uniformMatrix n) ∧\n        (dittertPhi A = dittertPhi (uniformMatrix n) → A = uniformMatrix n)",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture#lean",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture#lean",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-296900",
+      "problem": "wp-dittert-conjecture",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/296900",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem main : ∀ n : ℕ, 0 < n → ∀ A : Matrix (Fin n) (Fin n) ℝ,\n    (∀ i j, 0 ≤ A i j) → ∑ i, ∑ j, A i j = (n : ℝ) →\n      dittertPhi A ≤ dittertPhi (uniformMatrix n) ∧\n        (dittertPhi A = dittertPhi (uniformMatrix n) → A = uniformMatrix n)",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/296900",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Dittert conjecture",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Dittert_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Dittert_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": "earlier result",
+          "source": "https://arxiv.org/abs/2610.10545",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "F1": {
+          "value": "@Breadfishman",
+          "source": "https://lefttosolve.com/p/wp-dittert-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "E2": {
+          "value": "2026 · A Proof of the Dittert Conjecture via Boundary Rigidity · https://arxiv.org/abs/2610.10545 · Compare scope and priority before deciding novelty.",
+          "source": "https://arxiv.org/abs/2610.10545",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "wp-sumner-s-conjecture",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "wp-sumner-s-conjecture",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Sumner's_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://lefttosolve.com/p/wp-sumner-s-conjecture#lean",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem main : ∀ n : ℕ, 2 ≤ n →\n    ∀ (T : Fin (2 * n - 2) → Fin (2 * n - 2) → Prop), IsTournament T →\n    ∀ (O : Fin n → Fin n → Prop), IsOrientedTree O →\n    ∃ f : Fin n → Fin (2 * n - 2), Function.Injective f ∧ ∀ x y, O x y → T (f x) (f y)",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture#lean",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture#lean",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-286846",
+      "problem": "wp-sumner-s-conjecture",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/286846",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem main : ∀ n : ℕ, 2 ≤ n →\n    ∀ (T : Fin (2 * n - 2) → Fin (2 * n - 2) → Prop), IsTournament T →\n    ∀ (O : Fin n → Fin n → Prop), IsOrientedTree O →\n    ∃ f : Fin n → Fin (2 * n - 2), Function.Injective f ∧ ∀ x y, O x y → T (f x) (f y)",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/286846",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Sumner's conjecture",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Sumner's_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Sumner's_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://en.wikipedia.org/wiki/Sumner's_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@rafajero",
+          "source": "https://lefttosolve.com/p/wp-sumner-s-conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://www.openproblemgarden.org",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean#L54",
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem conjecture189 (G : SimpleGraph α) [DecidableRel G.Adj] (h : G.Connected)\n    (hσ : (Finset.univ.image (distEven G)).max' (by simp) ≤ 1 + secondSmallestDegree G) :\n    ∃ a b : α, ∃ p : G.Walk a b, p.IsHamiltonian",
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean#L54",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean#L54",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-11081",
+      "problem": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/11081",
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem conjecture189 (G : SimpleGraph α) [DecidableRel G.Adj] (h : G.Connected)\n    (hσ : (Finset.univ.image (distEven G)).max' (by simp) ≤ 1 + secondSmallestDegree G) :\n    ∃ a b : α, ∃ p : G.Walk a b, p.IsHamiltonian",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean#L54",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/11081",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Written on the Wall II - Conjecture 189",
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://www.openproblemgarden.org",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://www.openproblemgarden.org",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://www.openproblemgarden.org",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@carl2sheriff",
+          "source": "https://lefttosolve.com/p/WrittenOnTheWallII.GraphConjecture189.conjecture189",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "Arxiv.2606.03696.bondy_conjecture",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "Arxiv.2606.03696.bondy_conjecture",
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2606.03696",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean#L60",
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem bondy_conjecture :\n    ∀ (k : ℕ), 1 ≤ k → ∀ (V : Type) [Fintype V] [DecidableEq V]\n      (G : SimpleGraph V) [DecidableRel G.Adj], IsKConnected G k →\n      ((Fintype.card V : ℝ) + k * (k - 1)) / (k + 1) ≤ G.minDegree →\n      ∀ (a : V) (C : G.Walk a a), C.IsCycle → C.length = G.circumference →\n      ∀ (u v : offWalk C) (P : (G.induce (offWalk C)).Walk u v), P.IsPath →\n        P.support.length + 1 ≤ k",
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean#L60",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean#L60",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-197934",
+      "problem": "Arxiv.2606.03696.bondy_conjecture",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/197934",
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem bondy_conjecture :\n    ∀ (k : ℕ), 1 ≤ k → ∀ (V : Type) [Fintype V] [DecidableEq V]\n      (G : SimpleGraph V) [DecidableRel G.Adj], IsKConnected G k →\n      ((Fintype.card V : ℝ) + k * (k - 1)) / (k + 1) ≤ G.minDegree →\n      ∀ (a : V) (C : G.Walk a a), C.IsCycle → C.length = G.circumference →\n      ∀ (u v : offWalk C) (P : (G.induce (offWalk C)).Walk u v), P.IsPath →\n        P.support.length + 1 ≤ k",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean#L60",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/197934",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Conjecture 1 (Bondy, 1980).",
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2606.03696",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2606.03696",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2606.03696",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@zaileron",
+          "source": "https://lefttosolve.com/p/Arxiv.2606.03696.bondy_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "Arxiv.2605.02731.dean_conjecture",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "Arxiv.2605.02731.dean_conjecture",
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2605.02731",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2605.02731/DeanCycles.lean#L51",
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem dean_conjecture :\n    ∀ (k : ℕ), 3 ≤ k → ∀ (V : Type) [Fintype V] [DecidableEq V]\n      (G : SimpleGraph V) [DecidableRel G.Adj], k ≤ G.minDegree →\n        ∃ m ∈ G.cycleLengths, k ∣ m",
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2605.02731/DeanCycles.lean#L51",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2605.02731/DeanCycles.lean#L51",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-9511",
+      "problem": "Arxiv.2605.02731.dean_conjecture",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/9511",
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem dean_conjecture :\n    ∀ (k : ℕ), 3 ≤ k → ∀ (V : Type) [Fintype V] [DecidableEq V]\n      (G : SimpleGraph V) [DecidableRel G.Adj], k ≤ G.minDegree →\n        ∃ m ∈ G.cycleLengths, k ∣ m",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2605.02731/DeanCycles.lean#L51",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/9511",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Conjecture 1.1 (Dean, 1988).",
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2605.02731",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2605.02731",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://arxiv.org/abs/2605.02731",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@MrSeizy",
+          "source": "https://lefttosolve.com/p/Arxiv.2605.02731.dean_conjecture",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "Green39.green_39.variant_theta",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "Green39.green_39.variant_theta",
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.39",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/39.lean#L120",
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem green_39.variant_theta :\n    ∀ (θ : ℝ), 0 < θ → θ ≤ 1/2 →\n    ∃ C > 1, Tendsto\n      (fun p : {q : ℕ // q.Prime} ↦\n        let k := ⌊(p : ℝ) ^ θ⌋₊\n        let c := ⌊C * (p : ℝ) ^ (1 - θ)⌋₊\n        (proportionCoverable p k c : ℝ))\n      atTop (𝓝 1)",
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/39.lean#L120",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/39.lean#L120",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-205595",
+      "problem": "Green39.green_39.variant_theta",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/205595",
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem green_39.variant_theta :\n    ∀ (θ : ℝ), 0 < θ → θ ≤ 1/2 →\n    ∃ C > 1, Tendsto\n      (fun p : {q : ℕ // q.Prime} ↦\n        let k := ⌊(p : ℝ) ^ θ⌋₊\n        let c := ⌊C * (p : ℝ) ^ (1 - θ)⌋₊\n        (proportionCoverable p k c : ℝ))\n      atTop (𝓝 1)",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/39.lean#L120",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/205595",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Green's Open Problem 39 — variant theta",
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.39",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.39",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.39",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@jbasdekis7",
+          "source": "https://lefttosolve.com/p/Green39.green_39.variant_theta",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "SquarePacking.least_fifteen_circle_packing_in_circle",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "SquarePacking.least_fifteen_circle_packing_in_circle",
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": null,
+          "source": "https://doi.org/10.1002/mana.19690400110",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/SquarePacking.lean#L229",
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem least_fifteen_circle_packing_in_circle :\n    IsLeast {r : ℝ≥0 | Nonempty (Packing 15 UnitCircle (Circle r))}\n      least_fifteen_circle_packing_in_circle.answer",
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle#lean",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/SquarePacking.lean#L229",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "B4": {
+          "value": null,
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/SquarePacking.lean#L229",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        }
+      }
+    },
+    "proof": {
+      "id": "pr-176398",
+      "problem": "SquarePacking.least_fifteen_circle_packing_in_circle",
+      "authorGroup": "Episteme",
+      "slice": 2,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/pull/176398",
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem least_fifteen_circle_packing_in_circle :\n    IsLeast {r : ℝ≥0 | Nonempty (Packing 15 UnitCircle (Circle r))}\n      least_fifteen_circle_packing_in_circle.answer",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/SquarePacking.lean#L229",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": null,
+          "source": "https://github.com/lefttosolve2/open-math-agents/pull/176398",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C6": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C7": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "C8": {
+          "value": null,
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D1": {
+          "value": "Packing — least fifteen circle packing in circle",
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "drafted",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": null,
+          "source": "https://doi.org/10.1002/mana.19690400110",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "D4": {
+          "value": null,
+          "source": "https://doi.org/10.1002/mana.19690400110",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "E1": {
+          "value": null,
+          "source": "https://doi.org/10.1002/mana.19690400110",
+          "status": "unknown",
+          "date": "2026-12-20",
+          "reason": "Independent source check pending"
+        },
+        "F1": {
+          "value": "@ChimdinduDenalexOrakwue",
+          "source": "https://lefttosolve.com/p/SquarePacking.least_fifteen_circle_packing_in_circle",
+          "status": "drafted",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  }
+]

@@ -3,7 +3,10 @@
 The local schema follows the December 19 brief. The referenced v02 plan was unavailable.
 Confirm the provisional meanings before accepting verification. Never infer a verified field from a draft import.
 Run the trusted operator command `node scripts/records.js import data/records-v2.json` with DATABASE_URL.
-Run without arguments for computed status. Imports are atomic and idempotent. Changed records need a new revision ID.
+Run without arguments for computed status. Imports are atomic and idempotent. For more evidence run `node scripts/records.js revise pairs.json`. Increment revision on each changed record, starting at 2.
+The importer archives the previous JSON and rejects changed pins. New sources need new IDs.
+C6, C7 and C8 require passed, audited and matched respectively, each with the proof digest and an HTTPS evidence source.
+For each human check run `node scripts/records.js sample PROOF_ID HUMAN pass|fail PAIR_PIN` with the current reported pin.
 Only trusted operators may import independently checked evidence. This tool cannot authenticate a checker's assertion.
 
 - Slice 0 has ten source pairs and zero ready proofs. Original questions come from each linked Erdős page's content block.
@@ -15,7 +18,7 @@ Only trusted operators may import independently checked evidence. This tool cann
   The selection uses pending outcomes and IDs beginning with Erdos or erdos-. The queue file records each gap.
   Visible automatic hints come from https://lefttosolve.com/review. Unknown means unavailable in that view.
   Known alerts come first, then oldest. This snapshot alone cannot supply 80 ready records.
-- Slice 2 needs ten independent records. The Dittert bundle is unavailable. No external report was filed.
+- Slice 2 has ten provisional pairs in data/named-drafts.json. All need original quotations and independent checks. The Dittert bundle is unavailable. No external report was filed.
 - Hold slice 3 until launch. New arrivals then precede the remaining backlog.
 
 A1 identifies the problem. A3 stores its quotation and hash.
