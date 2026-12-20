@@ -144,7 +144,7 @@ export async function run(
           );
           const c = claims.find((c) => c.id === row.task);
           check(
-            c && !validate(bundle(c), row.content.report),
+            c && !validate(bundle(c), row.content.report, true),
             409,
             "Revalidate scope",
           );

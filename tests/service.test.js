@@ -24,6 +24,7 @@ const report = {
   evidence: "x = -1",
   limitations: "one example",
   outcome: "counterexample",
+  witness:"x = -1",
 };
 test("strict schema and browser agree", () => {
   const ok = new Ajv().compile(schema(b));

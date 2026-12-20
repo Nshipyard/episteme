@@ -1,4 +1,4 @@
-import {datedCitation} from "./protocol.js";
+import {datedCitation,validPriorArt} from "./protocol.js";
 import { bibliography,authorPath } from "./bibliography.js";
 import { wireShare } from "./links.js";
 import { validate, template } from "./protocol.js";
@@ -415,6 +415,7 @@ if ($("task")) {
         if (input.disabled || !input.name) continue;
         const msg = input.required && !input.value.trim() ? "This field is required." :
           input.name==="artifact" && !/^https:\/\//.test(input.value) ? "Enter an HTTPS link." :
+          input.name==="priorArt" && input.value.trim() && !validPriorArt(input.value) ? "Give a dated citation or one source | exact query per line after searched, none found." :
           input.name==="priorArt" && input.required && !datedCitation(input.value) ? "Give the publication and year." : input.validationMessage;
         if(!msg) continue;
         const error=document.createElement("small");

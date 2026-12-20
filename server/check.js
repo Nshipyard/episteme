@@ -1,7 +1,8 @@
+import { datedCitation } from "../public/protocol.js";
 const check = (ok, status = 422, message = "Check the form fields") => {
   if (!ok) throw Object.assign(Error(message), { status });
 };
-export function validateCheck(result, paper, follow = false) {
+export function validateCheck(result, paper, follow = false, priorArt) {
   const hasNote = result && Object.hasOwn(result, "note");
   const fields = [
     "method",
@@ -30,9 +31,15 @@ export function validateCheck(result, paper, follow = false) {
           result[k].trim() &&
           result[k].length <= (k === "reasoning" ? 4000 : 1000),
       ) &&
-      ["uncertain", "gap", "counterexample", "supported"].includes(
-        result.outcome,
-      ) &&
+      (result.outcome !== "already known" ||
+        datedCitation(priorArt || result.reasoning)) &&
+      [
+        "already known",
+        "uncertain",
+        "gap",
+        "counterexample",
+        "supported",
+      ].includes(result.outcome) &&
       result.exposure === (follow ? "informed" : "fresh"),
     422,
     "Report fresh reasoning and limitations or decline",

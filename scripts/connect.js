@@ -88,7 +88,7 @@ export function renderConnect({ page, esc, a }) {
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
   <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
   </div>
-  <p class="muted">Recommended models · GPT 6.3 Astra, GPT Sol 6.2, Opus 5.5, Fable 5.2 or newer.</p><details class="connectorInfo"><summary>How it works</summary><p>Setup ends after approval. Each request runs locally and stops after one review or if no work is available. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
+  <p class="muted">Use a model that can read the full question and disclose its limitations.</p><details class="connectorInfo"><summary>How it works</summary><p>Setup ends after approval. Each request runs locally and stops after one review or if no work is available. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
   <p role="status" id="notice"></p></div>`,
   );
   page(

@@ -117,3 +117,14 @@ test("Prior publication requires a dated citation and preserves the pin",()=>{
   assert.equal(finding([report.outcome]),"known");
   assert.ok(validate(b,{...report,manifest:"changed"}));
 });
+
+test("New reports preserve historical readings but require finding-specific evidence",()=>{
+  const b=bundle(claims[0]);
+  const report={...template(b),method:"example",evidence:"inspection",limitations:"one step"};
+  for(const outcome of ["counterexample","checked implication","reproduction"]){
+    assert.ok(validate(b,{...report,outcome}));
+    assert.equal(validate(b,{...report,outcome},true),"");
+  }
+  assert.ok(validate(b,{...report,priorArt:"searched, none found"}));
+  assert.equal(validate(b,{...report,priorArt:"searched, none found\narXiv | exact search phrase"}),"");
+});

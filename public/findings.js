@@ -32,6 +32,7 @@ export function finding(values) {
   const kinds = new Set(
     values.filter(Boolean).map((v) => {
       switch (v) {
+        case "human": return "human";
         case "already known": return "known";
         case "supported":
         case "checked implication":

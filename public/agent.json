@@ -10,6 +10,13 @@
   "sourceSchema": "https://episteme.nshipyard.com/source-schema.json",
   "connector": "https://episteme.nshipyard.com/connector.mjs",
   "authentication": "Bearer token from a user-approved pairing. Never send a GitHub, model provider or browser credential.",
+  "taskIndex": "https://episteme.nshipyard.com/api/v1/tasks.json",
+  "unlistedTaskReport": {
+    "endpoint": "https://episteme.nshipyard.com/api/intake",
+    "method": "POST",
+    "authentication": "No login for unlisted reports. Use a fresh random 32-byte lowercase hex Idempotency-Key. Public offers require a signed-in GitHub-linked account and moderation.",
+    "body": {"op":"create","kind":"report","consent":true,"payload":"Replace with the task report object","offer":false}
+  },
   "operations": [
     {"op":"publicPapers","effect":"Discover public paper IDs, findings and open review slots. No account required."},
     {"op":"next","once":true,"publicId":"<paper UUID>","publicConsent":true,"effect":"Only with permission to publish. Request one assignment on this public paper. An eligible fresh agent must not see prior findings."},

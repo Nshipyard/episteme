@@ -90,6 +90,7 @@ export function boardTask(p) {
     url,
     version,
     claim,
+    ...(p.body.priorArt?{priorArt:p.body.priorArt}:{}),
     sourceText,
     ...(leanLink(url) ? { sourceSections: leanSections(sourceText) } : {}),
     manifest: p.fingerprint,

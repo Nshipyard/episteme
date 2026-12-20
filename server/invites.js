@@ -1,3 +1,4 @@
+import {datedCitation} from "../public/protocol.js";
 import { canonical, hash } from "./archive.js";
 import { claims, bundle } from "../data/claims.js";
 function guard(ok, status, message) {
@@ -74,7 +75,7 @@ export async function assessment(one, body, key) {
           r[k].length <= (k === "reasoning" ? 6000 : 1000),
       ) &&
       ["fresh", "prior", "unknown"].includes(r.exposure) &&
-      ["gap", "counterexample", "supported", "uncertain"].includes(r.outcome),
+      (r.outcome!=="already known"||datedCitation(r.reasoning)) && ["already known","gap", "counterexample", "supported", "uncertain"].includes(r.outcome),
     422,
     "Check consent, target digest and result fields",
   );

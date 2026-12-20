@@ -45,6 +45,6 @@ export const examples = [
         ? "Python fractions.Fraction"
         : "Pinned Lean source inspection",
   };
-  if (validate(b, payload)) throw Error("invalid example");
+  if (validate(b, payload, true)) throw Error("invalid example");
   return { op: "create", kind: "report", payload, offer: true, consent: true };
 });

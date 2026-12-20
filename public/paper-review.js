@@ -33,8 +33,8 @@ export function summarize(s) {
   const community = [...s.checks, s.followup].filter((r) => r?.result);
   const reports = [...community, ...(s.project || []), ...(s.recorded || [])];
   const outcomes = reports
-    .map((r) => r.result.outcome)
-    .concat((s.publicReports || []).map((r) => r.outcome));
+    .map((r) => r.role==="human" && r.result.outcome==="supported"?"human":r.result.outcome)
+    .concat((s.publicReports || []).map((r) => r.kind!=="agent" && finding([r.outcome])==="supported"?"human":r.outcome));
   if (s.witness) outcomes.push("counterexample");
   const result = finding(outcomes);
   const supported = outcomes.some((o) => finding([o]) === "supported");
@@ -52,7 +52,7 @@ export function summarize(s) {
         ? "1 finding"
         : outcomes.length + " findings";
   // Follow-ups contribute evidence but never fill a second review slot.
-  const communityCount = s.checks.filter((r) => r.result).length;
+  const communityCount = s.checks.filter((r) => r.result && r.role !== "human").length;
   return { result, priority, status, mixed, communityCount };
 }
 
@@ -65,6 +65,8 @@ export function nextAction(s) {
     uncertain: "Clarify the unresolved question",
     comment: "Check the inference independently",
     open: "Check the reasoning",
+    known:"Compare the earlier publication with this claim",
+    human:"Inspect the human review",
     supported: "Inspect the supporting argument",
   }[s.result];
 }

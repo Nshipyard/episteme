@@ -73,7 +73,7 @@ export function community({ events, esc, a, page, copyField }) {
     if (
       !/^https:\/\//.test(p.citation) ||
       !c ||
-      validate(bundle(c), p) ||
+      validate(bundle(c), p, true) ||
       r.fingerprint !==
         hash(canonical({ kind: "report", offer: true, payload: p }))
     )
@@ -96,7 +96,7 @@ export function community({ events, esc, a, page, copyField }) {
       "  note = {Episteme, question v" +
         c.version +
         ", " +
-        tex(findingLabel(finding([p.outcome]))) +
+        tex(findingLabel(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))) +
         ", " +
         r.date +
         "},",
@@ -106,12 +106,12 @@ export function community({ events, esc, a, page, copyField }) {
     page(
       reviewPath(r),
       c.question + " · Review record",
-      `<article class="narrow stack">${badge(finding([p.outcome]))}<h1>${c.question}</h1>${identity(r)}
+      `<article class="narrow stack">${badge(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}<h1>${c.question}</h1>${identity(r)}
  <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button></div>
  <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p>${["priorArt","witness","artifact"].filter(k=>p[k]).map(k=>"<h3>"+k+"</h3><p>"+esc(p[k])+"</p>").join("")}<h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
- <h2 id="citationHeading">Cite this contribution</h2>${copyField("reportCitation", "citation", `${credit(r)}. “${c.question}” Question v${c.version}. ${findingLabel(finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}`, 4, "citationHeading")}<details class="copyDetails"><summary>BibTeX for your paper</summary>${copyField("reportBib", "BibTeX", bib, 9)}</details><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
+ <h2 id="citationHeading">Cite this contribution</h2>${copyField("reportCitation", "citation", `${credit(r)}. “${c.question}” Question v${c.version}. ${findingLabel(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}`, 4, "citationHeading")}<details class="copyDetails"><summary>BibTeX for your paper</summary>${copyField("reportBib", "BibTeX", bib, 9)}</details><h2>Review receipt</h2><p>Model · ${p.model === "unknown" ? "Not disclosed" : esc(p.model)}<br>Reviewer · ${esc(p.executor)} · ${esc(p.harness)}<br>Tools · ${esc(p.toolchain)} · ${esc(p.exposure)}</p><p>Received ${r.received} · Published event #${r.sequence}</p><small>Report ID</small><code>${r.id}</code><p>${a("/archive/" + hash(canonical(r)) + ".json", "Original signed-batch record")} · ${a("/data/", "Verify the archive")} · ${a("/tasks/" + c.id + "/bundle.json", "Task inputs")}</p><h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
     );
   }
