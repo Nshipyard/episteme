@@ -27,11 +27,24 @@ async function request(op, extra = {}) {
 }
 function display(data) {
   revoke.hidden = !data.connected;
-  output.textContent = data.connected
-    ? "Connected until " +
-      new Date(data.expires).toLocaleDateString() +
-      (data.device ? " · " + data.device : "")
-    : "No device connected.";
+  if (!data.connected) {
+    output.textContent = "No device connected.";
+    return;
+  }
+  const state = document.createElement("strong");
+  state.textContent = "Connected";
+  const expiry = document.createElement("span");
+  expiry.textContent = "Access expires " + new Date(data.expires).toLocaleDateString(
+    undefined, { month: "short", day: "numeric", year: "numeric" },
+  );
+  output.replaceChildren(state, expiry);
+  if (data.device) {
+    const device = document.createElement("code");
+    device.textContent = data.device;
+    const line = document.createElement("span");
+    line.append("Device ", device);
+    output.append(line);
+  }
 }
 async function init() {
   const data = await request("device");
@@ -46,7 +59,7 @@ async function init() {
       group.readOnly = !!data.team;
       approve.hidden = false;
     }
-    form.scrollIntoView({ block: "center" });
+    document.querySelector("#mcp").scrollIntoView({ block: "center" });
   }
 }
 form.onsubmit = async (e) => {

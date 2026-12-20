@@ -1,3 +1,4 @@
+import { cueNode } from "./review-cues.js";
 import {datedCitation,validPriorArt} from "./protocol.js";
 import { bibliography,authorPath } from "./bibliography.js";
 import { wireShare } from "./links.js";
@@ -253,7 +254,7 @@ async function loadPublicReviews() {
     a.href="/research/p/"+p.publicId+"/";
     a.textContent=p.title;
     meta.textContent=p.version+" · "+p.steps+" steps · "+p.checks+" of "+(2*p.steps)+" outside checks";
-    row.append(a);
+    row.append(cueNode("paper", "Paper"), a);
     if(authors.length){
       const line=document.createElement("p");
       line.className="cardByline";
@@ -500,6 +501,22 @@ if ($("modules")) {
 const map = document.querySelector("[data-graph]");
 if (map) {
   const nodes = Array.from(map.querySelectorAll("[data-node]"));
+  const graph = map.querySelector(".argumentMap[data-stacked]");
+  if (graph) {
+    const layouts = Array.from(map.querySelectorAll("[data-stacked]"), element => {
+      const attr = element === graph ? "viewBox" : element.hasAttribute("data-node") ? "transform" : "d";
+      return {element, attr, wide: element.getAttribute(attr)};
+    });
+    let stacked = false;
+    new ResizeObserver(([entry]) => {
+      const narrow = entry.contentRect.width < 535;
+      if (narrow === stacked) return;
+      stacked = narrow;
+      graph.classList.toggle("stacked", stacked);
+      for (const {element, attr, wide} of layouts)
+        element.setAttribute(attr, stacked ? element.dataset.stacked : wide);
+    }).observe(map);
+  }
   const show = () => {
     const id =
       nodes.find((x) => x.dataset.node === location.hash.slice(1))?.dataset

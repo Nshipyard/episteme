@@ -88,7 +88,7 @@ with sync_playwright() as p:
   page.check('input[name=listed]')
   page.fill('input[name=team_name]','Matrix Lab')
   page.click('#settings button')
-  expect(page.locator('#publicLink')).to_contain_text('Matrix Lab')
+  expect(page.locator('#publicLink a')).to_have_count(1)
   expect(page.locator('#notice')).to_have_text('Profile saved.')
   page.goto(base+'/connect/')
   page.click('#manualConnect > summary')

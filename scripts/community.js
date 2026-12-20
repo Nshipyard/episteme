@@ -146,27 +146,38 @@ export function community({ events, esc, a, page, copyField }) {
     const label = (c) =>
       labels[c.key] ||
       (c.version === 1 ? "All real numbers" : "Nonnegative inputs");
-    const nodes = levels.flatMap((row, i) =>
-      row.map((c, j) => ({
+    const branching = levels.some(row => row.length > 1);
+    const nodes = levels.flatMap((row, level) =>
+      row.map((c, column) => ({
         c,
-        x: row.length === 1 ? 300 : 150 + 300 * j,
-        y: 50 + 124 * i,
+        x: row.length === 1 ? 310 : 153 + 314 * column,
+        y: 54 + 134 * level,
       })),
     );
-    const edge = ({ x, y }, to) =>
-      `<path d="M${x} ${y + 40} C${x} ${y + 62} ${to.x} ${to.y - 62} ${to.x} ${to.y - 45}" marker-end="url(#arrow)" stroke="currentColor" stroke-width="1.8" fill="none"/>`;
-    const edges = nodes
-      .map((n) =>
-        nodes
-          .filter((m) =>
-            group === "example"
-              ? m.c.version === n.c.version + 1
-              : m.c.deps.includes(n.c.key),
-          )
-          .map((m) => edge(n, m))
-          .join(""),
-      )
-      .join("");
+    const connections = nodes.flatMap((from, i) =>
+      nodes.flatMap((to, j) => (group === "example"
+        ? to.c.version === from.c.version + 1
+        : to.c.deps.includes(from.c.key)) ? [{from, to, i, j}] : []),
+    );
+    const stackedY = i => 54 + 126 * i;
+    function routeEdge({from, to, i, j}, stacked) {
+      if (stacked) {
+        const y = stackedY(i), end = stackedY(j);
+        if (j === i + 1) return `M180 ${y + 45} V${end - 50}`;
+        // Route non-adjacent dependencies around the cards in the narrow view.
+        const left = i % 2 === 0 && j - i === 2;
+        const lane = left ? 20 : j - i > 2 ? 351 : 338;
+        const side = left ? 39 : 321;
+        const offset = j - i > 2 ? -15 : 10;
+        return `M${side} ${y + offset} H${lane} V${end + offset} H${side + (left ? -4 : 4)}`;
+      }
+      const port = Math.sign(from.x - to.x) * 49;
+      const x = from.x - port, end = to.x + port;
+      return `M${x} ${from.y + 45} C${x} ${from.y + 69} ${end} ${to.y - 69} ${end} ${to.y - 50}`;
+    }
+    const edges = connections.map(e =>
+      `<path d="${routeEdge(e, false)}" data-stacked="${routeEdge(e, true)}" marker-end="url(#arrow)"/>`,
+    ).join("");
     function upstream(c) {
       const all = new Set();
       function visit(node) {
@@ -181,21 +192,21 @@ export function community({ events, esc, a, page, copyField }) {
       visit(c);
       return [...all].filter((d) => result(d) !== "supported");
     }
-    function drawNode({ x, y, c }) {
-      const k = result(c),
-        n = upstream(c).length;
-      const warning = n
-        ? `${n} unresolved prerequisite${n === 1 ? "" : "s"}`
-        : "";
-      const text = `${findingLabel(k)} · v${c.version}`;
-      return `<a href="#${c.id}" data-node="${c.id}" class="f-${k}" aria-label="Inspect ${label(c)} · ${text} ${warning}">
-      <rect x="${x - 135}" y="${y - 40}" width="270" height="80" rx="10"/>
-      <text x="${x}" y="${y - (n ? 15 : 5)}">${label(c)}</text>
-      <g transform="translate(${x - 107},${y - (n ? 9 : 2)}) scale(.86)">${iconPath(k)}</g>
-      <text x="${x + 8}" y="${y + (n ? 7 : 16)}" class="graphMeta">${text}</text>
-      ${n ? `<text x="${x}" y="${y + 28}" class="risk">⚠ ${warning}</text>` : ""}</a>`;
+    function drawNode({ x, y, c }, index) {
+      const k = result(c), n = upstream(c).length;
+      const warning = n ? `${n} unresolved prerequisite${n === 1 ? "" : "s"}` : "";
+      const status = findingLabel(k);
+      return `<a href="#${c.id}" data-node="${c.id}" class="f-${k}" transform="translate(${x} ${y})" data-stacked="translate(180 ${stackedY(index)})" aria-label="Inspect ${label(c)} · ${status} · v${c.version} ${warning}">
+        <rect x="-141" y="-45" width="282" height="90" rx="10"/>
+        <path class="nodeAccent" d="M-139 -31V31"/>
+        <text x="-123" y="${n ? -18 : -7}">${label(c)}</text>
+        <g transform="translate(-123 ${n ? -6 : 6}) scale(.67)">${iconPath(k)}</g>
+        <text x="-101" y="${n ? 7 : 19}" class="graphMeta">${status}</text>
+        <text x="124" y="${n ? 29 : 19}" class="graphVersion">v${c.version}</text>
+        ${n ? `<text x="-123" y="29" class="risk">△ ${warning}</text>` : ""}</a>`;
     }
-    const svg = `<svg viewBox="0 0 600 ${levels.length * 124 - 15}" role="group" aria-label="${name} argument graph"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="currentColor"/></marker></defs>${edges}${nodes.map(drawNode).join("")}</svg>`;
+    const view = branching ? `0 0 620 ${levels.length * 134 - 26}` : `130 0 360 ${levels.length * 134 - 26}`;
+    const svg = `<svg class="argumentMap" viewBox="${view}" ${branching ? `data-stacked="0 0 360 ${nodes.length * 126 - 18}"` : ""} role="group" aria-label="${name} argument graph"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="currentColor"/></marker></defs><g class="mapEdges">${edges}</g>${nodes.map(drawNode).join("")}</svg>`;
     const route = "/research/" + group + "/";
     const focus = group === "riemann" ? "rh-1" : xs[0].id;
     page(

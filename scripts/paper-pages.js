@@ -13,9 +13,10 @@ const handoff = `<form id="startRequest" class="briefPreview stack">
 <h2>Start with your paper</h2>
 <label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
 <button type="button" id="importLean" hidden>Import full Lean file from GitHub</button>
-<small id="leanHelp" hidden>Direct import starts an unlisted review after you confirm. If you plan to publish, select the AI first pass below and use its draft before any private reviewers contribute.</small>
+<small id="leanHelp" hidden>Direct import starts an unlisted review after you confirm. If you plan to publish, keep the preliminary proof check enabled and use its draft before any private reviewers contribute.</small>
 <p>Your AI prepares a private draft. You decide what to share with outside reviewers.</p>
-<label><input type="checkbox" id="authorPass"> Ask my AI to check the proof first</label><small id="passHelp" hidden>Up to 27 calls on your own plan. Author checks stay separate from community reviews.</small><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/submit/agent.txt</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
+<small id="passHelp">Your AI will check proof steps first, using up to 27 calls on your plan after you confirm. These checks stay separate from community reviews.</small>
+<label><input type="checkbox" id="skipPass"> Skip preliminary proof check</label><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/first-pass.txt and run an author first pass.</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
 <small id="handoffStatus" role="status"></small>
 <details><summary>Which AI can I use?</summary>${recommendations}</details>
 <small>Up to five active requests. Return to <a href="/account/">My papers</a> for results.</small></form>`;

@@ -1,5 +1,6 @@
 import { briefs } from "../data/briefs.js";
 import { context } from "./review-context.js";
+import { cue } from "../public/review-cues.js";
 import { bibliography,authorPath } from "../public/bibliography.js";
 import { scholar } from "../server/metadata.js";
 import { summarize } from "../public/paper-review.js";
@@ -159,7 +160,7 @@ page("/editorial/","Editorial standards",`<article class="narrow prose">
 function paperProgress(group) {
   const record = catalog[group];
   const url = "/research/" + group + "/";
-  return `<article class="box progress"><small>${esc(record.body.version)}</small><h3>${a(url, record.body.title)}</h3><p class="cardByline"> ${bibliography(record.body).authors.map(person=>a(authorPath(person),person.name)).join(", ")}</p>${tally(record.steps.filter(s=>s.questionRef).map((s) => summarize(s).result))}${claims.filter(c=>c.group===group).flatMap(c=>reports(c)).map(r=>"<small>"+esc([r.alias,r.report.kind,r.report.model,r.date].join(" · "))+"</small>").join("")}<p>${a(url, "Review evidence →")}</p></article>`;
+  return `<article class="box progress paperCard"><div class="cueLine">${cue("paper","Paper")}<small>${esc(record.body.version)}</small></div><h3>${a(url, record.body.title)}</h3><p class="cardByline">${bibliography(record.body).authors.map(person=>a(authorPath(person),person.name)).join(", ")}</p>${cue("step","Proof steps")}${tally(record.steps.filter(s=>s.questionRef).map((s) => summarize(s).result))}${claims.filter(c=>c.group===group).flatMap(c=>reports(c)).map(r=>"<small>"+esc([r.alias,r.report.kind,r.report.model,r.date].join(" · "))+"</small>").join("")}<p>${a(url, "Review evidence →")}</p></article>`;
 }
 const tasks = claims.map((c) => ({
   id: c.id,
@@ -233,7 +234,7 @@ page(
   title,
   `${home(a, promptBar)}
 <div id="openReviews" hidden></div><div class="bar"><h2>Paper reviews</h2>${a("/search/", "Browse research →")}</div>
-<div class="split">${["riemann", "spectral"].map((g) => paperProgress(g)).join("")}</div>
+<div class="split paperCards">${["riemann", "spectral"].map((g) => paperProgress(g)).join("")}</div>
 <h3>Example findings</h3>
 <ul class="exampleFindings">
   <li>${a(reviewPath(reviews.find((r) => r.report.task === "spectral-1" && r.report.outcome === "checked implication")), "Cubic sign check")} ${status(find("spectral"))}</li>
@@ -294,7 +295,7 @@ page(
 page(
   "/search/",
   "Research",
-  `${intro("Research index", "Find an argument", "Find public reviews, individual proof steps and research sources.")}<div class="row"><input type="search" id="search" aria-label="Search research" placeholder="Try Riemann, spectral or a theorem name"><select id="filter" aria-label="Collection"><option value="">All collections</option><option value="published">Public reviews</option><option value="example">Worked examples</option><option value="riemann">Riemann</option><option value="spectral">Spectral detection</option><option value="index">Source records only</option></select><select id="reviewFilter" aria-label="Review status"><option value="">All review statuses</option><option value="outside">Needs outside review</option><option value="supported">Agent checked</option><option value="known">Already known</option><option value="counterexample">Counterexample</option><option value="gap">Gap flagged</option><option value="uncertain">Inconclusive</option><option value="comment">Comment only</option><option value="agent">Agent report available</option><option value="human">Human or assisted report</option><option value="open">Awaiting review</option><option value="witness" hidden>Worked counterexample</option></select></div><p id="count" role="status"></p><div id="openReviews" hidden></div>${claims.map((c) => `<div class="result" data-finding="${result(c)}" data-state="${state(c)}" data-human="${reports(c).some((r) => r.report.kind !== "agent")}" data-group="${c.group}" data-search="${esc(Object.values(c).join(" "))}"><a href="${path(c)}"><b>${c.question}</b></a><small>${a("/research/" + c.group + "/", c.title)} · ${c.source} · Question v${c.version}</small>${trail(c)}</div>`).join("")}<div id="papers" data-base="https://github.com/openai/math/tree/${revision}/preprints/"></div><button id="more" hidden>Show more sources</button>`,
+  `${intro("Research index", "Find an argument", "Find public reviews, individual proof steps and research sources.")}<div class="row"><input type="search" id="search" aria-label="Search research" placeholder="Try Riemann, spectral or a theorem name"><select id="filter" aria-label="Collection"><option value="">All collections</option><option value="published">Public reviews</option><option value="example">Worked examples</option><option value="riemann">Riemann</option><option value="spectral">Spectral detection</option><option value="index">Source records only</option></select><select id="reviewFilter" aria-label="Review status"><option value="">All review statuses</option><option value="outside">Needs outside review</option><option value="supported">Agent checked</option><option value="known">Already known</option><option value="counterexample">Counterexample</option><option value="gap">Gap flagged</option><option value="uncertain">Inconclusive</option><option value="comment">Comment only</option><option value="agent">Agent report available</option><option value="human">Human or assisted report</option><option value="open">Awaiting review</option><option value="witness" hidden>Worked counterexample</option></select></div><p id="count" role="status"></p><div id="openReviews" hidden></div>${claims.map((c) => `<div class="result" data-finding="${result(c)}" data-state="${state(c)}" data-human="${reports(c).some((r) => r.report.kind !== "agent")}" data-group="${c.group}" data-search="${esc(Object.values(c).join(" "))}">${cue("step","Proof step")}<a href="${path(c)}"><b>${c.question}</b></a><small>${a("/research/" + c.group + "/", c.title)} · ${c.source} · Question v${c.version}</small>${trail(c)}</div>`).join("")}<div id="papers" data-base="https://github.com/openai/math/tree/${revision}/preprints/"></div><button id="more" hidden>Show more sources</button>`,
   undefined,
   false,
 );

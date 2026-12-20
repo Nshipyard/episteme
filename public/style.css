@@ -868,26 +868,30 @@ blockquote {
   display: block;
   width: 100%;
 }
-.map rect {
-  fill: var(--paper);
-  stroke: var(--line);
-  stroke-width: 2px;
+.argumentMap {margin:auto;max-width:720px}
+.argumentMap:not([data-stacked]),.argumentMap.stacked {max-width:416px}
+.mapEdges {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.argumentMap {color:color-mix(in srgb,var(--link) 65%,var(--line))}
+.map a[data-node] {color:var(--tone,var(--faint))}
+.map a[data-node] rect {
+  fill:color-mix(in srgb,var(--tint,var(--paper)) 43%,var(--paper));
+  stroke:color-mix(in srgb,currentColor 30%,var(--line));
+  stroke-width:1.2px;
 }
-.map a:hover rect,
-.map a:focus rect,
-.map [aria-current="true"] rect {
-  stroke: var(--link);
-  stroke-width: 3px;
+.map a.f-open rect {fill:var(--paper)}
+.map .nodeAccent {stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.map a.f-open .nodeAccent {stroke-dasharray:3 7;opacity:.55}
+.map a[data-node]:is(:hover,:focus,[aria-current=true]) rect {stroke:var(--link);stroke-width:2.5px}
+.map text {font:620 17px Inter;fill:var(--ink)}
+.map .graphMeta {font:550 13px Inter;fill:currentColor}
+.map .graphVersion {font:400 12px Inter;fill:var(--faint);text-anchor:end}
+.map .risk {font:450 12.5px Inter;fill:#885314}
+@media(max-width:420px) {
+  .map .graphMeta {font-size:14px}
+  .map .risk {font-size:14px}
+  .map text:not([class]) {font-size:18px}
 }
-.map text {
-  font: 550 18px Inter;
-  text-anchor: middle;
-  fill: var(--ink);
-}
-.map .graphMeta {
-  font: 14px Inter;
-  fill: var(--link);
-}
+@media(prefers-color-scheme:dark){.map .risk{fill:#f2c17f}}
 .map a {
   text-decoration: none;
 }
@@ -925,12 +929,6 @@ blockquote {
   .map details {
     padding: 16px;
   }
-  .map text {
-    font-size: 19px;
-  }
-  .map .graphMeta {
-    font-size: 17px;
-  }
 }
 .narrow {
   overflow-wrap: anywhere;
@@ -954,18 +952,12 @@ blockquote {
     font-size: 13px;
     gap: 5px;
   }
-  .map svg {
-    min-width: 440px;
-  }
   .map {
     overflow-x: auto;
   }
   .map details {
     position: sticky;
     left: 0;
-  }
-  .map .graphMeta {
-    font-size: 16px;
   }
 }
 .hero > section, .progress > div, .progress { min-width: 0; }
@@ -1257,12 +1249,6 @@ header nav { gap:24px }
 .findingRow small{font-size:13px}
 .briefGrid aside .finding{display:flex;margin-top:6px}
 .checkRow .finding{margin-left:auto;font-size:13px;padding:3px 7px}
-.map a[data-node] rect{fill:var(--tint);stroke:var(--tone)}
-.map a.f-open rect{stroke-dasharray:6 4;fill:var(--paper)}
-.map a[data-node]:is(:hover,:focus,[aria-current=true]) rect{stroke:var(--link);stroke-width:4px}
-.map a .graphMeta{fill:var(--tone);font-weight:650}
-.map a[data-node]{color:var(--tone)}
-.map .risk{fill:var(--ink);font:550 13px Inter}
 .map .finding svg{width:17px;min-width:0}
 @media(prefers-color-scheme:dark){
  .f-supported{--tone:#8de5be;--tint:#153f35}
@@ -1467,13 +1453,11 @@ section#mcp {
  .brief h2 {font:bold 15pt/1.16 "Times New Roman"!important;margin:6pt 0!important;text-wrap:pretty}
  .brief>.bar {margin-top:9pt!important}
  .brief>.bar>* {display:inline;margin-right:10pt!important}
- .brief .stepIndex a.stepLink {display:block;position:relative;padding:5pt 0 5pt 24pt!important;border-top:.45pt solid #bbb!important;break-inside:avoid;counter-increment:entry}
- .brief .stepLink::before {content:counter(entry,decimal-leading-zero);position:absolute;left:0;font:bold 10pt Arial}
+ .brief .stepIndex a.stepLink {display:block;position:relative;padding:5pt 0!important;border-top:.45pt solid #bbb!important;break-inside:avoid;}
  .brief .stepTitle,.brief .stepTitle .mathRun {font:10.5pt/1.15 "Times New Roman"!important}
  .brief .stepTitle small {display:inline!important;margin-left:5pt!important;font-size:8pt!important}
  .brief .stepStatus {float:right;margin-left:8pt!important}
- .brief .evidenceBlock {margin-top:18pt!important;border-top:1pt solid!important;padding-top:9pt!important;counter-increment:step}
- .brief .evidenceBlock>.bar::before {content:"Step " counter(step,decimal-leading-zero) "    /    ";font:bold 10pt Arial;white-space:pre}
+ .brief .evidenceBlock {margin-top:18pt!important;border-top:1pt solid!important;padding-top:9pt!important;}
  .brief :is(.bar,.findingRow,.checkByline) {break-after:avoid}
  .brief :is(summary,h3,.checkName) {font:bold 12pt/1.25 "Times New Roman"!important;margin:10pt 0 4pt!important}
  .brief summary {border-top:.6pt solid #888!important;padding-top:6pt!important;cursor:auto}
@@ -1549,3 +1533,69 @@ section#mcp {
 @media(max-width:640px){.verificationAction .verifyProof{width:100%}}
 .issuePanel form>label,.issuePanel form>small{display:block;margin:.8rem 0}
 :is(#settings,#githubVerify,#authorDevice) input:not([type=checkbox]){min-width:0;max-width:100%;box-sizing:border-box}
+
+/* Structural labels stay distinct from the filled finding badges. */
+.reviewCue {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--link);
+  font:650 13px/1.45 Inter,sans-serif;
+  letter-spacing:.045em;
+  text-transform:uppercase;
+  vertical-align:middle;
+}
+.reviewCue svg {flex:none}
+.cue-step {color:#604a86}
+.cue-claim,.cue-assumptions {color:#765025}
+.cue-claim,.cue-assumptions {
+  font-size:16px;
+  letter-spacing:normal;
+  text-transform:none;
+}
+.cueLine,.brief .cueLine.stepContext {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px 14px;
+}
+.cueLine small {overflow-wrap:anywhere}
+.paperCards {align-items:stretch}
+.paperCard {display:flex;flex-direction:column;align-items:flex-start}
+.paperCard > .cue-step {border-top:1px solid var(--line);width:100%;padding-top:16px;margin-top:auto}
+.paperCard > .findings {margin:9px 0}
+.paperCard > .cardByline:empty {display:none}
+.paperCard > p:last-child {margin-bottom:0}
+.result > .reviewCue,.stepTitle > .reviewCue {display:flex;margin-bottom:5px}
+.brief .cueLine.stepContext {margin-bottom:14px;padding-bottom:12px}
+.evidenceBlock .passage {border-left:3px solid #8b78a8}
+#startRequest .copyBar {flex-direction:column;align-items:stretch}
+#startRequest .copyBar code {flex:auto;overflow-wrap:anywhere;font-size:14px}
+#startRequest .copyBar button {justify-content:center}
+@media screen and (prefers-color-scheme:dark) {
+  .cue-step {color:#cebcfe}
+  .cue-claim,.cue-assumptions {color:#edc58c}
+}
+@media print {
+  .brief .reviewCue {color:black;font-size:9pt}
+}
+
+#publicLink:not(:empty), #mcp, #deviceStatus, .deviceActions {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:start;
+  gap:12px;
+}
+#publicLink:not(:empty) {gap:6px;font-size:15px}
+#mcp > * {margin:0}
+#authorDevice:has(#approveAuthor[hidden]) {display:none}
+#deviceStatus {
+  gap:3px;
+  color:var(--faint);
+  font-size:14px;
+}
+#deviceStatus strong {display:flex;align-items:center;gap:7px;color:var(--ink);font-size:16px}
+#deviceStatus strong::before {content:"";width:9px;height:9px;background:#21956d;border-radius:50%}
+#deviceStatus code {font-size:13px;overflow-wrap:anywhere}
+.deviceActions {font-size:15px}
+.deviceActions button {white-space:normal}

@@ -28,12 +28,15 @@ with sync_playwright() as p:
   page.screenshot(path=f'/tmp/episteme-author{width}.png')
   page.context.grant_permissions(['clipboard-read','clipboard-write'])
   def checkcopy(route):
-   line='Read https://episteme.nshipyard.com'+route+'agent.txt'
+   path='/first-pass.txt' if route=='/submit/' else route+'agent.txt'
+   line='Read https://episteme.nshipyard.com'+path
+   if route=='/submit/':
+    line+=' and run an author first pass.'
    expect(page.locator('#agentLine')).to_have_text(line)
    page.click('#copyAgent')
    expect(page.locator('#copyAgent')).to_have_text('Copied')
    assert page.evaluate('navigator.clipboard.readText()')==line
-   assert page.request.get(url+route+'agent.txt').text()==Path('dist'+route+'agent.txt').read_text()
+   assert page.request.get(url+path).text()==Path('dist'+path).read_text()
   go('/')
   checkcopy('/submit/')
   page.mouse.move(0,0)
@@ -153,7 +156,9 @@ with sync_playwright() as p:
   assert citation.input_value() == page.evaluate('navigator.clipboard.readText()')
   go('/research/riemann/graph/')
   expect(page.locator('[data-node="rh-1"] .risk')).to_contain_text('3 unresolved')
+  assert page.locator('.map').evaluate('el=>el.scrollWidth<=el.clientWidth')
   page.locator('[data-node="upper-1"]').click()
+  expect(page.locator('[data-node="upper-1"]')).to_have_attribute('aria-current','true')
   expect(page.locator('[data-inspect="upper-1"]')).to_be_visible()
   go('/research/spectral/graph/')
   expect(page.locator('[data-inspect="spectral-1"]')).to_be_visible()
@@ -164,6 +169,27 @@ with sync_playwright() as p:
   expect(page.locator('#moduleName')).not_to_have_value('Main')
   page.go_back()
   expect(page.locator('#moduleName')).to_have_value('Main')
+  if 'SITE' not in os.environ:
+   def account_data(route):
+    op=route.request.post_data_json['op']
+    if op=='me':
+     return route.fulfill(json=dict(id='test',alias='Member',listed=True,agents=[],jobs=[]))
+    if op=='myPapers':
+     return route.fulfill(json=dict(papers=[dict(title='Paper '+str(i),version='v1',publicId=str(i)) for i in range(4)]))
+    return route.fulfill(json={})
+   page.route('**/api/network',account_data)
+   page.route('**/api/author',lambda route:route.fulfill(json=dict(connected=route.request.post_data_json['op']=='device',device='123456789abc',expires='2027-03-19T12:00:00Z')))
+   go('/account/')
+   expect(page.locator('#myPapers .box')).to_have_count(4)
+   page.click('#refresh')
+   expect(page.locator('#refresh')).to_be_enabled()
+   expect(page.locator('#publicLink a')).to_have_count(1)
+   expect(page.locator('#publicLink a[href="/contributors/?id=test"]')).to_have_count(1)
+   expect(page.locator('#deviceStatus')).to_contain_text('123456789abc')
+   assert page.locator('#mcp a').bounding_box()['y'] < page.locator('#revokeAuthor').bounding_box()['y']
+   page.click('#revokeAuthor')
+   expect(page.locator('#deviceStatus')).to_have_text('No device connected.')
+   expect(page.locator('#revokeAuthor')).to_be_hidden()
   print(width,errors,flush=True)
   assert not errors
  b.close()

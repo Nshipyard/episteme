@@ -1,3 +1,4 @@
+import { cueNode } from "./review-cues.js";
 import { issuePanel } from "./submission-issues.js";
 import { matchedRecord, erdosRecord } from "./erdos.js";
 import { proofReview } from "./proof-review.js";
@@ -57,7 +58,7 @@ if ($("startRequest")) {
   const update = () => {
     $("handoffStatus").textContent = "";
     const url = input.value.trim();
-    $("importLean").hidden = !leanLink(url) || $("authorPass").checked;
+    $("importLean").hidden = !leanLink(url) || !$("skipPass").checked;
     if ($("leanHelp")) $("leanHelp").hidden = !leanLink(url);
     let valid = !url;
     if (url)
@@ -70,16 +71,16 @@ if ($("startRequest")) {
           !parsed.search &&
           !/\s/.test(url);
       } catch {}
-    $("passHelp").hidden = !$("authorPass").checked;
+    $("passHelp").hidden = $("skipPass").checked;
     $("copyAgent").disabled = !valid;
     $("agentLine").textContent = valid
-      ? ($("authorPass").checked
-          ? "Read https://episteme.nshipyard.com/first-pass.txt and run an author-team first pass."
+      ? (!$("skipPass").checked
+          ? "Read https://episteme.nshipyard.com/first-pass.txt and run an author first pass."
           : "Read https://episteme.nshipyard.com/submit/agent.txt") +
         (url ? "\nPaper " + url : "")
       : "Use a public HTTPS URL without credentials or query parameters.";
   };
-  $("authorPass").onchange = update;
+  $("skipPass").onchange = update;
   input.oninput = update;
   const lean = $("importLean");
   lean.onclick = async () => {
@@ -110,6 +111,7 @@ if ($("startRequest")) {
     }
   };
   if ($("paperForm") && location.hash.startsWith("#lean=")) {
+    $("skipPass").checked = true;
     input.value = new URLSearchParams(location.hash.slice(1)).get("lean");
     history.replaceState(null, "", location.pathname);
   }
@@ -561,6 +563,7 @@ async function render(previous) {
   const controls = el("div", undefined, "row noPrint paperTools");
   const meta = el("div", undefined, "paperMeta");
   meta.append(
+    cueNode("paper", "Paper"),
     el(
       "span",
       preview ? (proof && !p.expires && !token.startsWith("local-") ? "Local example" : "Draft preview") : isPublic ? "Public review" : "Unlisted review",
@@ -778,8 +781,10 @@ async function render(previous) {
     info.before(next);
   } else head.append(controls);
   const scope = el("details", undefined, "paperScope");
+  const claim = el("summary");
+  claim.append(cueNode("claim", "Claim and assumptions"));
   scope.append(
-    el("summary", "Claim and assumptions"),
+    claim,
     el("p", body.claim, "intro"),
   );
   const layout = el("div", undefined, "paperReader");
@@ -809,6 +814,7 @@ async function render(previous) {
     root.append(history);
   }
   if (body.priorArt) root.append(el("h2","Prior art"),el("p",body.priorArt));
+  if (!proof || body.claim !== [proof.question,proof.target,proof.relation].join(" ")) root.append(scope);
   if (ordered.length > 1) root.append(start, side);
   if (p.coverage || body.sourceText) {
     const panel = coveragePanel(p, body, ordered, preview);
@@ -821,7 +827,6 @@ async function render(previous) {
       root.append(details);
     } else root.append(panel);
   }
-  if (!proof || body.claim !== [proof.question,proof.target,proof.relation].join(" ")) root.append(scope);
   root.append(layout);
   function anchor(id) {
     return (isPublic ? "#" : "#" + token + "/") + id;
@@ -840,11 +845,13 @@ async function render(previous) {
     if (s.mixed) box.append(el("small", "Checks differ"));
   }
   for (const s of ordered) {
+    const stepLabel = p.group === "example" ? "Version " + (s.i + 1) : "Proof step " + (s.i + 1);
     const id = "step-" + s.i;
     const jump = link(anchor(id), "", "stepLink");
 
     const name = el("span", undefined, "stepTitle");
     name.append(
+      cueNode("step", stepLabel),
       el("strong", s.question),
       el("small", s.location + (s.archiveOnly ? " · Additional question" : "")),
     );
@@ -863,11 +870,15 @@ async function render(previous) {
     const section = el("article", undefined, "evidenceBlock");
     section.id = id;
     const marker = el("div", undefined, "bar");
+    const locationLine = el("div", undefined, "cueLine");
+    locationLine.append(cueNode("step", stepLabel), el("small", s.location));
     marker.append(
-      el("small", s.location),
+      locationLine,
       link(isPublic ? "#overview" : "#" + token, "↑ Overview", "noPrint"),
     );
-    section.append(el("small", body.title + " · " + body.version, "stepContext"), marker, el("h2", s.question));
+    const context = el("div", undefined, "cueLine stepContext");
+    context.append(cueNode("paper", "Paper"), el("small", body.title + " · " + body.version));
+    section.append(context, marker, el("h2", s.question));
     if (s.requires?.length) {
       const prior = el("div", undefined, "row prerequisites");
       prior.append(el("strong", "Uses"));
@@ -877,9 +888,11 @@ async function render(previous) {
     }
     const row = el("div", undefined, "findingRow");
     addResult(row, s);
+    const assumptions = el("h3");
+    assumptions.append(cueNode("assumptions", "Assumptions"));
     section.append(
       el("p", s.importance),
-      el("h3", "Assumptions"),
+      assumptions,
       el("p", s.assumptions),
       el("div", s.argument, "passage"),
     );

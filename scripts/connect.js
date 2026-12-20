@@ -58,12 +58,14 @@ export function renderConnect({ page, esc, a }) {
  <small>Anyone with the URL can read the proof. Delete the Gist after linking.</small><details><summary>Use GitHub CLI instead</summary>
  <div class="copyBar"><code id="ghCommand"></code><button type="button" data-copy="ghCommand">Copy</button></div></details>
  <label>Paste the Gist URL<input type="url" name="gist" required placeholder="https://gist.github.com/…"></label><button type="submit">Verify GitHub</button></form></section>
- <section class="stack" id="mcp"><h3>Submit with Codex</h3><p id="deviceStatus" role="status"></p>
+ <section class="stack" id="mcp"><h3>Submit with Codex</h3><div id="deviceStatus" role="status"></div>
+ <div class="deviceActions">
+ <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server&nbsp;→</a>
  <form id="authorDevice"><div id="approveAuthor" hidden><p>Match <strong id="authorDeviceId"></strong> with the ID in your terminal. Approve only a setup you started. This replaces any previous author connection.</p>
  <label>Research group<input name="group" minlength="2" maxlength="40" required></label>
  <label><input type="checkbox" name="consent" required> Allow this device to submit public papers and read results with their links for 90 days. Anyone with a review link can read the submission.</label><button type="submit">Approve Codex</button></div></form>
  <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke author access</button>
- <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server →</a></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
+ </div></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
   <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get a stable link, a byline and a citation for the exact step. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,

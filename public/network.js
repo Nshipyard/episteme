@@ -108,13 +108,9 @@ async function dashboard() {
     $("teamIcons").append(option);
   }
   fields.listed.checked = user.listed;
-  $("publicLink").replaceChildren();
-  if (user.listed)
-    $("publicLink").append(
-      link("/contributors/?id=" + user.id, "View public profile →"),
-    );
-  if (user.listed && user.team_name)
-    $("publicLink").append(link(teamPath(user.id), user.team_name + " →"));
+  $("publicLink").replaceChildren(
+    ...(user.listed ? [link(profilePath(user.id), "View public profile →")] : []),
+  );
   const actions = (box, title, op, id) => {
     const button = el("button", title);
     button.className = "small outline";

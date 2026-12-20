@@ -110,10 +110,9 @@ try:
         page = session("Author")
         page.goto(site + "/submit/")
         page.fill("#startRequest input", url)
-        shot(page, "01-import", "#importLean")
-        page.check("#authorPass")
         assert not page.locator("#importLean").is_visible()
-        page.uncheck("#authorPass")
+        page.check("#skipPass")
+        shot(page, "01-import", "#importLean")
         page.press("#startRequest input", "Enter")
         expect(page.locator("#paperForm input[name=authors]")).to_have_value(
             "@preternatural-tocsin"
@@ -198,7 +197,7 @@ try:
             .get_by_text("Publish review", exact=True)
             .count()
         )
-        expect(page.locator("#publicLink a")).to_have_count(2)
+        expect(page.locator("#publicLink a")).to_have_count(1)
         shot(page, "07b-private", "#myPapers")
         assert call("Author", "publishPaper", id=private["id"], consent=True)[0] == 409
         assert ok("Guest", "publicPapers")["papers"] == []
