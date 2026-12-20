@@ -182,7 +182,10 @@ with sync_playwright() as p:
    expect(page.locator('.evidenceBlock:visible')).to_have_id('proof-step-2')
   page.goto(url+'/research/spectral/#proof-step-3')
   chosen=page.locator('#proof-step-3')
-  chosen.get_by_text('Review and submit',exact=True).click()
+  action=chosen.locator('h2 + .agentReview')
+  run=action.get_by_role('button',name='Copy prompt for your agent')
+  expect(run).to_be_in_viewport(ratio=1)
+  run.click()
   public_prompt=page.evaluate('navigator.clipboard.readText()')
   pins=page.evaluate("JSON.parse(document.querySelector('#briefData').textContent).steps.map(s=>s.agentPin)")
   assert '--review-step spectral/2/'+pins[2] in public_prompt
@@ -199,9 +202,14 @@ with sync_playwright() as p:
   expect(chosen).to_contain_text('Synthetic evidence')
   expect(chosen).to_contain_text('Receipt test-receipt')
   expect(start).to_contain_text('possible gap')
+  expect(action).to_contain_text('Gap flagged')
+  expect(run).to_be_in_viewport(ratio=1)
+  run.click()
+  assert page.evaluate('navigator.clipboard.readText()')==public_prompt
   curated[2]['inProgress']=1
   page.evaluate("window.dispatchEvent(new Event('focus'))")
   expect(start.locator('.cueLine')).to_contain_text('Step 4 of 4')
+  expect(action).to_have_count(0)
   expect(start.locator('pre')).to_contain_text('--review-step spectral/3/'+pins[3])
   expect(page.locator('.indexHeading a')).to_have_attribute('href','#proof-step-4')
   expect(chosen).to_be_visible()

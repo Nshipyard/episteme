@@ -2138,3 +2138,12 @@ section#mcp {
 .reviewScope code{white-space:normal;overflow-wrap:anywhere}
 .stepActions .stepPrompt + .stepPrompt{border-top:1px solid var(--line);border-radius:0;background:transparent}
 .stepPrompt a{display:inline-block;margin-top:6px;font-size:14px}
+.agentReview{margin:18px 0 24px;border:1px solid var(--line);border-radius:12px;gap:8px 18px}
+.agentReview .copyStep{grid-column:2;grid-row:1/3;min-height:48px}
+.agentReview small{margin:0}
+.agentReview .row:last-child{grid-column:1/-1;gap:16px;font-size:14px}
+.agentReview a{margin:0}
+@media(max-width:900px){
+  .agentReview{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+  .agentReview .copyStep{grid-column:1;grid-row:auto;width:100%;justify-content:center;white-space:normal;font-size:14px;padding-inline:6px}
+}
