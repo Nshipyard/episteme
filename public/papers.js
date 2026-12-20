@@ -1133,7 +1133,13 @@ async function render(previous) {
     const box=el("details");
     box.append(el("summary","Full source · "+pin.bytes.toLocaleString()+" bytes"),el("p","SHA-256 "+pin.sha256));
     if(/^https:\/\//.test(pin.url)) box.append(link(pin.url,"Open pinned source ↗"));
-    if(body.theorem) root.append(el("h2","Selected theorem · "+body.theorem),el("p","Omissions · "+body.omissions));
+    if (body.theorem) {
+      root.append(
+        el("h2", "Selected theorem"),
+        el("p", body.theorem, "selectedTheorem"),
+        el("p", "Omissions · " + body.omissions),
+      );
+    }
     if(!archive && !token.startsWith("local-")){
       const access=publicId ? {publicId} : preview ? {preview:true,token:token.slice(8)} : {token};
       const button=btn("Verify and download archive",async()=>{
@@ -1448,37 +1454,21 @@ async function render(previous) {
     content.append(section);
   }
   layout.append(content);
-  // Convert only the supported inline subset in Typst quotations. Source stays verbatim.
-  if (/^#set document\(/m.test(body.sourceText || "")) {
-    const quotes = new Set(
-      (p.coverage || []).flatMap((r) => r.candidates.map((c) => c.argument)),
-    );
-    for (const n of root.querySelectorAll(".passage,.mappingMath")) {
-      if (!quotes.has(n.textContent)) continue;
-      n.textContent = n.textContent.replace(/\$([^$\n]+)\$/g, (raw, eq) => {
-        if (/\\|[{}#"]/.test(eq)) return raw;
-        return (
-          "$" +
-          eq
-            .replace(
-              /\b(mu|nu|delta|ell|sum|sigma|alpha|beta|gamma)\b|\b(mu|nu|delta|ell|sum|sigma|alpha|beta|gamma)(?=_)/g,
-              (m) => "\\" + m,
-            )
-            .replace(
-              /_\(([a-zA-Z0-9 ]+)\)/g,
-              (_, k) => "_{" + k.replaceAll(" ", "") + "}",
-            )
-            .replaceAll(">=", "\\ge ")
-            .replaceAll("<=", "\\le ") +
-          "$"
-        );
-      });
-    }
-  }
+  const typst = /^#set document\(/m.test(body.sourceText || "") ||
+    /\bTypst\b/i.test(body.omissions || "") || /\.typ$/i.test(body.archive?.url || "");
+  const quotes = new Set(
+    (p.coverage || []).flatMap((r) => r.candidates.map((c) => c.argument)),
+  );
   for (const node of root.querySelectorAll(
-    ".passage,.reasoning,.intro,.mappingMath,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p,.coveragePanel details details summary",
-  ))
-    typeset(node);
+    ".selectedTheorem,.passage,.reasoning,.intro,.mappingMath,.stepTitle strong,.evidenceBlock h2,.evidenceBlock p,.coveragePanel details details summary",
+  )) {
+    const theorem = node.classList.contains("selectedTheorem");
+    const passage = node.matches(".passage,.mappingMath");
+    typeset(node, {
+      typst: typst && (theorem || (passage && quotes.has(node.textContent))),
+      literalProse: theorem,
+    });
+  }
   for (const [id, label] of expanded) {
     const match = [...($(id)?.querySelectorAll("details") || [])].find(
       (d) =>

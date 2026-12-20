@@ -164,16 +164,41 @@ function plain(parent, text) {
   }
   flush();
 }
-export function typeset(node) {
+// Translate a small subset of quoted Typst math. Never run manuscript code.
+function typstMath(eq) {
+  if (/[{}#]/.test(eq)) return null;
+  const operators = {
+    integral: "\\int", dif: "\\,\\mathrm{d}", exp: "\\exp", ell: "\\ell",
+    sum: "\\sum", mu: "\\mu", nu: "\\nu", delta: "\\delta", sigma: "\\sigma",
+    alpha: "\\alpha", beta: "\\beta", gamma: "\\gamma",
+  };
+  const math = eq
+    .replace(/\bbb\(([A-Za-z])\)/g, "\\mathbb{$1}")
+    .replace(/"([A-Za-z ]+)"/g, "\\mathrm{$1}")
+    .replace(/\b([A-Za-z]+)\b|\b([A-Za-z]+)(?=_)/g, (word) =>
+      Object.hasOwn(operators, word) ? operators[word] + " " : word,
+    )
+    .replace(/([_^])\(([a-zA-Z0-9 +\-]+)\)/g, "$1{$2}")
+    .replaceAll(">=", "\\ge ")
+    .replaceAll("<=", "\\le ");
+  return math.includes('"') ? null : math;
+}
+export function typeset(node, { typst = false, literalProse = false } = {}) {
   const text = node.textContent;
   node.replaceChildren();
+  const prose = (part) => literalProse ? node.append(part) : plain(node, part);
   let i = 0;
   for (const m of text.matchAll(
     /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\((.+?)\\\)|\$([^$\n]+?)\$/g,
   )) {
-    plain(node, text.slice(i, m.index));
-    formula(node, m[0], m[1] || m[2] || m[3] || m[4], !!(m[1] || m[2]));
+    prose(text.slice(i, m.index));
+    const eq = m[1] || m[2] || m[3] || m[4];
+    const convert = typst && m[4] && !eq.includes("\\");
+    const math = convert ? typstMath(eq) : eq;
+    const display = !!(m[1] || m[2] || (convert && /^\s.*\s$/.test(eq)));
+    if (math === null) node.append(m[0]);
+    else formula(node, m[0], math, display);
     i = m.index + m[0].length;
   }
-  plain(node, text.slice(i));
+  prose(text.slice(i));
 }
