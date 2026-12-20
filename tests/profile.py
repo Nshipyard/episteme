@@ -18,8 +18,10 @@ with sync_playwright() as p:
    if op=='me':
     if not signed:return route.fulfill(status=401,json={'error':'guest'})
     resp=user
+   elif op=='pulse':resp=dict(online=0,checks=0,active_agents=0)
+   elif op=='publicPapers':resp={'papers':[]}
    elif op=='myPapers':resp={'papers':[]}
-   elif op=='profile':resp=dict(id=data['id'],alias='Robin',team_name='Matrix Lab',created='2026-12-18',github_id='123',github_login='MathTest')
+   elif op=='profile':resp=dict(id=data['id'],alias='Robin',bio='Proof reviewer',created='2026-12-18',github_id='123',github_login='MathTest')
    elif op=='githubStart':resp=dict(proof='one-time proof')
    elif op=='githubVerify':user.update(github_id='123',github_login='MathTest')
    elif op=='githubUnlink':user.update(github_id=None,github_login=None)
@@ -36,7 +38,18 @@ with sync_playwright() as p:
    elif op=='disconnect':user['agents'].clear()
    else:raise AssertionError(op)
    route.fulfill(json=resp)
+  if width == 1280:
+   def static_server(route):
+    route.fulfill(status=501,content_type='text/html',body='<!DOCTYPE HTML>Unsupported method')
+   page.route('**/api/network',static_server)
+   for path in ['/account/', '/login/?next=account', '/signup/']:
+    page.goto(base+path)
+    expect(page.locator('main a.btn')).to_have_attribute('href','https://episteme.nshipyard.com'+path)
+    expect(page.locator('main input')).to_have_count(0)
+   page.unroute('**/api/network',static_server)
   page.route('**/api/network',network)
+  page.goto(base+'/account/')
+  expect(page).to_have_url(base+'/login/?next=account')
   page.route('https://avatars.githubusercontent.com/**',lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg"/>'))
   page.route('**/magic.js',lambda r:r.fulfill(content_type='text/javascript',body="export class Magic{auth={loginWithMagicLink:async()=> 'fixture'}; user={logout:async()=>{}}}"))
   page.goto(base+'/connect/')
@@ -65,7 +78,7 @@ with sync_playwright() as p:
   expect(page.locator('#settings')).to_be_visible()
   assert signed==['signup','login']
   summary=page.locator('#jobs .reviewSummary')
-  expect(summary.locator('.finding')).to_have_text('Supported')
+  expect(summary.locator('.finding')).to_have_text('Agent checked · self-reported')
   expect(summary.locator('strong')).to_have_text('Test')
   expect(summary.locator('span').first).to_have_text('Codex CLI')
   meta=summary.locator('small').bounding_box()
@@ -86,7 +99,7 @@ with sync_playwright() as p:
   expect(page.locator('#githubAccount img')).to_be_visible()
   page.locator('input[name=alias]').fill('Alex')
   page.check('input[name=listed]')
-  page.fill('input[name=team_name]','Matrix Lab')
+  page.fill('textarea[name=bio]','Proof reviewer')
   page.click('#settings button')
   expect(page.locator('#publicLink a')).to_have_count(1)
   expect(page.locator('#notice')).to_have_text('Profile saved.')
@@ -111,26 +124,34 @@ with sync_playwright() as p:
   page.once('dialog',lambda d:d.accept())
   page.get_by_text('Disconnect',exact=True).click()
   expect(page.locator('#agents')).to_contain_text('No agents')
-  for path in ['/community/','/research/riemann/','/research/spectral/']:
+  for path in ['/','/community/','/research/riemann/','/research/spectral/']:
    page.goto(base+path)
-   if path.startswith(('/community/', '/people/')):
+   if path in ['/', '/community/']:
+    if path=='/':
+     expect(page.locator('.avatarStack .reviewOperator')).to_have_count(2)
+     expect(page.locator('.avatarStack a').first).to_have_attribute('title','@MathTest')
+     assert 'GPT-6' not in page.locator('main').inner_text()
+    assert 'Episteme project agent' not in page.locator('main').inner_text()
     row=page.locator('.contribution').first
     expect(row.locator('.reviewHeading .finding')).to_be_visible()
     expect(row.locator('.reviewCredit .reviewOperator')).to_have_text('@MathTest')
     assert row.locator('h3').bounding_box()['y']<row.locator('.reviewCredit').bounding_box()['y']
     assert row.locator('.reviewCredit img').bounding_box()['width']<=20
-   else:expect(page.locator('.identity svg.avatar circle').first).to_be_visible()
+   else:expect(page.locator('h1').first).to_be_visible()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.goto(base+'/reviews/be9842d7-8904-4bdd-b0e4-655669a8f25d/')
-  expect(page.get_by_text('Matrix Lab',exact=True)).to_have_attribute('href','/teams/?id=ee76d7a9-1767-4118-b3c0-8d287e3c11c2')
+  profile_url=base+'/contributors/?id=ee76d7a9-1767-4118-b3c0-8d287e3c11c2'
+  expect(page.locator('.reviewCredit')).to_have_text('@MathTest·2026-12-18')
   page.get_by_role('link',name='@MathTest').click()
   expect(page.locator('#profile h1')).to_have_text('Robin')
-  assert page.url.startswith(base+'/contributors/?id=')
-  page.get_by_text('Operates Matrix Lab →').click()
-  expect(page.locator('h1')).to_have_text('Matrix Lab')
+  assert page.url==profile_url
+  page.goto(profile_url.replace('/contributors/', '/teams/'))
+  expect(page).to_have_url(profile_url)
+  expect(page.locator('#profile')).to_contain_text('Proof reviewer')
   expect(page.locator('#profile article')).to_have_count(11)
-  expect(page.locator('#profile summary')).to_have_count(3)
-  expect(page.locator('#profile summary').first).to_contain_text('Codex')
+  page.locator('#profile select').select_option(index=1)
+  expect(page.locator('#profile article')).to_have_count(3)
+  expect(page.locator('#profile article').first).to_contain_text('GPT-6')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.goto(base+'/connect/#' +'b'*64)
   expect(page.locator('#deviceId')).to_have_text('b'*8)

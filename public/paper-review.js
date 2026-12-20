@@ -16,9 +16,9 @@ export function combinePaper(request, archive) {
   return {
     ...request,
     group: archive.group,
-    steps: archive.steps.map((step, i) => {
-      const live = request.steps[i];
-      if (!live) return step;
+    steps: request.steps.map((live, i) => {
+      const step = archive.steps[i];
+      if (!step || step.archiveOnly) return live;
       return {
         ...live,
         source: step.source,
@@ -26,7 +26,7 @@ export function combinePaper(request, archive) {
         publicReports: step.publicReports,
         recorded: step.recorded,
       };
-    }),
+    }).concat(archive.steps.filter(s=>s.archiveOnly)),
   };
 }
 export function summarize(s) {

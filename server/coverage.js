@@ -1,8 +1,12 @@
+import { superseded } from "../public/obligations.js";
 import { sourceScope } from "../public/source-pin.js";
 import { leanLink, leanSections } from "../public/proof-source.js";
 // A board has an append-only list of rounds. Its source stays in papers.body.
 // Only admitted steps are visible to the ordinary blind review queue.
 import Ajv from "ajv";
+function sourcePassage(body) {
+  return body.sourceText ?? body.steps.map(s=>s.argument).join("\n\n");
+}
 export const boardRoles = ["mapper", "auditor", "steward"];
 const check = (ok, message) => {
   if (!ok) throw Object.assign(Error(message), { status: 422 });
@@ -82,9 +86,10 @@ export function publicBoard(board) {
 export function boardTask(p) {
   const board = p.board,
     r = board.rounds.at(-1);
-  if (r.steward) return null;
+  if (!r || r.steward) return null;
   const id = p.id + "/board/" + board.rounds.length;
-  const { title, url, version, claim, sourceText } = p.body;
+  const { title, url, version, claim } = p.body;
+  const sourceText=sourcePassage(p.body);
   const target = {
     id,
     title,
@@ -100,6 +105,7 @@ export function boardTask(p) {
   };
   if (!r.mapper || !r.auditor)
     return { id, paper: p.id, target, roles: ["mapper", "auditor"] };
+  const retired=superseded(board.steps);
   const candidates = proposals(r);
   // Matching text is only a duplicate hint. A steward resolves semantic overlap.
   const similar = candidates.flatMap((q, i) =>
@@ -119,7 +125,7 @@ export function boardTask(p) {
       prior: board.steps.map((q, i) => ({
         id: "S" + (i + 1),
         question: q.question,
-      })),
+      })).filter((_,i)=>!retired.has(i)),
       focus: r.focus || "",
     },
   };
@@ -146,7 +152,7 @@ export function recordRole(p, job, result) {
       validMap(result),
       "Supply up to 12 grounded questions and disclose model, effort and limits.",
     );
-    const source = norm(p.body.sourceText);
+    const source = norm(sourcePassage(p.body));
     const seen = new Set();
     for (const q of result.questions) {
       check(
@@ -171,6 +177,7 @@ export function recordRole(p, job, result) {
     const added = result.decisions.filter((d) => d.action === "accept");
     check(added.length <= 12, "Admit at most twelve questions per round.");
     const accepted = new Map(board.steps.map((_, i) => ["S" + (i + 1), i]));
+    for (const i of superseded(board.steps).keys()) accepted.delete("S"+(i+1));
     const seen = new Set(board.steps.map(key));
     for (const d of added) {
       const { id, ...q } = proposalsById.get(d.id);

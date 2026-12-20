@@ -1,8 +1,9 @@
-"""Disposable browser journey. Supply an exact public #74 .lean fixture and an output folder."""
+"""Disposable browser journey. Supply the pinned #74 or --davis .lean file and an output folder."""
 
 from playwright.sync_api import sync_playwright, expect
 import json, sys, subprocess as sp, uuid, time
 from pathlib import Path
+from hashlib import sha256
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from functools import partial
@@ -13,7 +14,17 @@ out = Path(sys.argv[2])
 out.mkdir(exist_ok=True, parents=True)
 rev = "98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e"
 path = "proofs/Erdos74.erdos_74.variants.sqrt.lean"
-url = f"https://github.com/lefttosolve2/open-math-agents/blob/{rev}/{path}"
+repo = "lefttosolve2/open-math-agents"
+davis = "--davis" in sys.argv[3:]
+if davis:
+    repo = "1337isnot1337/solved-conjectures"
+    rev = "d1f6b6026bf600cc730547dfcf244f7b195c28ce"
+    path = "lean/Conjectures/HornakGroupGraph.lean"
+assert sha256(src.encode()).hexdigest() == (
+    "f12812fff5a5d405d3312934173f10a82decaba929838af993df26e6e870efad" if davis else
+    "c337504102192f9a205953e8b7f20387434039ffc8a8e064f61a5bc3983f00fa"
+), "Use the exact commit-pinned public source"
+url = f"https://github.com/{repo}/blob/{rev}/{path}"
 db = "epi_flow_" + uuid.uuid4().hex
 start = time.monotonic()
 
@@ -74,7 +85,7 @@ def session(name, width=viewport):
             return r.fulfill(path="dist/public-reader.html", content_type="text/html")
         if (
             u
-            == f"https://raw.githubusercontent.com/lefttosolve2/open-math-agents/{rev}/{path}"
+            == f"https://raw.githubusercontent.com/{repo}/{rev}/{path}"
         ):
             return r.fulfill(body=src, headers={"Access-Control-Allow-Origin": "*"})
         if u.startswith(site + "/"):
@@ -110,13 +121,18 @@ try:
         page = session("Author")
         page.goto(site + "/submit/")
         page.fill("#startRequest input", url)
-        assert not page.locator("#importLean").is_visible()
-        page.check("#skipPass")
+        expect(page.locator("#skipPass")).to_have_count(0)
+        expect(page.locator("#agentLine")).to_contain_text("/first-pass.txt")
         shot(page, "01-import", "#importLean")
-        page.press("#startRequest input", "Enter")
-        expect(page.locator("#paperForm input[name=authors]")).to_have_value(
-            "@preternatural-tocsin"
-        )
+        page.click("#importLean")
+        authors = page.locator("#paperForm input[name=authors]")
+        if davis:
+            expect(page.locator("#paperForm input[name=version]")).to_have_value(rev)
+            expect(authors).to_have_value("")
+            authors.fill("Cinna Davis")
+            page.fill("#paperForm input[name=title]", "Hornak graph refinement")
+        else:
+            expect(authors).to_have_value("@preternatural-tocsin")
         shot(page, "02-metadata", "#paperForm input[name=authors]")
         page.wait_for_selector("#permission", state="attached")
         page.evaluate("window.normalOpen=window.open;window.open=()=>null")
@@ -127,18 +143,24 @@ try:
             page.locator("#previewTop").click()
         preview = opened.value
         preview.wait_for_load_state()
-        preview.locator(".verifyProof").wait_for()
-        shot(preview, "03-question")
-        preview.set_viewport_size(dict(width=320, height=840))
-        shot(preview, "03b-mobile", ".verifyProof")
-        preview.set_viewport_size(dict(width=viewport, height=860))
-        preview.click(".verifyProof")
-        assert url in preview.evaluate("navigator.clipboard.readText()")
-        shot(preview, "04-source", ".leanSource")
+        if davis:
+            expect(preview.locator(".briefHeader h1")).to_have_text("Hornak graph refinement")
+            expect(preview.locator(".paperByline")).to_contain_text("Cinna Davis")
+            expect(preview.locator(".verifyProof")).to_have_count(0)
+            shot(preview, "03-davis")
+        else:
+            preview.locator(".verifyProof").wait_for()
+            shot(preview, "03-question")
+            preview.set_viewport_size(dict(width=320, height=840))
+            shot(preview, "03b-mobile", ".verifyProof")
+            preview.set_viewport_size(dict(width=viewport, height=860))
+            preview.click(".verifyProof")
+            assert url in preview.evaluate("navigator.clipboard.readText()")
+            shot(preview, "04-source", ".leanSource")
         preview.get_by_text("Return to submission form", exact=True).click()
         page.check("#permission")
         original_title = page.input_value("#paperForm input[name=title]")
-        assert "Erdős #74" in original_title
+        assert ("Hornak graph refinement" if davis else "Erdős #74") in original_title
         page.fill("#paperForm input[name=title]", "Test edit")
         assert not page.is_checked("#permission")
         page.fill("#paperForm input[name=title]", original_title)
@@ -157,6 +179,12 @@ try:
             model="Synthetic fixture", effort="low", limits="Browser simulation only."
         )
         q = dict(
+            location="Lines 126–134",
+            question="Does the indicator sum agree with the list count?",
+            assumptions="The inputs are a list of natural numbers and a natural number.",
+            importance="This tests the treatment of repeated elements.",
+            argument="\n".join(src.splitlines()[125:134]),
+        ) if davis else dict(
             location="Lines 1320–1324",
             question="Does the square-root obstruction refute the original universal claim?",
             assumptions="The deletion count is a natural number.",
@@ -187,8 +215,8 @@ try:
         ]:
             ok(name, "simulateJob", role=role, result=result)
         page.reload()
-        expect(page.locator("#step-0 h2")).to_have_text(q["question"])
-        shot(page, "07-mapped", "#step-0 h2")
+        expect(page.locator("#proof-step-1 h2")).to_have_text(q["question"])
+        shot(page, "07-mapped", "#proof-step-1 h2")
         private = ok("Author", "myPapers")["papers"][0]
         page.goto(site + "/account/")
         expect(page.locator("#myPapers")).to_contain_text("stays unlisted")

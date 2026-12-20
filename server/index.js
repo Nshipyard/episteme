@@ -106,6 +106,11 @@ if (cmd) {
             fs.readFileSync(js ? "server/operator.js" : "server/operator.html"),
           );
         }
+        const record = url.pathname.match(/^\/research\/p\/([a-f0-9-]{36})(?:\/(card\.png)?)?$/);
+        if (process.env.DATABASE_URL && record) {
+          const { publicRecord } = await import("./public-record.js");
+          if (await publicRecord(db, record[1], !!record[2], res)) return;
+        }
         let p = "dist" + url.pathname;
         if (
           fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() &&

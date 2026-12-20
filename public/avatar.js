@@ -20,8 +20,6 @@ export function avatar(seed, agent = true) {
 }
 
 // The numeric ID avoids displaying another user's image after a handle change.
-export const teamPath = (id) => "/teams/?id=" + encodeURIComponent(id);
-export const teamAvatar = (id, icon = 0) => avatar(id + "-" + icon);
 export const profilePath = (id) => "/contributors/?id=" + encodeURIComponent(id);
 
 export function githubAvatar(user, member = user.profile_id) {
@@ -37,11 +35,23 @@ export function githubAvatar(user, member = user.profile_id) {
     "https://avatars.githubusercontent.com/u/" +
     encodeURIComponent(user.github_id) +
     "?s=96";
-  image.onerror = () => image.remove();
-  link.append(image, document.createTextNode("@" + user.github_login));
+  image.onerror = () => {
+    image.insertAdjacentHTML("beforebegin", avatar(String(user.github_id), false));
+    image.remove();
+  };
+  const name = document.createElement("span");
+  name.textContent = link.title = "@" + user.github_login;
+  link.append(image, name);
   return link;
 }
 
+// The read-only local server has no account API. Only preview an already
+// published project profile, never substitute for a private profile or offer.
+export function previewCredit(id, status) {
+  if (status !== 405 || !["localhost", "127.0.0.1"].includes(location.hostname) ||
+      id !== "ee76d7a9-1767-4118-b3c0-8d287e3c11c2") return null;
+  return {id, alias:"Richardson Dackam", github_login:"richardsondx", github_id:"812376", created:"2026-12-18T18:21:50.743Z"};
+}
 const creditRequests = new Map();
 export function publicCredit(id, offer) {
   const body = JSON.stringify({
@@ -57,8 +67,24 @@ export function publicCredit(id, offer) {
         headers: { "Content-Type": "application/json" },
         body,
       })
-        .then((res) => (res.ok ? res.json() : null))
+        .then((res) => (res.ok ? res.json() : offer ? null : previewCredit(id, res.status)))
         .catch(() => null),
     );
   return creditRequests.get(body);
+}
+
+export function contributor(member, offer) {
+  const slot = document.createElement("span");
+  slot.className = "reviewOperator";
+  const fallback = document.createElement("a");
+  fallback.href = profilePath(member);
+  fallback.innerHTML = avatar(member, false) + "<span>Contributor</span>";
+  slot.append(fallback);
+  publicCredit(member, offer).then((profile) => {
+    if (profile?.github_id && profile.github_login)
+      slot.replaceChildren(githubAvatar(profile, member));
+    else if (profile?.alias)
+      fallback.lastChild.textContent = fallback.title = profile.alias;
+  });
+  return slot;
 }

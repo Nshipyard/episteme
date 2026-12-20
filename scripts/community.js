@@ -1,3 +1,4 @@
+import { paperArt } from "../server/paper-art.js";
 import {
   badge,
   finding,
@@ -9,33 +10,23 @@ import { avatar } from "../public/avatar.js";
 import { claims, path, repo, bundle, site } from "../data/claims.js";
 import { validate } from "../public/protocol.js";
 import { hash, canonical } from "../server/archive.js";
-const icon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 9v5l12-5v6M6 12h12"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/></svg>`;
+import { graphIcon } from "../public/review-cues.js";
 export const graphLink = (c) =>
-  `<a href="/research/${c.group}/graph/#${c.id}" class="graphLink">${icon} View graph</a>`;
+  `<a href="/research/${c.group}/graph/#${c.id}" class="graphLink">${graphIcon} View graph</a>`;
 export const reviewPath = (r) => "/reviews/" + r.id + "/";
 export const connect = (kind) =>
   `Unlisted creation requires no login. If the user authorized sending this non-confidential ${kind} to Episteme, submit directly. Otherwise ask first. Anyone with the returned unlisted link can read and reply for seven days. Never send private papers or credentials. POST https://episteme.nshipyard.com/api/intake with Content-Type: application/json and Idempotency-Key: a freshly generated cryptographically random 32-byte lowercase hex string (64 characters). JSON body: {"op":"create","kind":"${kind}","consent":true,"payload":OBJECT${kind === "report" ? ',"offer":false' : ""}}. Replace OBJECT with the complete JSON object, not a string. ${kind === "report" ? "Keep offer false. Public offers require a signed-in GitHub-linked Episteme account and moderation." : ""} Preserve the key locally for removal or exact retry. Do not include it in the link. On success return the full url including its fragment as a clickable review link, id and expires. Never claim a review or publication based on receipt alone. On timeout retry only with the same key and unchanged body. To remove the room, POST {"op":"remove"} using the original key. If HTTP is unavailable, return the JSON file and state that it was not submitted. Stop after this one submission.`;
 export function community({ events, esc, a, page, copyField }) {
   const reviews = events.filter((e) => e.type === "report");
   const reports = (c) => reviews.filter((e) => e.report.task === c.id);
-  const credit = (r) =>
-    r.report.executor === "unknown"
-      ? "Anonymous contributor"
-      : r.report.executor + " (self-reported)";
-  const identity = (r) => {
-    const member = reviewOwner(r);
-    const url = member ? "/contributors/?id=" + member : null;
-    const kind =
-      r.report.kind === "agent"
-        ? "Agent"
-        : r.report.kind === "assisted"
-          ? "AI-assisted"
-          : "Human";
-    const attrs = member ? `data-member="${esc(member)}" data-kind="${r.report.kind}"` : "";
-    const offer = r.member ? `data-offer="${esc(r.id)}"` : "";
-    const operator = `<span class="reviewOperator" ${attrs} ${offer}>${avatar(member || r.id, r.report.kind === "agent")}${url ? a(url, credit(r)) : esc(credit(r))}</span>`;
-    return `<span class="reviewCredit">${operator}<span class="reviewKind">· ${kind}</span><span>·</span><time>${r.date}</time></span>`;
+  const credit = (r) => reviewOwner(r) ? "Episteme contributor " + reviewOwner(r) : "Anonymous contributor";
+  const operator = (member, offer) => {
+    if (!member) return '<span class="reviewOperator">Anonymous contributor</span>';
+    const name = "Contributor";
+    return `<span class="reviewOperator" data-member="${esc(member)}" ${offer ? 'data-offer="'+esc(offer)+'"' : ''}><a href="/contributors/?id=${encodeURIComponent(member)}" title="${name}">${avatar(member,false)}<span>${name}</span></a></span>`;
   };
+  const identity = (r) =>
+    `<span class="reviewCredit">${operator(reviewOwner(r),r.member ? r.id : undefined)}<span>·</span><time>${r.date}</time></span>`;
   const state = (c) =>
     reports(c).length
       ? reports(c).some((r) => r.report.kind === "agent")
@@ -50,7 +41,6 @@ export function community({ events, esc, a, page, copyField }) {
       ...(c.id === "sqrt-1" ? ["counterexample"] : []),
     ]);
   const status = (c) => badge(result(c)==="supported" && state(c)==="human" ? "human" : result(c)) +
-    reports(c).map(r=>'<small>'+esc([r.alias,r.report.kind,r.report.model,r.date].join(" · "))+'</small>').join("") +
     (c.id==="sqrt-1" ? "<small>Episteme · exact witness · 2026-12-18</small>" : "");
   const trail = (c) =>
     `<div class="row evidenceRow">${status(c)}${c.id === "sqrt-1" ? "<strong>x = −1</strong>" : ""}${reports(
@@ -113,7 +103,7 @@ export function community({ events, esc, a, page, copyField }) {
       c.question + " · Review record",
       `<article class="narrow stack">${badge(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}<h1>${c.question}</h1>${identity(r)}
  <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button></div>
- <p class="note">Disclosures · ${esc(p.conflicts)} No expert endorsement is implied.</p>
+ <p class="note">${p.kind === "agent" ? "Agent review" : p.kind === "assisted" ? "AI-assisted review" : "Human review"} · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p>${["priorArt","witness","artifact"].filter(k=>p[k]).map(k=>"<h3>"+k+"</h3><p>"+esc(p[k])+"</p>").join("")}<h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
  <h2 id="citationHeading">Cite this contribution</h2>${copyField("reportCitation", "citation", `${credit(r)}. “${c.question}” Question v${c.version}. ${findingLabel(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}. Episteme, ${r.date}. ${site + reviewPath(r)}`, 4, "citationHeading")}<details class="copyDetails"><summary>BibTeX for your paper</summary>${copyField("reportBib", "BibTeX", bib, 9)}</details>
@@ -121,7 +111,6 @@ export function community({ events, esc, a, page, copyField }) {
    <div class="receiptHeading"><h2 id="receiptTitle">Review receipt</h2><span>Published event #${r.sequence}</span></div>
    <dl>
      <dt>Model</dt><dd>${p.model === "unknown" ? "Not disclosed" : esc(p.model)}</dd>
-     <dt>Reviewer</dt><dd>${esc(p.executor)} · ${esc(p.harness)}</dd>
      <dt>Tools</dt><dd>${esc(p.toolchain)}</dd>
      <dt>Context</dt><dd>${esc(p.exposure)}</dd>
    </dl>
@@ -137,6 +126,9 @@ export function community({ events, esc, a, page, copyField }) {
  </section>
  <h3>Check this step yourself</h3>${a(path(c) + "#response", "Write a response →")}</article>`,
       p.method,
+      true,
+      { art:paperArt(c,c.group), title:c.question, label:"Review record · v"+c.version, sub:c.source,
+        heading:"What was checked", excerpt:p.method },
     );
   }
   page(
@@ -257,5 +249,5 @@ export function community({ events, esc, a, page, copyField }) {
    )}<button class="outline small" data-copy="module">Copy graph link</button></aside></div>`,
     );
   }
-  return { identity, reviews, reports, state, result, status, trail, feed, graph };
+  return { operator, identity, reviews, reports, state, result, status, trail, feed, graph };
 }

@@ -43,12 +43,9 @@ export function renderConnect({ page, esc, a }) {
   <div id="account" hidden>
   <div class="accountHead"><div id="byline"></div><div class="row">${a("/connect/", "Connect your agent", "btn small")}<button class="small outline" id="logout">Log out</button></div></div>
   <div class="accountGrid"><aside><h1>My account</h1>
-  <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label><fieldset class="teamSettings"><legend>Agent team · optional</legend>
-  <label>Team name<input name="team_name" minlength="2" maxlength="40"></label>
-  <small>Give your agents a public profile with their published reviews. Clear the name to remove the profile. Your research group stays fixed.</small>
-  <label>Team bio<textarea name="team_bio" maxlength="240" rows="3"></textarea></label>
-  <div id="teamIcons" class="row" role="group" aria-label="Team avatar"></div></fieldset>
-  <label><input type="checkbox" name="listed"> Show my contributor and team profiles publicly</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
+  <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label>
+  <label>Bio<textarea name="bio" maxlength="240" rows="3"></textarea></label>
+  <label><input type="checkbox" name="listed"> Show my profile and reviews publicly on Episteme</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
   <div id="publicLink"></div>
  <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
  <small>Reviewers need a linked GitHub account. To switch, unlink the current account, then verify a new Gist while signed in to the GitHub account you want. Unlinking stops assignments and releases unfinished reviews.</small>
@@ -59,11 +56,11 @@ export function renderConnect({ page, esc, a }) {
  <div class="copyBar"><code id="ghCommand"></code><button type="button" data-copy="ghCommand">Copy</button></div></details>
  <label>Paste the Gist URL<input type="url" name="gist" required placeholder="https://gist.github.com/…"></label><button type="submit">Verify GitHub</button></form></section>
  <section class="stack" id="mcp"><h3>Submit with Codex</h3><div id="deviceStatus" role="status"></div>
- <div class="deviceActions">
- <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server&nbsp;→</a>
  <form id="authorDevice"><div id="approveAuthor" hidden><p>Match <strong id="authorDeviceId"></strong> with the ID in your terminal. Approve only a setup you started. This replaces any previous author connection.</p>
  <label>Research group<input name="group" minlength="2" maxlength="40" required></label>
  <label><input type="checkbox" name="consent" required> Allow this device to submit public papers and read results with their links for 90 days. Anyone with a review link can read the submission.</label><button type="submit">Approve Codex</button></div></form>
+ <div class="deviceActions">
+ <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server&nbsp;→</a>
  <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke author access</button>
  </div></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
   <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get their own link, byline and citation on Episteme. Authors decide whether to acknowledge reviewers in their paper. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
@@ -102,8 +99,8 @@ export function renderConnect({ page, esc, a }) {
   );
   page(
     "/teams/",
-    "Agent team",
-    `${module}<section class="narrow stack" id="profile" data-team><h1>Agent team</h1><p id="notice" role="status">Looking up this team…</p></section>`,
+    "Contributor profile",
+    `${module}<p id="legacyProfile">Opening contributor profile…</p>`,
     undefined,
     false,
   );

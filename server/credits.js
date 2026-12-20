@@ -1,3 +1,5 @@
+import { reviewPin } from "./repairs.js";
+import { superseded } from "../public/obligations.js";
 import { datedCitation, validPriorArt } from "../public/protocol.js";
 import { validateCheck } from "./check.js";
 import { appointed } from "./editorial.js";
@@ -124,9 +126,9 @@ export async function humanReview(b, me, one, many) {
   );
   requireCredit(paper, 403, "Unavailable paper or reviewer conflict.");
   requireCredit(
-    b.digest === paper.fingerprint &&
-      Number.isInteger(b.step) &&
-      paper.steps[b.step],
+    Number.isInteger(b.step) &&
+      paper.steps[b.step] && !superseded(paper.steps).has(b.step) &&
+      b.digest === reviewPin(paper.fingerprint,paper.steps,b.step),
     409,
     "Check the paper pin and step.",
   );
@@ -185,7 +187,7 @@ export async function humanReview(b, me, one, many) {
     me.id,
     me.team,
     paper.id + "/" + b.step,
-    paper.fingerprint,
+    b.digest,
     paper.id,
     me.github_id,
     me.listed,

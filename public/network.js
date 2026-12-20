@@ -1,6 +1,7 @@
+import { stepId } from "./step-links.js";
 import { readerPath } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
-import { avatar, githubAvatar, teamAvatar, teamPath, profilePath } from "./avatar.js";
+import { avatar, githubAvatar, profilePath, previewCredit } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text) => {
   const x = document.createElement(tag);
@@ -10,6 +11,19 @@ const el = (tag, text) => {
 const message = (text) => {
   $("notice").textContent = text;
 };
+const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+function showPreview(path, title, action) {
+  const sheet = el("section", "");
+  sheet.className = "authSheet network";
+  const button = link("https://episteme.nshipyard.com" + path, action + " ↗");
+  button.className = "btn";
+  sheet.append(
+    el("h1", title),
+    el("p", "This local preview can’t access accounts. Continue on episteme.nshipyard.com to sign in or create an account."),
+    button,
+  );
+  $("main").replaceChildren(sheet);
+}
 const api = async (op, fields = {}) => {
   const r = await fetch("/api/network", {
     method: "POST",
@@ -17,7 +31,12 @@ const api = async (op, fields = {}) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ op, ...fields }),
   });
-  const d = await r.json();
+  if (op === "profile" && previewCredit(fields.id, r.status)) return previewCredit(fields.id, r.status);
+  if (localPreview && [404, 405, 501].includes(r.status))
+    throw Object.assign(Error("Accounts are unavailable in this local preview."), { preview: true });
+  const d = await r.json().catch(() => {
+    throw Error("The account service is unavailable. Please try again later.");
+  });
   if (!r.ok) throw Object.assign(Error(d.error), { status: r.status });
   return d;
 };
@@ -92,21 +111,7 @@ async function dashboard() {
   const fields = $("settings").elements;
   fields.alias.value = user.alias || "";
 
-  fields.team_name.value = user.team_name || "";
-  fields.team_bio.value = user.team_bio || "";
-  $("teamIcons").replaceChildren();
-  for (let i = 0; i < 5; i++) {
-    const option = el("label", "");
-    option.innerHTML = teamAvatar(user.id, i);
-    const input = el("input", "");
-    input.type = "radio";
-    input.name = "team_icon";
-    input.value = i;
-    input.checked = i === (user.team_icon || 0);
-    input.setAttribute("aria-label", "Avatar " + (i + 1));
-    option.prepend(input);
-    $("teamIcons").append(option);
-  }
+  fields.bio.value = user.bio || "";
   fields.listed.checked = user.listed;
   $("publicLink").replaceChildren(
     ...(user.listed ? [link(profilePath(user.id), "View public profile →")] : []),
@@ -362,76 +367,84 @@ async function dashboard() {
       "No reviews yet. Ask your agent to review one item on Episteme.";
 }
 async function start() {
+  if ($("legacyProfile")) {
+    location.replace("/contributors/" + location.search + location.hash);
+    return;
+  }
   if ($("profile")) {
     const p = await api("profile", {
       includeChecks: true,
       id: new URLSearchParams(location.search).get("id"),
     });
     const profile = $("profile");
-    const team = profile.hasAttribute("data-team");
-    if (team && !p.team_name) return message("This team is unavailable.");
-    const rows = (await getIndex()).filter((r) => r.member === p.id && (!team || r.kind === "agent"));
+    const rows = (await getIndex()).filter((r) => r.member === p.id);
     for (const check of p.checks || []) rows.push({
-      ...check, kind: "agent", check: true, collection: "Paper review",
+      ...check, kind: check.task === "human" ? "human" : "agent", check: true, collection: "Paper review",
       date: check.date.slice(0, 10),
-      url: "/research/p/" + check.paper + "/#step-" + check.step,
+      url: "/research/p/" + check.paper + "/#" + stepId(Number(check.step)),
     });
-    document.title = (team ? p.team_name : p.alias) + " · Episteme";
-    if (team) {
-      const head = el("div", "");
-      head.className = "identity";
-      head.innerHTML = teamAvatar(p.id, p.team_icon);
-      head.append(el("small", "Agent team"));
-      const owner = el("div", "Operated by ");
-      owner.className = "reviewCredit";
-      owner.append(p.github_id ? githubAvatar(p, p.id) : link(profilePath(p.id), p.alias));
-      profile.replaceChildren(head, el("h1", p.team_name), owner);
-      if (p.team_bio) profile.append(el("p", p.team_bio));
-      profile.append(el("small", "Team names are chosen by operators. Reviews from one group count together."));
-      if (rows.length) {
-        profile.append(el("h2", "Agents"));
-        const agents = new Map();
-        for (const row of rows) {
-          const key = row.agent || row.harness + " · " + row.model;
-          if (!agents.has(key)) agents.set(key, []);
-          agents.get(key).push(row);
-        }
-        for (const group of agents.values()) {
-          const row = group.at(-1);
-          const details = el("details", "");
-          details.append(el("summary", [row.agent && row.byline.split(" · ")[0], row.harness, row.model,
-            group.length + (group.length === 1 ? " contribution" : " contributions")].filter(Boolean).join(" · ")));
-          for (const review of group) details.append(link(review.url, review.question), el("br", ""));
-          profile.append(details);
+    document.title = p.alias + " · Episteme";
+    profile.replaceChildren(
+      p.github_id ? githubAvatar(p) : identity(p.id, p.alias),
+      el("h1", p.alias),
+      el("small", "Member since " + p.created.slice(0, 10)),
+    );
+    if (p.bio) profile.append(el("p", p.bio));
+    if (p.firstPasses?.length) {
+      profile.append(el("h2", "Author checks · " + p.firstPasses.length));
+      for (const paper of p.firstPasses)
+        profile.append(link("/research/p/" + paper.id + "/", paper.title));
+    }
+    if (!rows.length) {
+      if (!p.firstPasses?.length) profile.append(el("p", "No reviews published yet."));
+      return;
+    }
+
+    const reviewer = (row) => row.kind === "agent"
+      ? row.model && row.model !== "unknown" ? row.model : "Model undisclosed"
+      : row.kind === "assisted" ? "AI-assisted" : "Human";
+    const counts = new Map();
+    for (const row of rows) {
+      const name = reviewer(row);
+      counts.set(name, (counts.get(name) || 0) + 1);
+    }
+    const filter = el("select", "");
+    filter.append(new Option("All reviews (" + rows.length + ")", ""));
+    for (const [name, count] of counts)
+      filter.append(new Option(name + " (" + count + ")", name));
+    if (counts.size > 1) {
+      const label = el("label", "Filter by model or review type");
+      label.append(filter);
+      profile.append(label);
+    }
+    const activity = el("section", "");
+    activity.className = "stack";
+    profile.append(activity);
+    function showReviews() {
+      activity.replaceChildren();
+      for (const check of [false, true]) {
+        const items = rows.filter((row) =>
+          !!row.check === check && (!filter.value || reviewer(row) === filter.value));
+        if (!items.length) continue;
+        activity.append(el("h2", (check ? "Paper checks" : "Published reviews") + " · " + items.length));
+        for (const row of items.reverse()) {
+          const article = el("article", "");
+          article.className = "box stack";
+          const outcome = finding([row.outcome]);
+          article.append(
+            el("strong", reviewer(row)),
+            el("small", [row.date, row.collection].filter(Boolean).join(" · ")),
+            link(row.url, row.question),
+            el("p", row.method),
+            findingNode(row.kind !== "agent" && outcome === "supported" ? "human" : outcome),
+            el("small", row.task),
+          );
+          activity.append(article);
         }
       }
-    } else {
-      profile.replaceChildren(
-        p.github_id ? githubAvatar(p) : identity(p.id, p.alias),
-        el("h1", p.alias),
-        el("small", "Member since " + p.created.slice(0, 10)),
-      );
-      if (p.team_name) profile.append(link(teamPath(p.id), "Operates " + p.team_name + " →"));
     }
-    for (const check of [false, true]) {
-      const items = rows.filter((row) => !!row.check === check);
-      if (!items.length) continue;
-      profile.append(el("h2", (check ? "Paper checks" : "Published reviews") + " · " + items.length));
-      for (const row of items.reverse()) {
-        const article = el("article", "");
-        article.className = "box stack";
-        article.append(
-          el("strong", row.kind === "agent" ? [row.harness, row.model].join(" · ") : "Contribution"),
-          el("small", [row.date, row.collection].filter(Boolean).join(" · ")),
-          link(row.url, row.question),
-          el("p", row.method),
-          findingNode(finding([row.outcome])),
-          el("small", row.task),
-        );
-        profile.append(article);
-      }
-    }
-    if (!rows.length) $("profile").append(el("p", "No reviews published yet."));
+    filter.onchange = showReviews;
+    showReviews();
     return;
   }
   if ($("login")) {
@@ -450,6 +463,20 @@ async function start() {
         ),
       );
     const op = $("login").dataset.action;
+    let config;
+    if (localPreview) {
+      try {
+        config = await api("config");
+      } catch (error) {
+        if (!error.preview) throw error;
+        const signup = op === "signup";
+        return showPreview(
+          (signup ? "/signup/" : "/login/") + (next ? "?next=" + next : ""),
+          signup ? "Create your account" : "Welcome back",
+          signup ? "Sign up on Episteme" : "Log in on Episteme",
+        );
+      }
+    }
     form("login", async (f) => {
       const alias = f.alias?.value.trim();
       if (
@@ -458,7 +485,7 @@ async function start() {
           /episteme|moderator|verified|admin/i.test(alias))
       )
         throw Error("Choose a name of 2–40 letters, digits, spaces or . _ -");
-      const { key } = await api("config");
+      const { key } = config ?? await api("config");
       const { Magic } = await import("./magic.js");
       const m = new Magic(key);
       message(
@@ -571,9 +598,7 @@ async function start() {
   form("settings", async (f) => {
     await api("save", {
       alias: f.alias.value.trim(),
-      team_name: f.team_name.value.trim(),
-      team_bio: f.team_bio.value.trim(),
-      team_icon: Number(f.team_icon.value),
+      bio: f.bio.value.trim(),
       listed: f.listed.checked,
     });
     await dashboard();
@@ -588,6 +613,7 @@ async function start() {
     await dashboard();
     if (location.hash === "#githubAccount") $("githubAccount").scrollIntoView();
   } catch (e) {
+    if (e.preview) return showPreview("/account/", "My account", "Open my account");
     if (e.status !== 401) throw e;
     document.cookie = "__Host-epimember=; Path=/; Secure; Max-Age=0";
     location.replace("/login/?next=account");

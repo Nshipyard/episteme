@@ -1,7 +1,6 @@
 import missing from "./404.js";
 import pg from "pg";
-import fs from "node:fs";
-import { renderRecord } from "../server/metadata.js";
+import { publicRecord } from "../server/public-record.js";
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL?.replace(
     "sslmode=require",
@@ -11,22 +10,6 @@ const pool = new pg.Pool({
   connectionTimeoutMillis: 8000,
 });
 export default async function handler(req, res) {
-  const id = req.query.id;
-  if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id))
-    return missing(req,res);
-  const { rows } = await pool.query(
-    "SELECT body,delisted_at FROM papers WHERE id::text=$1 AND published_at IS NOT NULL AND expires>now()",
-    [id],
-  );
-  if (!rows.length) return missing(req,res);
-  if (rows[0].delisted_at) res.setHeader("X-Robots-Tag","noindex");
-  const template = fs.readFileSync("dist/public-reader.html", "utf8");
-  res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.end(
-    renderRecord(
-      template,
-      rows[0].body,
-      "https://episteme.nshipyard.com/research/p/" + id + "/",
-    ),
-  );
+  if (!(await publicRecord(pool, req.query.id, req.query.image === "1", res)))
+    return missing(req, res);
 }

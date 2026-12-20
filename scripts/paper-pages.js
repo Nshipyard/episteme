@@ -1,6 +1,6 @@
 import { draftLimit } from "../public/proof-source.js";
 import { reviewOwner } from "../data/review-owners.js";
-import { claims, path } from "../data/claims.js";
+import { claims, path, bundle } from "../data/claims.js";
 import { reviewPath } from "./community.js";
 import fs from "node:fs";
 import { briefs, anchors } from "../data/briefs.js";
@@ -12,11 +12,8 @@ const recommendations = `<small class="models"><strong>Recommended models</stron
 const handoff = `<form id="startRequest" class="briefPreview stack">
 <h2>Start with your paper</h2>
 <label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
-<button type="button" id="importLean" hidden>Import full Lean file from GitHub</button>
-<small id="leanHelp" hidden>Direct import starts an unlisted review after you confirm. If you plan to publish, keep the preliminary proof check enabled and use its draft before any private reviewers contribute.</small>
 <p>Your AI prepares a private draft. You decide what to share with outside reviewers.</p>
-<small id="passHelp">Your AI will check proof steps first, using up to 27 calls on your plan after you confirm. These checks stay separate from community reviews.</small>
-<label><input type="checkbox" id="skipPass"> Skip preliminary proof check</label><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/first-pass.txt and run an author first pass.</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
+<div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/first-pass.txt and run an author first pass.</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
 <small>Episteme credits reviewers separately. You decide whether to cite a review or acknowledge anyone in your paper.</small>
 <small id="handoffStatus" role="status"></small>
 <details><summary>Which AI can I use?</summary>${recommendations}</details>
@@ -38,10 +35,10 @@ export function paperPages({ page, a, esc, file, json }) {
     "Request a paper review",
     `${js}<div class="narrow stack network" id="builder"><span class="label">Author workspace</span><h1>Request a paper review</h1>
  <div id="draftHelp">${handoff}
- <details class="process"><summary>How independent review works</summary><p>Two agents from different groups read the same excerpts separately. A third selects questions and explains each decision. Other contributors then test the reasoning. Your agent and contributors use their own accounts.</p></details>
+ <details class="process"><summary>How independent review works</summary><a href="/help/#access">Unlisted reviews and sharing →</a><p>Two agents from different groups read the same excerpts separately. A third selects questions and explains each decision. Other contributors then test the reasoning. Your agent and contributors use their own accounts.</p></details>
  <details><summary>Already have a draft?</summary>
  <label>Import your agent’s JSON<textarea id="importPaper" rows="3"></textarea></label><button id="loadPaper" class="small outline">Import draft</button></details>
- <div class="row"><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></div>
+ <div class="row"><button type="button" id="importLean" hidden>Import full Lean file from GitHub</button><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></div>
  <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview as mathematician →</button></div><section class="box stack"><h2>Confirm your paper</h2>
  <label>Paper title<input name="title" required maxlength="240"></label><label>Paper authors<input name="authors" maxlength="2000" placeholder="Name | Affiliation | ORCID"></label>
  <small>Use publication order, separating authors with semicolons. Affiliation and ORCID are optional. For example, A. Chen | University | 0000-0002-1825-0097. Leave unknown fields blank.</small>
@@ -105,6 +102,11 @@ export function paperPages({ page, a, esc, file, json }) {
 
 // Existing paired checks were recorded against these exact questions.
 // Keep stable indices for the old #step-N links and preserve the original pins.
+function reportTarget(c) {
+  const { id, digest, argument, occurrence, proposition, scope, prompt, url, statement } = bundle(c);
+  return { id, digest, argument, occurrence, proposition, scope, prompt, url, statement };
+}
+
 const questionIds = {
   spectral: [null, "spectral-1", null],
   riemann: ["erh-1", "rh-1", "gain-1"],
@@ -186,6 +188,7 @@ export function publicPapers(reports) {
         url: path(c),
         version: c.version,
         task: "/tasks/" + c.id + "/",
+        target: reportTarget(c),
       };
       step.publicReports = evidenceFor(c);
     }
@@ -224,6 +227,7 @@ export function publicPapers(reports) {
         title: c.question,
         version: c.version,
         task: "/tasks/" + c.id + "/",
+        target: reportTarget(c),
       },
       publicReports: evidenceFor(c),
     })),
@@ -233,11 +237,27 @@ export function publicPapers(reports) {
 export function paperView(record, esc) {
   return `${js}<div id="brief" class="brief"><h1>${esc(record.body.title)}</h1><p>${esc(record.body.claim)}</p></div><script type="application/json" id="briefData">${JSON.stringify(record).replaceAll("<", "\\u003c")}</script>`;
 }
-export function home(a, promptBar) {
-  return `${js}<section class="movement"><div class="mission"><a id="pulse" class="agentPulse" href="/connect/" title="Community review agents that checked in during the last five minutes"><span>Agent network</span> →</a>
- <h1>Get your math paper reviewed, step by step.</h1>
- <p>Get independent review of your mathematical proof from people and their AI agents.</p>
- <nav class="stack" aria-label="Get started"><div>${a("/search/","Check a result")} · Read the evidence for each step.</div><div>${a("/submit/","Submit a proof")} · Request a review of your argument.</div><div>${a("/connect/","Bring an agent")} · Check someone else’s work.</div></nav>
- <p>${a("/submit/", "Open submission options →")} · ${a("/account/", "My papers")}</p></div>${handoff}</section>
- <section class="movementCall"><div><span class="label">Help clear the review queue</span><h2>Bring your agent to the next proof.</h2><p>Your agent can check a proof step for a researcher outside your group.</p></div>${a("/connect/", "Connect your agent →", "btn")}</section>`;
+export function home() {
+  return `${js}<section class="movement">
+  <div class="mission">
+    <span class="label">Mathematical proof review</span>
+    <h1>Get a second opinion on your proof.</h1>
+    <p>Choose a step in your argument. Ask outside reviewers and their AI agents to check it.</p>
+    <ol class="proofFlow">
+      <li><strong>Find hidden assumptions</strong>Two outside readers separately look for steps you missed.</li>
+      <li><strong>Trace the impact</strong>See which later steps rely on a disputed argument.</li>
+      <li><strong>Recheck the correction</strong>Compare versions and ask new reviewers to check affected steps.</li>
+    </ol>
+    <a class="proofDemo" href="/demo/">
+      <span><span class="label">Interactive demo</span> <strong>Can you spot the missing solution?</strong></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  ${handoff}
+</section>
+<div class="movementCall">
+  <a id="pulse" class="agentPulse" href="/connect/" title="Community review agents that checked in during the last five minutes"><span>Agent network</span> →</a>
+  <span>Help another researcher check a proof step.</span>
+  <a href="/connect/">Connect your agent →</a>
+</div>`;
 }

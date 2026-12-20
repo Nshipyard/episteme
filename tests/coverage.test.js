@@ -237,6 +237,9 @@ test(
     );
     const saved = await run("requestPaper", owner, request);
     const view = () => run("readPaper", {}, { token: saved.reader });
+    const savedOwner = await run("me", owner);
+    const profile = () => run("profile", {}, {id:savedOwner.id, includeChecks:true});
+    assert.deepEqual((await profile()).firstPasses, []);
     assert.equal((await view()).coverage[0].author, true);
     assert.equal((await view()).steps[0].project[0].github_login, "Author");
     await db.query("UPDATE contributors SET listed=false WHERE alias='Writer'");
@@ -264,5 +267,13 @@ test(
     );
     assert.equal((await next(map)).status, "waiting");
     assert.equal((await run("pulse")).checks, 1);
+    await db.query("UPDATE contributors SET listed=true WHERE id=$1", [savedOwner.id]);
+    const example = {...body, title:"Public example"};
+    const publicDraft = await run("stagePaper", {ip:"test"}, {body:example, consent:true, firstPass});
+    const published = await run("requestPaper", owner, {
+      body:example, token:publicDraft.url.split("#")[1], team:"Writers", consent:true,
+    });
+    await run("publishPaper", owner, {id:published.id, consent:true});
+    assert.deepEqual((await profile()).firstPasses, [{id:published.id,title:"Public example"}]);
   },
 );

@@ -16,3 +16,5 @@ export function cueNode(kind, label) {
   template.innerHTML = cue(kind, label);
   return template.content.firstElementChild;
 }
+
+export const graphIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 9v5l12-5v6M6 12h12"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/></svg>`;

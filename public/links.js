@@ -23,17 +23,17 @@ function el(tag, text) {
   e.textContent = text;
   return e;
 }
-export function wireShare(kind, get) {
-  const button = $("sharePacket");
+export function wireShare(kind, get, lookup = $) {
+  const button = lookup("sharePacket");
   if (!button) return;
   let retry,
     revision = 0;
   const invalidate = () => {
     revision++;
     retry = null;
-    $("linkConsent").checked = false;
-    if ($("offer")) $("offer").checked = false;
-    const out = $("linkResult"),
+    lookup("linkConsent").checked = false;
+    if (lookup("offer")) lookup("offer").checked = false;
+    const out = lookup("linkResult"),
       remove = out.querySelector("button.plain");
     // A blur change can fire between pointerdown and click. Keep the target mounted.
     for (const child of [...out.childNodes])
@@ -42,16 +42,16 @@ export function wireShare(kind, get) {
       remove.textContent = "Remove previous link";
     }
   };
-  for (const form of [$("author"), $("reply"), $("file")])
+  for (const form of [lookup("author"), lookup("reply"), lookup("file")])
     if (form) {
       for (const action of ["input", "reset", "change"])
         form.addEventListener(action, invalidate);
     }
   button.onclick = async () => {
     const payload = get();
-    const output = $("linkResult");
-    if (!payload || !$("linkConsent").checked) {
-      output.textContent = "Prepare the packet and confirm link access first.";
+    const output = lookup("linkResult");
+    if (!payload || !lookup("linkConsent").checked) {
+      output.textContent = payload ? "Confirm link access first." : "Prepare the packet and confirm link access first.";
       return;
     }
     const started = revision;
@@ -60,7 +60,7 @@ export function wireShare(kind, get) {
       payload,
       kind,
       consent: true,
-      offer: $("offer")?.checked || false,
+      offer: lookup("offer")?.checked || false,
     };
     if (retry?.body !== JSON.stringify(data))
       retry = { key: nonce(), body: JSON.stringify(data) };
@@ -74,15 +74,16 @@ export function wireShare(kind, get) {
         return;
       }
       const a = el("a", "Open review link ↗");
-      a.href = r.url;
+      // The receipt names the canonical host, even for a local database.
+      a.href = "/review/" + new URL(r.url).hash;
       const copy = el("button", "Copy link");
       copy.className = "small outline";
       copy.onclick = async () => {
         try {
-          await navigator.clipboard.writeText(r.url);
+          await navigator.clipboard.writeText(a.href);
           copy.textContent = "Copied";
         } catch {
-          output.append(el("code", r.url));
+          output.append(el("code", a.href));
         }
       };
       const remove = el("button", "Remove link");
@@ -108,7 +109,7 @@ export function wireShare(kind, get) {
         el("small", "Keep this tab to remove the link early."),
       );
     } catch (e) {
-      output.textContent = e.message;
+      output.textContent = e.message === "Invite service offline" ? "Sharing is offline on this server. You can still download the report." : e.message;
     } finally {
       button.disabled = false;
     }

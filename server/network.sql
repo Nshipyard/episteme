@@ -3,10 +3,18 @@ CREATE TABLE IF NOT EXISTS contributors (
  alias text, team text, listed boolean NOT NULL DEFAULT false,
  created timestamptz DEFAULT now()
 );
--- Display settings only. The fixed research group still determines independence.
-ALTER TABLE contributors ADD COLUMN IF NOT EXISTS team_name varchar(40);
-ALTER TABLE contributors ADD COLUMN IF NOT EXISTS team_bio varchar(240);
-ALTER TABLE contributors ADD COLUMN IF NOT EXISTS team_icon smallint DEFAULT 0;
+-- Preserve previously public bios on upgrade. Never expose a hidden draft.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_attribute WHERE attrelid='contributors'::regclass
+                 AND attname='bio' AND NOT attisdropped) THEN
+    ALTER TABLE contributors ADD COLUMN bio varchar(240);
+    IF EXISTS (SELECT FROM pg_attribute WHERE attrelid='contributors'::regclass
+               AND attname='team_bio' AND NOT attisdropped) THEN
+      UPDATE contributors SET bio=team_bio WHERE listed AND nullif(team_name,'') IS NOT NULL;
+    END IF;
+  END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS network_sessions (
  sid text PRIMARY KEY, member uuid NOT NULL REFERENCES contributors, proof text UNIQUE NOT NULL,
  expires timestamptz DEFAULT now()+interval '7 days'

@@ -66,7 +66,7 @@ export async function network(pool, b, auth = {}) {
   try {
     await many("BEGIN");
     async function run() {
-      if (isPaperOp(op)) return paperOp(b, one, many, auth.ip);
+      if (isPaperOp(op)) return paperOp(b, one, many, auth.ip, auth.sid);
       if (op === "login" || op === "signup") {
         check(auth.issuer && auth.proof, 401, "Sign in with Magic");
         let member = await one(
@@ -105,7 +105,7 @@ export async function network(pool, b, auth = {}) {
       if (op === "profile") {
         check(typeof b.id === "string" && /^[\da-f-]{36}$/.test(b.id));
         const row = await one(
-          "SELECT id,alias,created,team_name,team_bio,team_icon,github_login,github_id FROM contributors WHERE id::text=$1 AND listed",
+          "SELECT id,alias,created,bio,github_login,github_id FROM contributors WHERE id::text=$1 AND listed",
           b.id,
         );
         check(row, 404, "This profile is private or unavailable");
@@ -120,10 +120,17 @@ export async function network(pool, b, auth = {}) {
               row.github_id,
             ));
           return credited
-            ? { team_name: row.team_name, team_icon: row.team_icon, github_id: row.github_id, github_login: row.github_login }
+            ? { github_id: row.github_id, github_login: row.github_login }
             : {};
         }
         if (b.includeChecks === true && row.github_id) {
+          // Only first passes already credited on the public paper link back here.
+          row.firstPasses = await many(
+            `SELECT id, body->>'title' AS title FROM papers
+             WHERE owner=$1 AND author_github=$2 AND board ? 'local' AND board->>'credit'='true'
+               AND published_at IS NOT NULL AND delisted_at IS NULL AND expires>now()
+             ORDER BY published_at DESC`, row.id, row.github_id,
+          );
           row.checks = await many(
             `SELECT a.id, a.role AS task, a.received AS date, p.id AS paper,
                     p.body->>'title' AS question, a.result->>'model' AS model,
@@ -133,7 +140,7 @@ export async function network(pool, b, auth = {}) {
              FROM assignments a JOIN papers p ON p.id=a.paper
              WHERE a.member=$1 AND a.show_credit AND a.operator_github=$2
                AND a.state='submitted' AND p.published_at IS NOT NULL AND p.delisted_at IS NULL AND p.expires>now()
-               AND a.role IN ('challenge','rederive','followup')
+               AND a.role IN ('challenge','rederive','followup','human')
                AND split_part(a.task,'/',2) ~ '^[0-9]+$'
              ORDER BY a.received`, row.id, row.github_id,
           );
@@ -247,6 +254,8 @@ export async function network(pool, b, auth = {}) {
               x.team === a.team ||
               (a.github_id && x.operator_github === a.github_id);
             for (const c of candidates) {
+              if (c.retired) continue;
+              if (c.recheck && prior.some(x => x.paper === c.paper && conflict(x))) continue;
               if (!c.paper && a.topic !== "both" && a.topic !== c.group)
                 continue;
               // No proposer, auditor or steward may check an admitted step.
@@ -369,12 +378,12 @@ export async function network(pool, b, auth = {}) {
       }
       check(validKey(auth.sid), 401, "Sign in with Magic");
       const me = await one(
-        "SELECT c.id,c.alias,c.team,c.team_name,c.team_bio,c.team_icon,c.listed,c.github_login,c.github_id FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
+        "SELECT c.id,c.alias,c.team,c.bio,c.listed,c.github_login,c.github_id FROM contributors c JOIN network_sessions s ON c.id=s.member WHERE sid=$1 AND expires>now() FOR UPDATE OF c",
         hash(auth.sid),
       );
       check(me, 401, "Session expired");
       if (
-        ["myPapers", "publishPaper", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
+        ["repairStep", "myPapers", "publishPaper", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
       )
         return manage(b, me, one, many);
       if (["flagSubmission","reviewSubmissionIssue"].includes(op)) return moderateSubmission(b,me,one,many);
@@ -470,16 +479,12 @@ export async function network(pool, b, auth = {}) {
           422,
           "Choose a name of 2–40 letters, digits, spaces or . _ -",
         );
-        const name = b.team_name === undefined ? me.team_name : b.team_name;
-        const bio = b.team_bio === undefined ? me.team_bio : b.team_bio;
-        const icon = b.team_icon === undefined ? me.team_icon : b.team_icon;
-        check(name == null || name === "" || (label(name) && name.trim() === name),
-          422, "Choose a team name of 2–40 letters, digits, spaces or . _ -");
-        check(bio == null || (typeof bio === "string" && bio.length <= 240), 422, "Use up to 240 characters for your team bio.");
-        check(Number.isInteger(icon) && icon >= 0 && icon <= 4);
+        const bio = b.bio === undefined ? me.bio : b.bio;
+        check(bio == null || (typeof bio === "string" && bio.length <= 240),
+          422, "Use up to 240 characters for your bio.");
         await many(
-          "UPDATE contributors SET alias=$1,team_name=$2,listed=$3,team_bio=$4,team_icon=$5 WHERE id=$6",
-          b.alias, name || null, b.listed, bio || null, icon, me.id,
+          "UPDATE contributors SET alias=$1,listed=$2,bio=$3 WHERE id=$4",
+          b.alias, b.listed, bio ?? "", me.id,
         );
         return { id: me.id };
       }

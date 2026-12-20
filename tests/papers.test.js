@@ -200,6 +200,7 @@ test(
     await pair(auditor,"Auditor");
     process.env.EPISTEME_EDITORS=(await run("me",auditor)).github_id;
     assert.equal((await balance(writer)).balance,3);
+    const author = await run("save", owner, {alias:"Author", listed:true});
     const paid=[];
     for(let i=0;i<2;i++){
       const paper=await run("requestPaper",writer,{...req,team:"Writer",body:{...body,url:"https://example.org/"+i}});
@@ -215,6 +216,8 @@ test(
       for(const outcome of ["supported","counterexample","already known"])
         await assert.rejects(run("humanReview",owner,{...review,result:{...review.result,outcome}}),{status:422});
       const receipt=await run("humanReview",owner,review);
+      const history = await run("profile", {}, {id:author.id, includeChecks:true});
+      assert.ok(history.checks.some(c => c.id === receipt.id && c.task === "human"));
       const quality={id:receipt.id,digest:paper.fingerprint,pass:true,reason:"The boundary check covers this step."};
       await assert.rejects(run("spotCheck",owner,quality),{status:403});
       await run("spotCheck",auditor,quality);
@@ -238,7 +241,7 @@ test(
     await assert.rejects(run("withdrawPaper",owner,pub),{status:404});
     await assert.rejects(run("humanReview",writer,{id:fresh.id,digest:fresh.fingerprint,consent:true,step:0,result}),{status:403});
     const external = await user("External");
-    const {id: reviewer} = await run("save", external, {alias:"External", listed:true, team_name:"Test Lab"});
+    const {id: reviewer} = await run("save", external, {alias:"External", listed:true});
     const eligible = await pair(external,"External");
     await assert.rejects(run("next",eligible,lookup),{status:422});
     const target = {...lookup,publicConsent:true};
@@ -250,7 +253,7 @@ test(
     await submit(eligible,item);
     const profile = await run("profile", {}, {id:reviewer, includeChecks:true});
     assert.deepEqual(profile.checks.map(c => c.paper), [fresh.id]);
-    assert.equal((await run("readPaper",{},lookup)).steps[0].checks[0].team_name, "Test Lab");
+    assert.equal((await run("readPaper",{},lookup)).steps[0].checks[0].profile_id, reviewer);
     assert.equal((await run("publicPapers")).papers[0].checks,1);
     assert.equal((await run("readPaper",{},lookup)).steps[0].checks[0].result.outcome,"gap");
     const revision={...req,body:{...body,version:"v2",previous:fresh.id,authors:"A | Lab | 0000-0002-1825-0097",abstract:"A public abstract"}};

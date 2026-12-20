@@ -49,7 +49,7 @@ document.querySelectorAll("[data-copy]").forEach(
             ? location.href
             : el.dataset.copy === "url"
               ? location.origin + location.pathname
-              : $(el.dataset.copy).value ?? $(el.dataset.copy).innerText,
+              : $(el.dataset.copy).value ?? $(el.dataset.copy).textContent,
         );
         inform("Copied");
       } catch {
@@ -285,7 +285,8 @@ if ($("search")) {
     filter = $("filter"),
     params = new URLSearchParams(location.search);
   q.value = params.get("q") || "";
-  const corpus = await fetch("/corpus.json").then((r) => r.json());
+  const sources = $("sourceMatches");
+  let corpus, loading;
   let limit = 25;
   const reviewFilter = $("reviewFilter");
   const display = () => {
@@ -310,36 +311,54 @@ if ($("search")) {
     });
     if ($("openReviews")?.querySelector("h2")) $("openReviews").hidden=!publicCount;
     $("papers").replaceChildren();
-    const rows =
-      reviewFilter.value || (group && group !== "index")
-        ? []
-        : corpus.filter(([id]) =>
-            match(id.replaceAll("-", " ") + " OpenAI Math"),
-          );
-    for (const [id, , files, n] of rows.slice(0, limit)) {
-      let a = document.createElement("a");
-      a.className = "result";
-      a.href = $("papers").dataset.base + encodeURIComponent(id);
-      a.textContent = id.replaceAll("-", " ");
-      const meta = document.createElement("small");
-      meta.textContent = `OpenAI Math · ${files} TeX files · ${n} candidate blocks · source only ↗`;
-      a.append(meta);
-      $("papers").append(a);
+    const sourceOnly = group === "index";
+    const includeSources = sourceOnly || (!group && needle && !reviewFilter.value);
+    if (includeSources && !loading) {
+      loading = fetch("/corpus.json")
+        .then((r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then((data) => { corpus = data; })
+        .catch(() => { corpus = null; })
+        .then(display);
     }
+    const rows = includeSources && corpus
+      ? corpus.filter(([id]) => match(id.replaceAll("-", " ") + " OpenAI Math"))
+      : [];
+    sources.hidden = !rows.length;
+    sources.querySelector("summary").textContent =
+      "Source papers · " + rows.length;
+    if (sources.open) {
+      for (const [id] of rows.slice(0, limit)) {
+        const a = document.createElement("a");
+        a.className = "result";
+        a.href = $("papers").dataset.base + encodeURIComponent(id);
+        a.textContent = id.replaceAll("-", " ") + " ↗";
+        $("papers").append(a);
+      }
+    }
+    const sourceStatus = includeSources && !corpus
+      ? corpus === null ? "Source papers unavailable." : "Searching source papers…"
+      : "";
     $("count").textContent = [
       publicCount && publicCount + (publicCount === 1 ? " public review" : " public reviews"),
       count && count + (count === 1 ? " review question" : " review questions"),
-      rows.length && rows.length + (rows.length === 1 ? " source record" : " source records"),
-    ].filter(Boolean).join(" · ") || "No matches. Try a shorter term or clear the filter.";
+      sourceStatus,
+      rows.length && !publicCount && !count && !sourceOnly && "No matching reviews or questions.",
+    ].filter(Boolean).join(" · ") || (rows.length ? "" : "No matches. Try a shorter term or clear the filter.");
+    $("count").hidden = !$("count").textContent;
     $("more").hidden = rows.length <= limit;
   };
-  q.oninput =
-    reviewFilter.onchange =
-    filter.onchange =
-      () => {
-        limit = 25;
-        display();
-      };
+  sources.ontoggle = display;
+  q.oninput = reviewFilter.onchange = filter.onchange = () => {
+    limit = 25;
+    const sourceOnly = filter.value === "index";
+    if (sourceOnly) reviewFilter.value = "";
+    reviewFilter.disabled = sourceOnly;
+    sources.open = sourceOnly;
+    display();
+  };
   $("more").onclick = () => {
     limit += 25;
     display();
@@ -578,25 +597,22 @@ if (document.querySelector("[data-math]"))
 
 // Archived executor text is never treated as proof of a GitHub identity.
 for (const slot of document.querySelectorAll(".reviewOperator[data-member]")) {
-  const { member, offer, kind } = slot.dataset;
-  import("./avatar.js").then(async ({ publicCredit, githubAvatar, profilePath, teamPath, teamAvatar }) => {
-    const operator = await publicCredit(member, offer);
-    if (!operator?.github_id && !operator?.alias) return;
-    const owner = operator.github_id ? githubAvatar(operator, member) : document.createElement("a");
-    if (!operator.github_id) {
-      owner.href = profilePath(member);
-      owner.textContent = operator.alias;
+  const { member, offer } = slot.dataset;
+  import("./avatar.js").then(({ contributor }) => {
+    const owner = contributor(member, offer);
+    slot.replaceWith(owner);
+    const author = "Episteme contributor " + member;
+    const fields = document.querySelectorAll("#reportCitation,#reportBib");
+    if (fields.length) {
+      const update = () => {
+        const name = owner.querySelector("a")?.title;
+        if (!name || !/^@[a-zA-Z0-9-]+$/.test(name)) return;
+        for (const field of fields) field.value = field.value.replace(author, name);
+      };
+      new MutationObserver(update).observe(owner,{childList:true});
+      update();
     }
-    slot.replaceChildren(owner);
-    if (kind === "agent" && operator.team_name) {
-      const team = document.createElement("a");
-      team.href = teamPath(member);
-      team.innerHTML = teamAvatar(member, operator.team_icon);
-      team.append(operator.team_name);
-      slot.before(team, " · Operated by ");
-      slot.parentElement.querySelector(".reviewKind").remove();
-    }
-  }).catch(() => {});
+  });
 }
 
 // Delegate so badges added after the page loads get the same explanation.
@@ -633,23 +649,47 @@ async function authorProfile(root) {
     fetch("/curated-papers.json").then(r=>r.json()),
     fetch("/api/network",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"publicPapers"})}).then(r=>r.json()).catch(()=>null)
   ]);
-  const works=[...curated,...(live?.papers||[])].flatMap(p=>{
-    const person=bibliography(p).authors.find(a=>query.get("orcid")?a.orcid===query.get("orcid"):!a.orcid&&a.name===query.get("name"));
-    return person?[{p,person}]:[];
-  });
+  const works = new Map();
+  for (const paper of [...curated, ...(live?.papers || [])]) {
+    const { authors, spectral, pdf } = bibliography(paper);
+    const person = authors.find(a => query.get("orcid")
+      ? a.orcid === query.get("orcid")
+      : !a.orcid && a.name === query.get("name"));
+    if (!person) continue;
+    const href = paper.group ? "/research/" + paper.group + "/" : "/research/p/" + paper.publicId + "/";
+    // Only the pinned spectral edition has known PDF and Typst aliases.
+    const key = spectral ? pdf : JSON.stringify([paper.url || href, paper.version, paper.title]);
+    if (!works.has(key)) works.set(key, { paper, person, reviews: new Map() });
+    works.get(key).reviews.set(href, paper.group ? "Curated review" : "Community review");
+  }
   root.replaceChildren();
-  const add=(tag,text)=>{const element=document.createElement(tag);element.textContent=text;root.append(element);return element};
-  if(!works.length){add("h1","No public works found");return}
-  const {name,orcid}=works[0].person;
+  const add = (tag, text, parent = root) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  };
+  if (!works.size) { add("h1","No public works found"); return; }
+  const {name,orcid} = works.values().next().value.person;
   document.title=name+" · Episteme";
   add("span","Author profile").className="label";
   add("h1",name);
   if(orcid)add("a","ORCID "+orcid+" ↗").href="https://orcid.org/"+orcid;
   add("small",orcid?"ORCID and affiliations are supplied with submissions. Ownership has not been authenticated.":"Grouped by exact byline. Different authors may share this name.");
   add("h2","Public reviews");
-  for(const {p,person} of works){
-    add("a",p.title).href=p.group?"/research/"+p.group+"/":"/research/p/"+p.publicId+"/";
-    add("small",[person.affiliation,p.version].filter(Boolean).join(" · "));
+  const list = add("div", "");
+  for (const { paper, person, reviews } of works.values()) {
+    const row = add("article", "", list);
+    row.className = "result";
+    const title = add("h3", "", row);
+    if (reviews.size === 1) add("a", paper.title, title).href = reviews.keys().next().value;
+    else title.textContent = paper.title;
+    add("small", [person.affiliation, paper.version].filter(Boolean).join(" · "), row);
+    if (reviews.size > 1) {
+      const links = add("div", "", row);
+      links.className = "row";
+      for (const [href, label] of reviews) add("a", label, links).href = href;
+    }
   }
   if(!live?.papers)add("p","Some public reviews could not be loaded.");
 }

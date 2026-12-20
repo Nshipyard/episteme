@@ -26,6 +26,12 @@ Open [My papers](https://episteme.nshipyard.com/account/) to track your requests
 
 The pilot accepts unlisted questions and reports via POST /api/intake. Anyone with a link can read and reply. Only reports explicitly offered for moderation are eligible for public release. Status applies to the exact argument. The first three published reports are project-agent examples, with no expert endorsement.
 
+## Trace a correction
+
+[Explore the algebra walkthrough](http://127.0.0.1:8765/demo/) after starting the local server. Compare an initial map with an outside discovery, trace two downstream uses, then inspect the proposed correction and fresh checks. The shortcut and reviews are simulated.
+
+On your own paper, open **Proof obligations** and choose **Look for missing questions**. Select a question to inspect its downstream uses. **Propose a correction** becomes available for a reported concern or a new outside prerequisite. See the [protocol](PROTOCOL.md#outside-discovery-and-correction-history) for the scope and visibility rules.
+
 ## Research cases
 
 - [Riemann hypothesis](https://episteme.nshipyard.com/research/riemann/) covers the rational specialization, comparison of two bounds, original TeX anchors and a [module explorer](https://episteme.nshipyard.com/modules/). The Lean import map is partial. External reports are attributed separately.

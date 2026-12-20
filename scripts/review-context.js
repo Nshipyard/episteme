@@ -1,3 +1,4 @@
+import { path } from "../data/claims.js";
 // Reading aids are separate from the exact signed question and its digest.
 const meanings = {
   "sqrt-1":
@@ -42,26 +43,12 @@ export function context(c, events, reports, esc) {
     )
     .sort((a, b) => a.date.localeCompare(b.date) || a.sequence - b.sequence)
     .map((e) => {
-      const action = e.claim
-        ? (e.claim.version === 1 ? "Submitted" : "Revised") +
-          " v" +
-          e.claim.version +
-          " · pinned to " +
-          e.claim.url
-        : e.report
-          ? [
-              e.report.kind,
-              e.report.model,
-              e.report.outcome === "checked implication"
-                ? (e.report.kind === "agent" ? "Agent" : "Human") +
-                  " checked · self-reported"
-                : e.report.outcome,
-              e.report.limitations,
-            ].join(" · ")
-          : e.type === "local log"
-            ? "Project reproduction · " + e.id
-            : "Counterexample · x = −1";
-      return "<li>" + esc([e.date, e.alias, action].join(" · ")) + "</li>";
+      const title = e.claim
+        ? (e.claim.version === 1 ? "Question published" : "Question revised") + " · v" + e.claim.version
+        : e.report ? "Review published" : e.type === "local log" ? "Project reproduction" : "Counterexample found";
+      const target = e.claim ? path(e.claim) : e.report ? "/reviews/" + e.id + "/" : e.type === "local log" ? "/" + e.id + ".txt" : "";
+      const detail = e.claim ? "View version" : e.report ? "Read review" : e.type === "local log" ? "Read log" : "x = −1";
+      return `<li><time>${esc(e.date)}</time><strong>${esc(title)}</strong>${target ? '<a href="'+esc(target)+'">'+detail+' →</a>' : '<span>'+detail+'</span>'}</li>`;
     })
     .join("");
   return {

@@ -22,8 +22,8 @@ async function call(name, data) {
     const me = await network(db, { op: "me" }, auth);
     const team = (name === "Peer" ? "First" : name).toLowerCase();
     await db.query(
-      "UPDATE contributors SET github_id=$1,github_login=alias,team=$2,listed=true,team_name=$3 WHERE id=$4",
-      [github++, team, name + " Lab", me.id],
+      "UPDATE contributors SET github_id=$1,github_login=alias,team=$2,listed=true WHERE id=$3",
+      [github++, team, me.id],
     );
     users.set(name, auth);
   }

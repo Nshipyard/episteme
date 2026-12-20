@@ -1,3 +1,5 @@
+import { repairPaper, reviewPin } from "./repairs.js";
+import { inputsFor, superseded } from "../public/obligations.js";
 import {validPriorArt} from "../public/protocol.js";
 import {debit} from "./credits.js";
 import { erdosRecord } from "../public/erdos.js";
@@ -149,29 +151,34 @@ export function authorBoard(body, results) {
   );
   return board;
 }
+// Current totals exclude every superseded target while keeping the original
+// indices for reports, agent leases and permanent step links.
+const retiredIndices = `ARRAY(SELECT (s->>'replaces')::int FROM jsonb_array_elements(p.board->'steps') s WHERE s ? 'replaces')`;
+const currentCheck = `split_part(a.task,'/',2) <> ALL((${retiredIndices})::text[])`;
+const currentCount = `jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) - cardinality(${retiredIndices})`;
 export const isPaperOp = (op) =>
   ["sourceChunk", "stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
     op,
   );
-export async function paperOp(b, one, many, ip) {
+export async function paperOp(b, one, many, ip, sid) {
   const { op, body } = b;
   if (op === "sourceChunk") return sourceChunk(b,one);
   if (op === "publicPapers") {
     const papers = await many(`SELECT id AS "publicId", body->>'title' title, body->>'version' version, body->>'authors' authors, body->>'url' url, body->>'previous' previous, published_at,
-      jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
-      (SELECT count(*)::int FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive') AND task NOT LIKE '%/project/%') checks
+      ${retiredIndices} AS retired,jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
+      (SELECT count(*)::int FROM assignments a WHERE a.paper=p.id AND ${currentCheck} AND state='submitted' AND role IN ('challenge','rederive') AND task NOT LIKE '%/project/%') checks
       ,ARRAY(SELECT jsonb_path_query_array(pair,'$[*].result.outcome') FROM jsonb_array_elements(board->'local') pair) AS local,
       (SELECT jsonb_agg(jsonb_build_array(split_part(a.task,'/',2),CASE WHEN a.role='human' AND a.result->>'outcome'='supported' THEN 'human' ELSE a.result->>'outcome' END)) FROM assignments a WHERE a.paper=p.id AND state='submitted' AND role IN ('challenge','rederive','followup','human')) AS reports
       FROM papers p WHERE published_at IS NOT NULL AND delisted_at IS NULL ORDER BY published_at DESC`);
-    return {papers:papers.map(({local,reports,...p})=>({...p,findings:Array.from({length:p.steps},(_,i)=>finding([...(local[i]||[]),...(reports||[]).filter(([step])=>Number(step)===i).map(([,outcome])=>outcome)]))}))};
+    return {papers:papers.map(({local,reports,retired,...p})=>({...p,steps:p.steps-retired.length,findings:Array.from({length:p.steps},(_,i)=>finding([...(local[i]||[]),...(reports||[]).filter(([step])=>Number(step)===i).map(([,outcome])=>outcome)])).filter((_,i)=>!retired.includes(i))}))};
   }
   if (op === "pulse") {
     const row =
       await one(`SELECT (SELECT count(*)::int FROM papers WHERE expires>now()) papers,
  count(DISTINCT member)::int AS online,count(DISTINCT (SELECT team FROM contributors c WHERE c.id=agents.member)) FILTER(WHERE coverage)::int AS coverage_online, count(*)::int AS active_agents,
- (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role IN ('challenge','rederive')) checks,
+ (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND ${currentCheck} AND a.state='submitted' AND a.task NOT LIKE '%/project/%' AND a.role IN ('challenge','rederive')) checks,
  (SELECT count(*)::int FROM assignments a JOIN papers p ON p.id=a.paper WHERE p.expires>now() AND a.state='submitted' AND a.task LIKE '%/project/%') project_checks,
- (SELECT COALESCE(sum(jsonb_array_length(COALESCE(board->'steps',body->'steps'))),0)::int FROM papers WHERE expires>now()) steps
+ (SELECT COALESCE(sum(${currentCount}),0)::int FROM papers p WHERE expires>now()) steps
  FROM agents WHERE community AND EXISTS(SELECT 1 FROM contributors c WHERE c.id=agents.member AND c.github_id IS NOT NULL) AND NOT paused AND NOT revoked AND credential IS NOT NULL
  AND last_seen>now()-interval '5 minutes'`);
     return row;
@@ -252,7 +259,6 @@ export async function paperOp(b, one, many, ip) {
   const checks = await many(
     `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state, CASE WHEN a.task LIKE '%/project/%' THEN agent.name END project_name,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.id END profile_id,
- CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.team_name END team_name,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_id END github_id,
  CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_login END github_login
  FROM assignments a JOIN contributors c ON c.id=a.member LEFT JOIN agents agent ON agent.id=a.agent WHERE a.paper=$1 AND (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY received`,
@@ -286,6 +292,9 @@ export async function paperOp(b, one, many, ip) {
   }
   return {
     ...out,
+    ...(token(sid) && await one("SELECT 1 FROM network_sessions s JOIN papers p ON p.owner=s.member WHERE p.id=$1 AND s.sid=$2 AND s.expires>now() AND p.delisted_at IS NULL",id,hash(sid)) ?
+       {manageId:id,mapPin:hash(canonical([paper.fingerprint,board?.steps || paper.body.steps.map(s=>({...s,requires:[]}))]))}:{}),
+    repairs: (board?.repairs||[]).map(({by,...r})=>r),
     activity:await many(`SELECT created,event,amount,NULL AS reason FROM credit_events WHERE paper=$1 AND event IN ('earned','submission')
       UNION ALL SELECT created,'Flagged · '||category,0,reason FROM submission_issues WHERE paper=$1
       UNION ALL SELECT created,'Issue review · '||verdict,0,r.reason FROM submission_issue_reviews r WHERE issue IN (SELECT id FROM submission_issues WHERE paper=$1)
@@ -302,6 +311,7 @@ export async function paperOp(b, one, many, ip) {
     coverage,
     steps: (board?.steps || paper.body.steps).map((step, i) => ({
       ...step,
+      ...(step.repair ? {reviewPin:reviewPin(paper.fingerprint,board.steps,i)} : {}),
       checks: checks
         .filter((r) => r.task === id + "/" + i && r.role !== "followup")
         .map(({ task, ...rest }) => rest),
@@ -334,13 +344,14 @@ export async function manage(b, me, one, many, firstPass) {
           `SELECT p.id,p.published_at,p.delisted_at,
             EXISTS(SELECT 1 FROM assignments a WHERE a.paper=p.id AND
               (a.state='submitted' OR (a.state='assigned' AND a.expires>now()))) AS has_assignments,
-            p.body->>'version' AS version,p.body->>'claim' AS scope,p.fingerprint,p.board IS NOT NULL AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) steps,(SELECT count(*)::int FROM assignments WHERE paper=p.id AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
+            p.body->>'version' AS version,p.body->>'claim' AS scope,p.fingerprint,jsonb_array_length(p.board->'rounds')>0 AS audited, p.board->'rounds'->-1 ? 'steward' AS decided, jsonb_array_length(p.board->'rounds') AS rounds, p.body->>'title' title,p.reader,p.expires,${currentCount} steps,(SELECT count(*)::int FROM assignments a WHERE paper=p.id AND ${currentCheck} AND state='submitted' AND task NOT LIKE '%/project/%' AND role IN ('challenge','rederive')) checks FROM papers p WHERE owner=$1 AND p.expires>now() ORDER BY created DESC`,
           me.id,
         )
       ).map(withRoute),
     };
   }
   await many("SELECT pg_advisory_xact_lock(807319)");
+  if (b.op === "repairStep") return repairPaper(b,me,one,many);
   if (b.op === "publishPaper") {
     fail(b.consent === true,422,"Confirm publication rights and permanent public access.");
     const p = await one("SELECT id,published_at,board,body FROM papers WHERE owner=$1 AND id::text=$2 AND expires>now() FOR UPDATE", me.id,b.id);
@@ -367,12 +378,13 @@ export async function manage(b, me, one, many, firstPass) {
   }
   if (b.op === "reconsider") {
     const p = await one(
-      "SELECT id,board FROM papers WHERE id::text=$1 AND owner=$2 AND expires>now() FOR UPDATE",
+      "SELECT id,board,body FROM papers WHERE id::text=$1 AND owner=$2 AND expires>now() AND delisted_at IS NULL FOR UPDATE",
       b.id,
       me.id,
     );
+    if(p && !p.board) p.board={rounds:[],steps:p.body.steps.map(s=>({...s,requires:[]}))};
     fail(
-      p?.board?.rounds.at(-1).steward &&
+      p && (!p.board.rounds.length || p.board.rounds.at(-1).steward) &&
         p.board.rounds.length < 3 &&
         typeof b.reason === "string" &&
         b.reason.trim().length >= 12 &&
@@ -380,7 +392,7 @@ export async function manage(b, me, one, many, firstPass) {
       422,
       "Give a specific reason after the current round finishes. Three rounds per request.",
     );
-    p.board.rounds.push({ focus: b.reason.trim() });
+    p.board.rounds.push(b.blind ? {} : { focus: b.reason.trim() });
     await many("UPDATE papers SET board=$1 WHERE id=$2", p.board, p.id);
     return { round: p.board.rounds.length };
   }
@@ -494,7 +506,11 @@ export async function paperTasks(a, many, coverage = false, publicId = null) {
       );
   return rows.flatMap((p) => {
     const task = coverage && p.board && boardTask(p);
-    const questions = (p.board?.steps || p.body.steps).map((step, i) => ({
+    const steps = p.board?.steps || p.body.steps;
+    const retired = superseded(steps);
+    const questions = steps.map((step, i) => ({
+      retired: retired.has(i),
+      recheck: !!step.repair,
       id:
         p.id + "/" + i + (a.project_paper ? "/project/" + a.project_role : ""),
       paper: p.id,
@@ -507,10 +523,12 @@ export async function paperTasks(a, many, coverage = false, publicId = null) {
         ...sourceScope(p.body),
         ...(p.body.priorArt ? {priorArt:p.body.priorArt}:{}),
         ...step,
+        ...(step.repair ? {prerequisites: inputsFor(steps,step)} : {}),
         ...(p.board?.local ? { sourceText: p.body.sourceText } : {}),
         manifest: p.fingerprint,
       },
     }));
+    questions.sort((x,y)=>Number(y.recheck)-Number(x.recheck));
     return task ? [task, ...questions] : questions;
   });
 }
