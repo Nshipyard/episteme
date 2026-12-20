@@ -1,5 +1,7 @@
 import { spec, lean, spectral, revision, claims } from "./claims.js";
+import { recent } from "./recent.js";
 export const briefs = {
+  ...recent,
   spectral: {
     title: claims.find((c) => c.id === "spectral-1").title,
     url: spec + "paper.pdf",

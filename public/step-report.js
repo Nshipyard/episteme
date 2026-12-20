@@ -1,6 +1,6 @@
 import { fields, outcomes, pin, template, validate } from "./protocol.js";
 
-// A reader step without a curated task has no server-side report destination.
+// Private paste-back reports stay local unless the reader shares an unlisted link.
 export async function reportContext(s, source, version, unlisted) {
   const task = s.questionRef?.target;
   const bytes = new TextEncoder().encode(

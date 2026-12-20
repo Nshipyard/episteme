@@ -3,7 +3,8 @@ import { reviewOwner } from "../data/review-owners.js";
 import { claims, path, bundle } from "../data/claims.js";
 import { reviewPath } from "./community.js";
 import fs from "node:fs";
-import { briefs, anchors } from "../data/briefs.js";
+import { curatedSteps, stepPin } from "../server/public-steps.js";
+import { briefs } from "../data/briefs.js";
 import { canonical, hash } from "../server/archive.js";
 import { paperSchema, sourceSchema } from "../server/papers.js";
 
@@ -107,10 +108,6 @@ function reportTarget(c) {
   return { id, digest, argument, occurrence, proposition, scope, prompt, url, statement };
 }
 
-const questionIds = {
-  spectral: [null, "spectral-1", null],
-  riemann: ["erh-1", "rh-1", "gain-1"],
-};
 export function publicPapers(reports) {
   const papers = {};
   const evidenceFor = (c) =>
@@ -134,16 +131,17 @@ export function publicPapers(reports) {
     const dataset = {
       body,
       group: key,
+      hasGraph: claims.some(c => c.group === key),
       fingerprint: hash(canonical(body)),
-      steps: body.steps.map((s, i) => {
+      steps: curatedSteps(key).map(({ claim, ...s }, i) => {
         const checks =
           i === 0
-            ? Object.entries(newer[key]).map(([group, v]) => {
+            ? Object.entries(newer[key] ?? {}).map(([group, v]) => {
                 if (v.pin !== hash(canonical(body)))
                   throw Error("Trial input changed");
                 return { ...v, group };
               })
-            : i === 1
+            : i === 1 && (key === "spectral" || key === "riemann")
               ? saved.filter(
                   (v) => v.id === (key === "spectral" ? "spectral-1" : "rh-1"),
                 )
@@ -151,7 +149,14 @@ export function publicPapers(reports) {
         return {
           ...s,
           checks: [],
-          source: anchors[key][i],
+          agentPin: stepPin(body.version, s),
+          ...(claim ? {
+            questionRef: {
+              title: claim.question, url: path(claim), version: claim.version,
+              task: "/tasks/" + claim.id + "/", target: reportTarget(claim),
+            },
+            publicReports: evidenceFor(claim),
+          } : {}),
           recorded: checks.map((c) => ({
             role: c.role,
             result: c.result,
@@ -162,36 +167,6 @@ export function publicPapers(reports) {
         };
       }),
     };
-    const ids = questionIds[key];
-    for (const c of claims.filter((c) => c.group === key)) {
-      let step = dataset.steps[ids.indexOf(c.id)];
-      if (!step) {
-        step = {
-          question: c.question,
-          location: c.url
-            .split("/")
-            .pop()
-            .replace("#L", " · lines ")
-            .replace("-L", "–"),
-          argument: c.statement,
-          assumptions: c.scope,
-          importance: c.context,
-          source: c.url,
-          checks: [],
-          notes: [],
-          archiveOnly: true,
-        };
-        dataset.steps.push(step);
-      }
-      step.questionRef = {
-        title: c.question,
-        url: path(c),
-        version: c.version,
-        task: "/tasks/" + c.id + "/",
-        target: reportTarget(c),
-      };
-      step.publicReports = evidenceFor(c);
-    }
     for (const [i, step] of dataset.steps.entries()) {
       for (const check of step.recorded || []) {
         check.id = hash(canonical([key, i, check]));

@@ -1,3 +1,4 @@
+import { hash, canonical } from "../server/archive.js";
 import pg from "pg";
 import fs from "node:fs";
 import assert from "node:assert/strict";
@@ -283,6 +284,48 @@ test(
     assert.equal(reviewed.editorial[0].decision,"listed");
     assert.equal(reviewed.steps[0].checks[0].result.outcome,"gap");
     assert.deepEqual((await run("readPaper",{},{publicId:revised.id})).editorial,[]);
+    // A specific public step must never fall through to unrelated work.
+    const curated = () => run("curatedChecks", {}, { group: "spectral" });
+    const original = (await curated()).steps;
+    for (const index of [2, 3]) {
+      const paired = await pair(await user("Step" + index), "Step" + index);
+      const reviewStep = { index, group: "spectral", pin: original[index].pin };
+      const request = { draftOnly: true, reviewStep };
+      await assert.rejects(run("next", paired, { reviewStep }), { status: 422 });
+      assert.equal((await run("next", paired, { ...request, reviewStep: { ...reviewStep, index: 1 } })).status, "waiting");
+      const assigned = await run("next", paired, request);
+      assert.equal(assigned.approvalRequired, true);
+      assert.match(assigned.target.question, index === 2 ? /doubling/ : /moment zero/);
+      assert.equal((await run("next", paired)).status, "busy");
+      const draft = { id: assigned.id, digest: assigned.digest, result, tool: "Codex CLI" };
+      const approval = hash(canonical(draft));
+      await assert.rejects(run("finish", paired, draft), { status: 403 });
+      await assert.rejects(run("finish", paired, { ...draft, approval, result: { ...result, outcome: "supported" } }), { status: 403 });
+      assert.deepEqual((await curated()).steps[index], {
+        pin: original[index].pin, inProgress: 1, checks: [],
+      });
+      if (index === 3) {
+        await run("decline", paired, draft);
+        assert.deepEqual((await curated()).steps[index], {
+          pin: original[index].pin, inProgress: 0, checks: [],
+        });
+      } else {
+        for (let n = 0; n < 2; n++)
+          assert.equal((await run("finish", paired, { ...draft, approval })).status, "submitted");
+        assert.deepEqual((await curated()).steps.map(s => s.checks.length), [0, 0, 1, 0]);
+        assert.equal((await curated()).steps[index].inProgress, 0);
+        assert.equal((await curated()).steps[index].checks[0].result.outcome, "gap");
+      }
+    }
+    const liveAgent = await pair(await user("StepLive"), "StepLive");
+    const liveLookup = { publicId: revised.id };
+    const pin = (await run("readPaper", {}, liveLookup)).steps[0].agentPin;
+    const assigned = await run("next", liveAgent, { ...liveLookup, draftOnly: true, reviewStep: { index: 0, pin } });
+    assert.equal(assigned.target.id, revised.id + "/0");
+    const draft = { id: assigned.id, digest: assigned.digest, result, tool: "OpenRouter" };
+    await assert.rejects(run("finish", liveAgent, draft), { status: 403 });
+    await run("finish", liveAgent, { ...draft, approval: hash(canonical(draft)) });
+    assert.equal((await run("readPaper", {}, liveLookup)).steps[0].checks[0].result.outcome, "gap");
     delete process.env.EPISTEME_EDITORS;
   },
 );

@@ -27,12 +27,32 @@ test("Count one result per step and surface contrary evidence in either order", 
     finding(["gap", "counterexample"]),
     finding([]),
   ]);
-  assert.match(html, /1 agent checked · self-reported/);
+  assert.match(html, /1 step · AI found no issue/);
   assert.match(html, /1 counterexample/);
   assert.match(html, /1 awaiting review/);
 });
 
-import { combinePaper, summarize } from "../public/paper-review.js";
+import { combinePaper, recommendReview, summarize } from "../public/paper-review.js";
+
+test("Recommend the most urgent available step without reordering the paper", () => {
+  const step = (i, ...outcomes) => ({
+    i, ...summarize({ checks: [], recorded: outcomes.map(outcome => ({result: {outcome}})) }),
+  });
+  const available = [step(0, "supported"), step(1), step(2)];
+  assert.equal(recommendReview(available).step.i, 1);
+  assert.deepEqual(available.map(s => s.i), [0, 1, 2]);
+  const pending = { i: 1, ...summarize({ checks: [], inProgress: 1 }) };
+  assert.equal(pending.communityCount, 0);
+  assert.equal(pending.occupiedSlots, 1);
+  assert.equal(recommendReview([pending, available[2]]).step.i, 2);
+  assert.match(recommendReview([pending]).reason, /underway/);
+  available.push(step(3, "uncertain"), step(4, "gap"), step(5, "supported", "gap"));
+  assert.equal(recommendReview(available).step.i, 5);
+  assert.match(recommendReview(available).reason, /disagree/);
+  available.push(step(6, "counterexample"));
+  assert.equal(recommendReview(available).step.i, 6);
+  assert.equal(recommendReview([]), undefined);
+});
 test("Combine only identical proof maps and keep disagreements visible without changing public records", () => {
   const step = { checks: [], recorded: [{ result: { outcome: "supported" } }] };
   const paper = { group: "demo", fingerprint: "original", steps: [step] };

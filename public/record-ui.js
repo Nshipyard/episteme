@@ -11,6 +11,7 @@ export function recordHeader({
   reviewerUrl,
   isPublic,
   preview,
+  start,
 }) {
   const { authors, spectral, date, pdf, abstract, summary } =
     bibliography(body);
@@ -30,10 +31,15 @@ export function recordHeader({
   if (authors.length || spectral) head.append(byline);
   const links = el("p", undefined, "paperSources");
   if (date) links.append(date + " · ");
-  links.append(link(body.url, "Original source ↗"));
-  if (pdf && /^https:\/\//i.test(pdf))
-    links.append(" · ", link(pdf, "Download manuscript (PDF) ↗"));
+  if (start && pdf === body.url) {
+    links.append(link(pdf, "Manuscript (PDF) ↗"));
+  } else {
+    links.append(link(body.url, "Original source ↗"));
+    if (pdf && /^https:\/\//i.test(pdf))
+      links.append(" · ", link(pdf, "Download manuscript (PDF) ↗"));
+  }
   head.append(links);
+  if (start) head.append(start);
   if (abstract) {
     const block = el("details", undefined, "paperScope");
     block.append(

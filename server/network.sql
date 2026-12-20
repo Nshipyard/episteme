@@ -146,3 +146,6 @@ CREATE TABLE IF NOT EXISTS paper_sources (
  content bytea NOT NULL CHECK(octet_length(content) BETWEEN 1 AND 16777216),
  CHECK(num_nonnulls(draft,paper)=1)
 );
+
+-- Step-specific reviews require approval of the exact draft before publication.
+ALTER TABLE assignments ADD COLUMN IF NOT EXISTS approval_required boolean NOT NULL DEFAULT false;

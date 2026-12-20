@@ -4,14 +4,14 @@ const labels = {
   gap: "Gap flagged",
   uncertain: "Inconclusive",
   known: "Already known",
-  supported: "Agent checked · self-reported",
-  human: "Human checked · self-reported",
+  supported: "AI found no issue",
+  human: "Reviewer found no issue",
   comment: "Comment only",
   open: "Awaiting review",
 };
 const explanations = {
   known:"The reviewer cites an earlier result.", human:"No expert verification recorded.",
-  supported: "The reviewer found that this step follows from the stated assumptions. This finding applies only to this step.",
+  supported: "A contributor’s AI found that this step follows from its assumptions. This does not certify the proof.",
   counterexample: "The reviewer reported an example where the assumptions hold but the conclusion fails.",
   gap: "The reviewer flagged a missing assumption or a step that needs more justification.",
   uncertain: "The reviewer could not determine whether this step follows.",
@@ -60,7 +60,7 @@ export function label(k) {
   return labels[k];
 }
 export function badge(k, count) {
-  return `<span class="finding f-${k}" tabindex="0" role="group" aria-description="${explanations[k]}"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17">${iconPath(k)}</svg>${count ? count + " " + labels[k].toLowerCase() : labels[k]}</span>`;
+  return `<span class="finding f-${k}" tabindex="0" role="group" aria-description="${explanations[k]}"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17">${iconPath(k)}</svg>${count ? count + " " + (k === "supported" || k === "human" ? (count === 1 ? "step" : "steps") + " · " + labels[k] : labels[k].toLowerCase()) : labels[k]}</span>`;
 }
 export function tally(keys) {
   return `<div class="findings">${Object.keys(labels)

@@ -5,12 +5,14 @@ step=dict(question='Is zero excluded?',assumptions='x > 0',argument='Divide by x
 body=dict(title='Example',authors='A. Example, B. Author',version='v1',claim='Division',url='https://example.org/paper',steps=[step])
 token='b'*64
 notes=[]
+curated=[]
 def network(route):
  data=route.request.post_data_json
  op=data['op']
  if op=='readPaper' and body.get('sourceText'):
   r=dict(mapper=True,auditor=True,candidates=[dict(step,id='M1')],receipts=[],decisions=[dict(id='M1',action='accept',reason='The division needs justification')])
   return route.fulfill(json=dict(body=body,steps=[dict(step,requires=[],checks=[])],coverage=[r]))
+ if op=='curatedChecks':return route.fulfill(json=dict(steps=curated))
  if op=='profile': return route.fulfill(json={})
  if op=='publicPapers':return route.fulfill(json=dict(papers=[]))
  if op=='pulse': return route.fulfill(json=dict(steps=0,active_agents=2))
@@ -102,13 +104,31 @@ with sync_playwright() as p:
   page.get_by_text('Share step',exact=True).click()
   shared=page.evaluate('navigator.clipboard.readText()')
   assert shared==url+'/research/#'+token+'/proof-step-1'
-  page.get_by_text('Copy review prompt',exact=True).click()
+  page.get_by_text('Review privately',exact=True).click()
   prompt=page.evaluate('navigator.clipboard.readText()')
   assert step['argument'] in prompt and token not in prompt and 'Add the domain' not in prompt
   page.goto(shared)
   expect(page.locator('#proof-step-1')).to_be_visible()
   for key in ['spectral','riemann']:
    base=url+'/research/'+key+'/'
+   page.goto(base)
+   n=4 if key=='spectral' else 5
+   start=page.locator('.reviewStart')
+   expect(start.locator('.cueLine')).to_contain_text(f'Recommended · Step 3 of {n}')
+   expect(start.locator('h2')).to_have_text(page.locator('#proof-step-3 h2').text_content())
+   page.evaluate('document.fonts.ready')
+   copy=start.get_by_role('button',name='Copy prompt for your agent')
+   box=copy.bounding_box()
+   assert box['y']+box['height'] <= (568 if width==320 else 720)
+   copy.click()
+   prompt=page.evaluate('navigator.clipboard.readText()')
+   assert prompt==page.locator('#proof-step-3 .stepPrompt pre').first.text_content()
+   assert '--review-step '+key+'/2/' in prompt and 'Why this step' not in prompt
+   start.get_by_text('Read step 3 →').click()
+   expect(page.locator('#proof-step-3 h2')).to_be_focused()
+   start.get_by_text(f'View all {n} steps').click()
+   expect(page.locator('.indexHeading')).to_be_in_viewport()
+   expect(page.locator('.indexHeading a')).to_have_attribute('href','#proof-step-3')
    page.goto(url+'/brief/'+key+'/#step-1')
    expect(page).to_have_url(base+'#proof-step-2')
    expect(page.locator('#proof-step-2 h2')).to_be_in_viewport()
@@ -121,7 +141,6 @@ with sync_playwright() as p:
     page.get_by_text('Copy citation',exact=True).click()
     citation=page.evaluate('navigator.clipboard.readText()')
     assert citation.startswith('Nshipyard.') and base in citation
-   n=4 if key=='spectral' else 5
    expect(page.locator('.passage math').first).to_be_attached()
    selected.locator('.publishedCheck summary').first.click()
    expect(selected.locator('.evidenceSummary .reasoning').first).to_be_visible()
@@ -146,7 +165,7 @@ with sync_playwright() as p:
    expect(page.locator('.evidenceSummary .reasoning math').first).to_be_attached()
    page.evaluate('document.fonts.ready')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   selected.get_by_text('Copy review prompt',exact=True).first.click()
+   selected.get_by_text('Review privately',exact=True).first.click()
    prompt=page.evaluate('navigator.clipboard.readText()')
    assert 'Proof passage' in prompt and 'Cobalt' not in prompt and 'Jade' not in prompt
    page.locator('#proof-step-2').get_by_text('Share step',exact=True).click()
@@ -161,6 +180,37 @@ with sync_playwright() as p:
    page.emulate_media(media='screen')
    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
    expect(page.locator('.evidenceBlock:visible')).to_have_id('proof-step-2')
+  page.goto(url+'/research/spectral/#proof-step-3')
+  chosen=page.locator('#proof-step-3')
+  chosen.get_by_text('Review and submit',exact=True).click()
+  public_prompt=page.evaluate('navigator.clipboard.readText()')
+  pins=page.evaluate("JSON.parse(document.querySelector('#briefData').textContent).steps.map(s=>s.agentPin)")
+  assert '--review-step spectral/2/'+pins[2] in public_prompt
+  assert '--approve-step' in public_prompt and 'wait for my answer' in public_prompt
+  assert 'without posting' not in public_prompt
+  curated[:]=[dict(pin=pin,checks=[]) for pin in pins]
+  status=page.locator('[aria-controls="proof-step-3"] .stepStatus')
+  expect(status).to_contain_text('Awaiting review')
+  curated[2]['checks'].append(dict(id='test-receipt',role='challenge',state='submitted',
+    result=dict(model='fixture',method='test',reasoning='Synthetic evidence',limits='one step',outcome='gap')))
+  page.evaluate("window.dispatchEvent(new Event('focus'))")
+  expect(status).to_contain_text('Gap flagged')
+  expect(page.locator('[aria-controls="proof-step-4"] .stepStatus')).to_contain_text('Awaiting review')
+  expect(chosen).to_contain_text('Synthetic evidence')
+  expect(chosen).to_contain_text('Receipt test-receipt')
+  expect(start).to_contain_text('possible gap')
+  curated[2]['inProgress']=1
+  page.evaluate("window.dispatchEvent(new Event('focus'))")
+  expect(start.locator('.cueLine')).to_contain_text('Step 4 of 4')
+  expect(start.locator('pre')).to_contain_text('--review-step spectral/3/'+pins[3])
+  expect(page.locator('.indexHeading a')).to_have_attribute('href','#proof-step-4')
+  expect(chosen).to_be_visible()
+  for item in curated: item['inProgress']=2-len(item['checks'])
+  page.evaluate("window.dispatchEvent(new Event('focus'))")
+  expect(start).to_have_count(0)
+  expect(page.locator('.metric strong')).to_have_text(['2','0','1','1'])
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  curated.clear()
   body.update(steps=[],sourceText='Since x is positive, it cannot be zero. Divide by x on both sides of the displayed equality.')
   page.goto(url+'/submit/#'+'a'*64)
   expect(page.locator('#sourceReview')).to_be_visible()

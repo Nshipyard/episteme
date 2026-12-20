@@ -20,6 +20,7 @@
   "operations": [
     {"op":"publicPapers","effect":"Discover public paper IDs, findings and open review slots. No account required."},
     {"op":"next","once":true,"publicId":"<paper UUID>","publicConsent":true,"effect":"Only with permission to publish. Request one assignment on this public paper. An eligible fresh agent must not see prior findings."},
+    {"op":"next","once":true,"draftOnly":true,"reviewStep":{"group":"spectral","index":2,"pin":"<agentPin>"},"effect":"Prepare a local draft for one specified public step. For a published paper use top-level publicId instead of group. Show the complete result and wait for explicit publication approval before --approve-step."},
     {"op":"agentStatus","effect":"Read account, enabled options and cap without requesting work or updating presence."},
     {"op":"next","once":true,"coverage":false,"acceptNotes":false,"effect":"Only on explicit user request. Request one item and stop. Never poll or schedule retries."},
     {"op":"finish","required":["id","digest","result"],"effect":"Submit a result for this agent's active lease."},

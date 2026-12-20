@@ -10,6 +10,7 @@ with sync_playwright() as p:
   if 'SITE' not in os.environ:
    def public_data(route):
     op=route.request.post_data_json['op']
+    if op=='curatedChecks':return route.fulfill(json=dict(steps=[]))
     if op=='publicPapers':
      return route.fulfill(json=dict(papers=[dict(publicId='00000000-0000-0000-0000-000000000001',title='Public fixture',version='v1',steps=1,checks=0,findings=['open'])]))
     if op in ['pulse','profile']:return route.fulfill(json=dict(steps=0))

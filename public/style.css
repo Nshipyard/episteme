@@ -1324,6 +1324,84 @@ header nav { gap:20px }
 .rawMath{border:none;font-size:14px;padding:0;max-width:100%}
 .rawMath pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 monospace;max-width:68ch}
 .rawMath[open]{width:100%}
+@media screen {
+  .paperMeta .printDigest {display:none}
+  .publicationInfo:has(.reviewStart) :is(.paperByline,.paperSources) {
+    display:inline;
+    font-size:15px;
+  }
+  .publicationInfo:has(.reviewStart) .paperByline::after {content:" · ";color:var(--faint)}
+}
+.reviewStart {
+  --action-width:270px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--action-width);
+  align-items:center;
+  gap:10px 32px;
+  margin:22px 0 18px;
+  padding:24px 28px;
+  background:#edf4fb;
+  border:1px solid color-mix(in srgb, var(--link) 26%, var(--paper));
+  border-radius:12px;
+}
+.reviewStart .reviewCue {color:var(--link)}
+.reviewStart h2 {margin:8px 0 0;font-size:clamp(23px,2.3vw,28px);line-height:1.18}
+.reviewStart p {margin:10px 0 0;color:var(--faint);font-size:15px}
+.reviewStart > a,.reviewChoices {grid-area:2/1;place-self:start;z-index:1;font:550 14px/1.5 Inter}
+.reviewChoices {display:flex;flex-wrap:wrap;gap:8px 22px}
+.reviewStart .assessment strong {font-weight:600;color:var(--ink)}
+.recommendedAction {text-align:center}
+.recommendedAction .copyStep {width:100%}
+.recommendedAction p {font-size:14px;text-wrap:balance}
+.indexHeading > a {font-size:14px;font-weight:550}
+.reviewStart .copyStep {
+  grid-column:2;
+  align-self:end;
+  min-height:50px;
+}
+.copyStep::before {
+  content:"";
+  width:11px;
+  height:13px;
+  border:1.5px solid;
+  border-radius:3px;
+  box-shadow:-4px -4px 0 -1px var(--link),-4px -4px 0 0 currentColor;
+  margin:3px 0 0 4px;
+}
+.reviewStart .rawMath {grid-area:2/1/auto/-1}
+.reviewStart summary {width:var(--action-width);margin-left:auto;text-align:center;font-size:14px;line-height:1.5}
+.reviewStart pre {max-width:none;margin:0;padding:16px;background:var(--paper);border-radius:6px}
+@media (prefers-color-scheme:dark) {
+  .reviewStart {background:var(--panel)}
+}
+@media (min-width:801px) {
+  .reviewStart > .copyStep {margin-bottom:30px}
+  .reviewStart:not(:has(.recommendedAction)) summary {margin-top:-30px}
+  .reviewStart:not(:has(.recommendedAction)) .rawMath[open] > summary {margin-bottom:40px}
+}
+@media (max-width:800px) {
+  .reviewStart {grid-template-columns:minmax(0,1fr);gap:14px;padding:18px}
+  .reviewStart .copyStep,.reviewStart .rawMath {grid-column:1;grid-row:auto;min-width:0}
+  .reviewStart p {font-size:14px}
+  .reviewStart > a,.reviewChoices {grid-area:auto;justify-self:center;justify-content:center}
+  .reviewStart summary {width:auto}
+  .reviewStart .reviewCue,.reviewStart small {font-size:12px}
+}
+@media (max-width:400px) {
+  .publicationInfo:has(.reviewStart) :is(.paperByline,.paperSources) {font-size:14px}
+  .reviewStart {padding:15px;gap:12px;margin:16px 0}
+  .reviewStart .cueLine {gap:4px 9px}
+  .reviewStart .copyStep {font-size:14px;padding-inline:8px}
+}
+@media (max-width:360px) {
+  .publicationInfo:has(.reviewStart) :is(.paperByline,.paperSources) {font-size:13px}
+  .publicationInfo:has(.recommendedAction) :is(.paperByline,.paperSources) {line-height:1.35}
+  .briefHeader:has(.recommendedAction) h1 + .publicationInfo {margin-top:8px}
+  .reviewStart:has(.recommendedAction) {gap:10px;margin-top:12px}
+  .briefHeader:has(.reviewStart) h1 {font-size:27px}
+  .reviewStart .reviewCue,.reviewStart small {font-size:11px}
+  .reviewStart h2 {font-size:21px}
+}
 .brief .katex .base{max-width:100%}
 .brief .evidenceBlock{min-width:0}
 .briefGrid>div{min-width:0}
@@ -1446,8 +1524,8 @@ header nav { gap:20px }
 .reviewTotals{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:18px 0}
 .metric{justify-content:center;gap:10px;flex:1;padding:0 8px;font-weight:550;font-size:15px}
 .metric+.metric{border-left:1px solid var(--line)}
-.metric strong{font-size:28px;line-height:1.3;font-weight:620}
-.metric svg{width:24px;height:24px;color:var(--tone)}
+.metric strong{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;font-size:28px;line-height:1.3;font-weight:620}
+.metric svg{flex:none;width:24px;height:24px;color:var(--tone)}
 .scopeLine{display:block;margin:6px 0;font-size:14px;color:var(--faint)}
 .briefHeader .paperTools{gap:10px 16px;margin:20px 0 34px;font-size:14px}
 .paperTools .small{font-size:14px}
@@ -2058,3 +2136,5 @@ section#mcp {
 .reviewScope details{font-size:14px;color:var(--faint);padding:12px 0}
 .reviewScope summary{font-size:14px}
 .reviewScope code{white-space:normal;overflow-wrap:anywhere}
+.stepActions .stepPrompt + .stepPrompt{border-top:1px solid var(--line);border-radius:0;background:transparent}
+.stepPrompt a{display:inline-block;margin-top:6px;font-size:14px}

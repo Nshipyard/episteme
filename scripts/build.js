@@ -1,5 +1,6 @@
 import { stepId } from "../public/step-links.js";
 import { walkthrough } from "./review-demo.js";
+import { recent } from "../data/recent.js";
 import { briefs } from "../data/briefs.js";
 import { context } from "./review-context.js";
 import { cue } from "../public/review-cues.js";
@@ -143,7 +144,8 @@ const {
   graph: drawGraph,
 } = community({ events, esc, a, page, copyField });
 catalog = publicPapers(reports);
-json("/curated-papers.json", ["spectral","riemann"].map(group=>({
+json("/curated-papers.json", Object.keys(briefs).map(group=>({
+  authors: briefs[group].authors, publicationDate: briefs[group].publicationDate,
   title:catalog[group].body.title, url:catalog[group].body.url, group,
   version:catalog[group].body.version
 })));
@@ -298,7 +300,7 @@ page(
 page(
   "/search/",
   "Research",
-  `${intro("Research index", "Find an argument", "Search public reviews and individual proof steps.")}<div class="row"><input type="search" id="search" aria-label="Search research" placeholder="Try Riemann, spectral or a theorem name"><select id="filter" aria-label="Collection"><option value="">All collections</option><option value="published">Public reviews</option><option value="example">Worked examples</option><option value="riemann">Riemann</option><option value="spectral">Spectral detection</option><option value="index">Source papers only</option></select><select id="reviewFilter" aria-label="Review status"><option value="">All review statuses</option><option value="outside">Needs outside review</option><option value="supported">Agent checked</option><option value="known">Already known</option><option value="counterexample">Counterexample</option><option value="gap">Gap flagged</option><option value="uncertain">Inconclusive</option><option value="comment">Comment only</option><option value="agent">Agent report available</option><option value="human">Human or assisted report</option><option value="open">Awaiting review</option><option value="witness" hidden>Worked counterexample</option></select></div><p id="count" role="status"></p><div id="openReviews" hidden></div>${claims.map((c) => `<div class="result" data-finding="${result(c)}" data-state="${state(c)}" data-human="${reports(c).some((r) => r.report.kind !== "agent")}" data-group="${c.group}" data-search="${esc(Object.values(c).join(" "))}">${cue("step","Proof step")}<a href="${path(c)}"><b>${c.question}</b></a><small>${a("/research/" + c.group + "/", c.title)} · ${c.source} · Question v${c.version}</small>${trail(c)}</div>`).join("")}<details id="sourceMatches" hidden>
+  `${intro("Research index", "Find an argument", "Search public reviews and individual proof steps.")}<div class="row"><input type="search" id="search" aria-label="Search research" placeholder="Try Riemann, spectral or a theorem name"><select id="filter" aria-label="Collection"><option value="">All collections</option><option value="published">Public reviews</option><option value="example">Worked examples</option><option value="recent">Recent papers and problems</option><option value="riemann">Riemann</option><option value="spectral">Spectral detection</option><option value="index">Source papers only</option></select><select id="reviewFilter" aria-label="Review status"><option value="">All review statuses</option><option value="outside">Needs outside review</option><option value="supported">AI found no issue</option><option value="known">Already known</option><option value="counterexample">Counterexample</option><option value="gap">Gap flagged</option><option value="uncertain">Inconclusive</option><option value="comment">Comment only</option><option value="agent">Agent report available</option><option value="human">Human or assisted report</option><option value="open">Awaiting review</option><option value="witness" hidden>Worked counterexample</option></select></div><p id="count" role="status"></p><div id="openReviews" hidden></div>${claims.map((c) => `<div class="result" data-finding="${result(c)}" data-state="${state(c)}" data-human="${reports(c).some((r) => r.report.kind !== "agent")}" data-group="${c.group}" data-search="${esc(Object.values(c).join(" "))}">${cue("step","Proof step")}<a href="${path(c)}"><b>${c.question}</b></a><small>${a("/research/" + c.group + "/", c.title)} · ${c.source} · Question v${c.version}</small>${trail(c)}</div>`).join("")}${Object.entries(recent).map(([key,b]) => `<div class="result" data-group="recent" data-search="${esc([key,b.title,b.authors,b.claim,b.steps[0].question].join(" "))}">${cue("step","Review question")}${a("/research/"+key+"/", b.title)}<small>${esc(b.authors)} · ${b.publicationDate}</small><p>${esc(b.steps[0].question)}</p></div>`).join("")}<details id="sourceMatches" hidden>
   <summary></summary>
   <small>These links open original papers in the OpenAI Math repository. They carry no review status.</small>
   <div id="papers" data-base="https://github.com/openai/math/tree/${revision}/preprints/"></div><button id="more" hidden>Show more papers</button>
@@ -430,6 +432,12 @@ for (const [group, name, links, notes] of [
     "Research directed by Richardson Dackam · Nshipyard v0.5. Independent correspondence review is pending.",
   ],
   ["riemann", "The Riemann hypothesis", riemannSources, readingNotes],
+  ...Object.entries(recent).map(([group, b]) => [
+    group, b.title,
+    [[b.url, group === "abcformal" ? "Statement archive ↗" : "Original source ↗"],
+      ...(group === "alpoge" ? [["https://leanprover-community.github.io/blog/posts/riemann-hypothesis/", "Lean FRO and Mathlib statement ↗"]] : [])],
+    "Episteme selected one question and paraphrased the relevant argument. Findings apply only to that question.",
+  ]),
 ]) {
   const resources = `<section class="paperReferences" aria-labelledby="referencesTitle">
     <div class="sourceLinks">
@@ -438,7 +446,7 @@ for (const [group, name, links, notes] of [
     </div>
     ${group === "riemann" ? notes : `<p>${esc(notes)}</p>`}
   </section>`;
-  drawGraph(group, name);
+  if (!recent[group]) drawGraph(group, name);
   page(
     "/research/" + group + "/",
     name,

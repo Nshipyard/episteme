@@ -1,3 +1,4 @@
+import { stepPin } from "./public-steps.js";
 import { repairPaper, reviewPin } from "./repairs.js";
 import { inputsFor, superseded } from "../public/obligations.js";
 import {validPriorArt} from "../public/protocol.js";
@@ -311,6 +312,7 @@ export async function paperOp(b, one, many, ip, sid) {
     coverage,
     steps: (board?.steps || paper.body.steps).map((step, i) => ({
       ...step,
+      ...(paper.published_at ? {agentPin:stepPin(paper.body.version, step)} : {}),
       ...(step.repair ? {reviewPin:reviewPin(paper.fingerprint,board.steps,i)} : {}),
       checks: checks
         .filter((r) => r.task === id + "/" + i && r.role !== "followup")

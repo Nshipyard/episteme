@@ -1,3 +1,4 @@
+import { curatedTasks, stepPin } from "./public-steps.js";
 import {humanReview,credits,recordReview,spotCheck} from "./credits.js";
 import { moderateSubmission } from "./submission-issues.js";
 import { appointed, decide } from "./editorial.js";
@@ -66,6 +67,28 @@ export async function network(pool, b, auth = {}) {
   try {
     await many("BEGIN");
     async function run() {
+      if (op === "curatedChecks") {
+        const tasks = curatedTasks(b.group);
+        check(tasks.length, 404, "Unknown paper");
+        const rows = await many(
+          `SELECT a.id,a.task,a.role,a.received,a.result,a.digest,a.state,
+             CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.id END profile_id,
+             CASE WHEN a.show_credit AND c.listed AND c.github_id=a.operator_github THEN c.github_login END github_login
+           FROM assignments a JOIN contributors c ON c.id=a.member
+           WHERE a.task=ANY($1::text[]) AND
+             (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY a.received`,
+          tasks.map(t => t.id),
+        );
+        return { steps: tasks.map(t => {
+          const matching = rows.filter(r => r.task === t.id && r.digest === digest(t));
+          // Outstanding drafts affect availability only. Never disclose their records.
+          return {
+            pin: t.pin,
+            inProgress: matching.filter(r => r.state === "assigned").length,
+            checks: matching.filter(r => r.state === "submitted"),
+          };
+        }) };
+      }
       if (isPaperOp(op)) return paperOp(b, one, many, auth.ip, auth.sid);
       if (op === "login" || op === "signup") {
         check(auth.issuer && auth.proof, 401, "Sign in with Magic");
@@ -207,12 +230,24 @@ export async function network(pool, b, auth = {}) {
             );
           if (a.paused) return { status: "paused" };
           const publicId = b.publicId ?? null;
-          if (publicId !== null) check(!a.project_paper && typeof publicId==="string" && /^[0-9a-f-]{36}$/.test(publicId) && b.publicConsent===true,422,"Confirm a public review for this paper.");
-          const tasks = await paperTasks(a, many, b.coverage === true, publicId);
+          const scoped = b.reviewStep !== undefined;
+          if (publicId !== null) check(!a.project_paper && typeof publicId==="string" && /^[0-9a-f-]{36}$/.test(publicId) && (scoped || b.publicConsent===true),422,"Confirm a public review for this paper.");
+          let tasks;
+          if (scoped) {
+            const { group, index, pin } = b.reviewStep || {};
+            check(!a.project_paper && Number.isSafeInteger(index) && index >= 0 &&
+              validKey(pin) && b.draftOnly === true &&
+              (publicId ? group === undefined : typeof group === "string" && !!curatedTasks(group).length),
+              422, "Specify one public step");
+            tasks = publicId
+              ? (await paperTasks(a, many, false, publicId)).filter(c =>
+                  c.id === publicId + "/" + index && stepPin(c.target.version, c.target) === pin)
+              : curatedTasks(group).filter((c, i) => i === index && c.pin === pin);
+          } else tasks = await paperTasks(a, many, b.coverage === true, publicId);
           const candidates = [...tasks];
           // Never prime a blind reviewer. A different account can read notes
           // only as a distinct, explicitly informed assignment after the pair.
-          if (a.community && !a.project_paper && b.acceptNotes === true) {
+          if (!scoped && a.community && !a.project_paper && b.acceptNotes === true) {
             const records =
               await many(`SELECT task,id,role,result->'note' AS note FROM assignments
              WHERE paper IS NOT NULL AND state='submitted' AND role IN ('challenge','rederive')
@@ -234,12 +269,13 @@ export async function network(pool, b, auth = {}) {
               });
             }
           }
-          if (!a.project_paper && !publicId) candidates.push(...plan);
+          if (!scoped && !a.project_paper && !publicId) candidates.push(...plan);
           let row = await one(
             "SELECT * FROM assignments WHERE member=$1 AND state='assigned'",
             a.member,
           );
-          if (row && row.agent !== a.id) return { status: "busy" };
+          if (row && (row.agent !== a.id || row.approval_required !== scoped ||
+              (scoped && !tasks.some(t => !t.retired && t.id === row.task)))) return { status: "busy" };
           if (!row) {
             const count = await one(
               "SELECT count(*)::int AS n FROM review_debits WHERE agent=$1 AND started>now()-interval '24 hours'",
@@ -256,7 +292,7 @@ export async function network(pool, b, auth = {}) {
             for (const c of candidates) {
               if (c.retired) continue;
               if (c.recheck && prior.some(x => x.paper === c.paper && conflict(x))) continue;
-              if (!c.paper && a.topic !== "both" && a.topic !== c.group)
+              if (!scoped && !c.paper && a.topic !== "both" && a.topic !== c.group)
                 continue;
               // No proposer, auditor or steward may check an admitted step.
               // A previously exposed reviewer cannot take a blind mapping role.
@@ -272,6 +308,7 @@ export async function network(pool, b, auth = {}) {
                 continue;
               const history = prior.filter((p) => p.task === c.id);
               if (history.some((p) => conflict(p))) continue;
+              if (c.related && prior.some(p => p.task === c.related && conflict(p))) continue;
               if (
                 c.follow &&
                 history.some(
@@ -294,7 +331,7 @@ export async function network(pool, b, auth = {}) {
                   );
               if (!role) continue;
               row = await one(
-                "INSERT INTO assignments(agent,member,team,task,digest,role,paper,operator_github,show_credit) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
+                "INSERT INTO assignments(agent,member,team,task,digest,role,paper,operator_github,show_credit,approval_required) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *",
                 a.id,
                 a.member,
                 a.team,
@@ -304,6 +341,7 @@ export async function network(pool, b, auth = {}) {
                 c.paper || null,
                 a.github_id,
                 a.listed && !!a.github_id,
+                scoped,
               );
               await many(
                 "DELETE FROM review_debits WHERE started<=now()-interval '24 hours'",
@@ -329,6 +367,7 @@ export async function network(pool, b, auth = {}) {
             role: row.role,
             expires: row.expires,
             digest: row.digest,
+            ...(scoped ? { approvalRequired: true } : {}),
             target: brief(c),
           };
         }
@@ -363,10 +402,22 @@ export async function network(pool, b, auth = {}) {
           );
           return { status: "declined" };
         }
+        if (job.approval_required) {
+          check(b.result && validKey(b.approval) && b.approval === hash(canonical({ id: job.id, digest: job.digest, result: b.result, tool })),
+            403, "Approve the exact review before publishing");
+          if (job.paper) {
+            const tasks = await paperTasks(a, many, false, job.paper);
+            check(tasks.some(t => !t.retired && t.id === job.task && digest(t) === job.digest),
+              409, "This step is no longer available");
+          } else {
+            const tasks = curatedTasks(job.task.split("/")[1]);
+            check(tasks.some(t => t.id === job.task && digest(t) === job.digest), 409, "Step changed");
+          }
+        }
         const result = b.result;
         if (boardRoles.includes(job.role))
           await finishBoard(job, result, one, many);
-        else validateCheck(result, job.paper, job.role === "followup");
+        else validateCheck(result, job.paper || job.approval_required, job.role === "followup");
         await many(
           "UPDATE assignments SET state='submitted',result=$1,received=now(),runtime_tool=$3 WHERE id=$2",
           result,
@@ -407,7 +458,7 @@ export async function network(pool, b, auth = {}) {
             me.id,
           ),
           jobs: await many(
-            "SELECT j.id,j.agent,j.runtime_tool,j.task,j.paper,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
+            "SELECT j.id,j.agent,j.runtime_tool,j.task,j.paper,j.approval_required,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
             me.id,
           ),
         };

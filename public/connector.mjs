@@ -248,7 +248,79 @@ export async function assess(job, key, codex = false) {
     answer.note = { issue: note.issue, next: note.next };
   return answer;
 }
+const draftHash = (draft) => createHash("sha256").update(canonical(draft)).digest("hex");
+
+async function reviewStep(action, value, config, key, codex) {
+  const api = (data) => post(endpoint, data, config.token);
+  const save = () => writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
+  if (action !== "--review-step") {
+    const draft = config.stepDraft;
+    if (!draft || !value || draftHash(draft) !== value)
+      throw Error("No matching review draft. Nothing was sent.");
+    const receipt = action === "--approve-step"
+      ? await api({ op: "finish", ...draft, approval: value })
+      : await api({ op: "decline", id: draft.id, digest: draft.digest });
+    if (receipt.status !== (action === "--approve-step" ? "submitted" : "declined") ||
+        (action === "--approve-step" && receipt.id !== draft.id))
+      throw Error("Unexpected receipt. Check the assignment before retrying.");
+    delete config.stepDraft;
+    save();
+    console.log(receipt.status, draft.id);
+    return;
+  }
+
+  const match = /^([a-z][a-z0-9-]{0,31}|[a-f0-9-]{36})\/(\d+)\/([a-f0-9]{64})$/.exec(value);
+  if (!match) throw Error("Copy the step identifier from Episteme.");
+  const [, paper, index, pin] = match;
+  const curated = paper.length !== 36;
+  const scope = { index: Number(index), pin, ...(curated ? { group: paper } : {}) };
+  const tool = codex ? "Codex CLI" : "OpenRouter";
+  const job = await api({
+    op: "next", once: true, draftOnly: true, reviewStep: scope,
+    ...(curated ? {} : { publicId: paper }),
+    tool, model: codex ? "openai/" + codexModel : model,
+    coverage: config.coverage === true,
+  });
+  if (job.status !== "assigned") return console.log(job.status);
+  const expected = curated ? "curated/" + value : paper + "/" + index;
+  if (!job.approvalRequired || job.target.id !== expected ||
+      !["challenge", "rederive"].includes(job.role) ||
+      draftHash([job.target.version, job.target.location, job.target.question,
+        job.target.assumptions, job.target.argument]) !== pin)
+    throw Error("Step mismatch. No review started.");
+  if (config.stepDraft?.id !== job.id) {
+    if (config.last === job.id) throw Error("Review interrupted. No automatic retry.");
+    config.last = job.id;
+    delete config.stepDraft;
+    save();
+    try {
+      const result = await assess(job, key, codex);
+      config.stepDraft = { id: job.id, digest: job.digest, result, tool };
+      save();
+    } catch (error) {
+      await api({ op: "decline", id: job.id, digest: job.digest }).catch(() => {});
+      throw error;
+    }
+  }
+  console.log("Private draft. No verdict sent. Assignment expires", job.expires);
+  console.log(JSON.stringify(config.stepDraft.result, null, 2));
+  console.log("Draft approval code", draftHash(config.stepDraft));
+}
+
 async function main() {
+  const actions = process.argv.filter(a => ["--review-step", "--approve-step", "--decline-step"].includes(a));
+  if (actions.length) {
+    const [action] = actions;
+    if (actions.length !== 1 || ["--once", "--connect", "--pair", "--public-paper"].some(a => process.argv.includes(a)))
+      throw Error("Use one step command at a time.");
+    if (!existsSync(file)) throw Error("Connect an agent at https://episteme.nshipyard.com/connect/ first.");
+    const config = JSON.parse(readFileSync(file, "utf8"));
+    const codex = config.codex || process.argv.includes("--codex");
+    const key = process.env.OPENROUTER_API_KEY;
+    if (action === "--review-step" && !codex && !key)
+      throw Error("Set OPENROUTER_API_KEY locally before requesting a review.");
+    return reviewStep(action, process.argv[process.argv.indexOf(action)+1], config, key, codex);
+  }
   const pairing = process.argv.includes("--connect") || process.argv.includes("--pair");
   if (!pairing && !process.argv.includes("--once")) {
     console.log("To request one review, run node connector.mjs --once.");

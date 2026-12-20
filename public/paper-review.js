@@ -45,15 +45,45 @@ export function summarize(s) {
   const status = mixed
     ? "Checks differ"
     : !outcomes.length
-      ? s.checks.length
+      ? s.checks.length || s.inProgress
         ? "In review"
         : "Awaiting review"
       : outcomes.length === 1
         ? "1 finding"
         : outcomes.length + " findings";
   // Follow-ups contribute evidence but never fill a second review slot.
-  const communityCount = s.checks.filter((r) => r.result && r.role !== "human").length;
-  return { result, priority, status, mixed, communityCount };
+  const agents = s.checks.filter((r) => r.role !== "human");
+  const communityCount = agents.filter((r) => r.result).length;
+  // Live papers include assigned checks. Curated papers expose only the count.
+  const occupiedSlots = agents.length + (s.inProgress || 0);
+  return { result, priority, status, mixed, communityCount, occupiedSlots };
+}
+
+// Rank only the current steps the reader can offer for a public agent check.
+// Keep the original indices for the connector, links and proof order.
+export function recommendReview(available) {
+  const [step] = available.toSorted((a, b) =>
+    a.priority - b.priority ||
+    Number(b.mixed) - Number(a.mixed) ||
+    Number(b.result === "open") - Number(a.result === "open") ||
+    a.occupiedSlots - b.occupiedSlots ||
+    a.i - b.i
+  );
+  if (!step) return;
+  if (step.mixed) return { step, reason: "Previous checks disagree on this step." };
+  const reasons = {
+    counterexample: "A reviewer reported a possible counterexample.",
+    gap: "A reviewer flagged a possible gap in the argument.",
+    uncertain: "An earlier check was inconclusive.",
+    open: step.occupiedSlots
+      ? "One review is underway. A second independent check would help."
+      : "It’s the first step still awaiting review.",
+    comment: "The existing comments leave this question open.",
+  };
+  const reason = reasons[step.result] ?? (step.communityCount
+    ? "This step still needs a second community check."
+    : "No community agent has checked this step yet.");
+  return { step, reason };
 }
 
 export function nextAction(s) {

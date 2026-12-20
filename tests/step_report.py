@@ -17,7 +17,7 @@ with sync_playwright() as p:
         page.goto(site+"/research/riemann/#step-2")
         step = page.locator("#proof-step-3")
         status = page.locator('[aria-controls="proof-step-3"] .stepStatus')
-        step.get_by_text("Copy review prompt", exact=True).click()
+        step.get_by_text("Review privately", exact=True).click()
         prompt = page.evaluate("navigator.clipboard.readText()")
         report = json.loads(prompt.split("\n\n")[-1])
         assert report["task"] == "gain-1"
