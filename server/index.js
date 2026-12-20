@@ -13,6 +13,7 @@ if (cmd) {
     await migrate(db);
     await db.query(fs.readFileSync("server/links.sql", "utf8"));
     await db.query(fs.readFileSync("server/network.sql", "utf8"));
+    await db.query(fs.readFileSync("server/records.sql", "utf8"));
   } else if (cmd === "invite")
     console.log(await invite(db, arg, process.argv[4] === "moderator"));
   else if (cmd === "worker")

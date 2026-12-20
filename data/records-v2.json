@@ -1,0 +1,1242 @@
+[
+  {
+    "problem": {
+      "id": "erdos-74",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-74",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/74",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "Let $f(n)\\to \\infty$ (possibly very slowly). Is there a graph of infinite chromatic number such that every finite subgraph on $n$ vertices can be made bipartite by deleting at most $f(n)$ edges?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/74",
+          "date": "2026-12-20",
+          "sha256": "99e249b6fd40a72b1a2e7008be5f74244176665ffe9232a43b91eb9abd081cf3"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/74.lean#L142",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/74.lean#L142",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_74.variants.sqrt :\n    ∃ (V : Type u) (G : SimpleGraph V), G.chromaticNumber = ⊤ ∧\n    ∀ n, G.maxSubgraphEdgeDistToBipartite n ≤ (n : ℝ).sqrt",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/74.lean#L142",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "c52c189542480471bf67303d2d637c98ef14c1e2e20faaa9f747b1ce6bac0df1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/74.lean#L142",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos74.erdos_74.variants.sqrt.lean",
+      "problem": "erdos-74",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos74.erdos_74.variants.sqrt.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.disproof : ¬ (type_of% @Erdos74.erdos_74.variants.sqrt) := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos74.erdos_74.variants.sqrt.lean#L1320",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "c337504102192f9a205953e8b7f20387434039ffc8a8e064f61a5bc3983f00fa",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos74.erdos_74.variants.sqrt.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos74.erdos_74.variants.sqrt.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The submission rules out such a graph for the square-root bound. Its key lemma shows that the local deletion bound forces a finite coloring.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "Take f(n) = ⌊√n⌋. For every integer k ≥ 0, n ≥ k² implies f(n) ≥ k. Thus f tends to infinity. Edge counts are integers, so allowing √n deletions is equivalent to allowing ⌊√n⌋. Ruling out a graph for this one function refutes the original universal claim.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/74",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "Take f(n) = ⌊√n⌋. For every integer k ≥ 0, n ≥ k² implies f(n) ≥ k. Thus f tends to infinity. Edge counts are integers, so allowing √n deletions is equivalent to allowing ⌊√n⌋. Ruling out a graph for this one function refutes the original universal claim.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/74",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/74",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@preternatural-tocsin",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-189",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-189",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/189",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "If $\\mathbb{R}^2$ is finitely coloured then must there exist some colour class which contains the vertices of a rectangle of every area?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/189",
+          "date": "2026-12-20",
+          "sha256": "552d23272879178fa39904b560f3bb5d4cdb541fd023ace9329a87e19a5d1c18"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/189.lean#L82",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/189.lean#L82",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_189.variants.parallelogram :\n    ¬ Erdos189For\n      (fun a b c d ↦\n        line[ℝ, a, b] ∥ line[ℝ, c, d] ∧\n        line[ℝ, a, d] ∥ line[ℝ, b, c])\n      (fun a b c d ↦ dist a b * dist b c * (∡ a b c).sin)",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/189.lean#L82",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "25a7da743adf6f417849718b12ae44d130670a4132d03495a9d20bfbf3791247",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/189.lean#L82",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos189.erdos_189.variants.parallelogram.lean",
+      "problem": "erdos-189",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos189.erdos_189.variants.parallelogram.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos189.erdos_189.variants.parallelogram",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.disproof : ¬ (type_of% @Erdos189.erdos_189.variants.parallelogram) :=",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos189.erdos_189.variants.parallelogram.lean#L547",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "bfddf1327a6b567b03757d9a44fa40f1943ca4d73a8c6e70c7c7ef67e4dc0b8d",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos189.erdos_189.variants.parallelogram.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos189.erdos_189.variants.parallelogram",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos189.erdos_189.variants.parallelogram",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos189.erdos_189.variants.parallelogram.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The proof concerns parallelograms of every prescribed area.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos189.erdos_189.variants.parallelogram",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "A rectangle is a parallelogram. The submitted positive result for parallelograms does not force a right angle.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/189",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "A rectangle is a parallelogram. The submitted positive result for parallelograms does not force a right angle.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/189",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/189",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@avivorly",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos189.erdos_189.variants.parallelogram",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-211",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-211",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/211",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "Let $1\\leq k<n$. Given $n$ points in $\\mathbb{R}^2$, at most $n-k$ on any line, there are $\\gg kn$ many lines which contain at least two points.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/211",
+          "date": "2026-12-20",
+          "sha256": "440f801f7629cceeaeda77fa30d9e6cf8320e9db966491b760936f486b41d103"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/211.lean#L67",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/211.lean#L67",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_211.variants.one_sixth :\n  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ (n k : ℕ), N ≤ n → 1 ≤ k → k < n →\n    ∀ s : Finset ℝ², s.card = n →\n      (∀ L : AffineSubspace ℝ ℝ², IsLine L → (s.filter fun p => p ∈ L).card ≤ n - k) →\n      (1 - ε) / 6 * (k : ℝ) * (n : ℝ) ≤ ((determinedLines s).card : ℝ)",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/211.lean#L67",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "8fe562258a78657acf37ec331fcc790adea8d35f450c77a37aab3638c4426704",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/211.lean#L67",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos211.erdos_211.variants.one_sixth.lean",
+      "problem": "erdos-211",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos211.erdos_211.variants.one_sixth.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos211.erdos_211.variants.one_sixth",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.disproof : ¬ (type_of% @Erdos211.erdos_211.variants.one_sixth) := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos211.erdos_211.variants.one_sixth.lean#L862",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "f7c8f1cee73e543fadbac96f2c8dd7e11d82d3b5e4d5889c8d9f3a9f38baa06a",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos211.erdos_211.variants.one_sixth.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos211.erdos_211.variants.one_sixth",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos211.erdos_211.variants.one_sixth",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos211.erdos_211.variants.one_sixth.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The submission challenges the proposed asymptotic coefficient 1/6, uniformly over k.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos211.erdos_211.variants.one_sixth",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "A counterexample to that coefficient leaves smaller positive constants possible.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/211",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "A counterexample to that coefficient leaves smaller positive constants possible.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/211",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/211",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@tbarton16",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos211.erdos_211.variants.one_sixth",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-344",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-344",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/344",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "If $A\\subseteq \\mathbb{N}$ is a set of integers such that\\[\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert\\gg N^{1/2}\\]for all $N$ then must $A$ be subcomplete? That is, must\\[P(A) = \\left\\{\\sum_{n\\in B}n : B\\subseteq A\\textrm{ finite }\\right\\}\\]contain an infinite arithmetic progression?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/344",
+          "date": "2026-12-20",
+          "sha256": "4641b03e1073626091de1073d111d7eac023f66288568d945426db804cff3067"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/344.lean#L71",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/344.lean#L71",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_344.variants.sqrt_two :\n    ∀ A : Set ℕ, (∀ᶠ N : ℕ in atTop, Real.sqrt (2 * N) ≤ A.countUpTo N) →\n      IsSubcomplete A",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/344.lean#L71",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "f5beb62d3b46268cddc40b461545cb2f7c30af30760835fc3493e8355f29dc81",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/344.lean#L71",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos344.erdos_344.variants.sqrt_two.lean",
+      "problem": "erdos-344",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos344.erdos_344.variants.sqrt_two.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos344.erdos_344.variants.sqrt_two",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.solution : type_of% @Erdos344.erdos_344.variants.sqrt_two := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos344.erdos_344.variants.sqrt_two.lean#L4160",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "3a7ab8400f0ee10f067c00328c1f7b7e92e3dfaf1168d341ee05fd13bb4699bd",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos344.erdos_344.variants.sqrt_two.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos344.erdos_344.variants.sqrt_two",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos344.erdos_344.variants.sqrt_two",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos344.erdos_344.variants.sqrt_two.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The submitted theorem takes the explicit threshold √(2N) for all sufficiently large N.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos344.erdos_344.variants.sqrt_two",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "This would give the required constant √2. The eventual bound also covers sets satisfying the bound for every N.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/344",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "This would give the required constant √2. The eventual bound also covers sets satisfying the bound for every N.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/344",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/344",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@cjchaffin",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos344.erdos_344.variants.sqrt_two",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-387",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-387",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/387",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "Is there an absolute constant $c>0$ such that, for all $1\\leq k< n$, the binomial coefficient $\\binom{n}{k}$ has a divisor in $(cn,n]$?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/387",
+          "date": "2026-12-20",
+          "sha256": "dd8a7addd28a285e771f180227c13f0768c5c0c35bd9e761dd93bda29acaaf0d"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/387.lean#L62",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/387.lean#L62",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_387.variants.schinzel :\n    ∀ᶠ k in atTop, ¬ IsPrimePow k → ∃ n : ℕ, ∀ i < k, ¬ n - i ∣ n.choose k",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/387.lean#L62",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "ad16f2e6abb7a5c3754c4c5fae72c1d01dd7b0a45519f1c962744eeb60535367",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/387.lean#L62",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos387.erdos_387.variants.schinzel.lean",
+      "problem": "erdos-387",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos387.erdos_387.variants.schinzel.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos387.erdos_387.variants.schinzel",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.solution : type_of% @Erdos387.erdos_387.variants.schinzel := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos387.erdos_387.variants.schinzel.lean#L1468",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "ee61da80459cb67b957d205779b971e472edfc9d6ea3126c63bddf9eeeddfc65",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos387.erdos_387.variants.schinzel.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos387.erdos_387.variants.schinzel",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos387.erdos_387.variants.schinzel",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos387.erdos_387.variants.schinzel.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "Schinzel’s variant asks, for each sufficiently large k that is not a prime power, for an n where none of the k integers ending at n divides the coefficient.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos387.erdos_387.variants.schinzel",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "Excluding the final k integers alone does not exclude all divisors in an interval of fixed relative length.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/387",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "Excluding the final k integers alone does not exclude all divisors in an interval of fixed relative length.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/387",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/387",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@Cameron-Lyons",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos387.erdos_387.variants.schinzel",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-473",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-473",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/473",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "Is there a permutation $a_1,a_2,\\ldots$ of the positive integers such that $a_k+a_{k+1}$ is always prime?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/473",
+          "date": "2026-12-20",
+          "sha256": "f0545ea3aba6867fb5eafab9443b322b8688849185cbaf3aa115ae263ff8def0"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/473.lean#L55",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/473.lean#L55",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_473.variants.finite :\n    ∀ n : ℕ, 2 ≤ n → ∃ a : Fin n ≃ Fin n, ∀ k : Fin n, ∀ h : k.val + 1 < n,\n      ((a k).val + 1 + ((a ⟨k.val + 1, h⟩).val + 1)).Prime",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/473.lean#L55",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "80524577ec4df5884e1244115e544de0bc96581779926043bac2d304c3b6563a",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/473.lean#L55",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos473.erdos_473.variants.finite.lean",
+      "problem": "erdos-473",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos473.erdos_473.variants.finite.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos473.erdos_473.variants.finite",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.solution : type_of% @Erdos473.erdos_473.variants.finite := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos473.erdos_473.variants.finite.lean#L10619",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "4b2b658d49659f457c47a6edf7582a39898d35eb42641f2f3b28022968913a19",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos473.erdos_473.variants.finite.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos473.erdos_473.variants.finite",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos473.erdos_473.variants.finite",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos473.erdos_473.variants.finite.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The proof gives an ordering of 1 through n for each finite n ≥ 2.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos473.erdos_473.variants.finite",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "The finite orderings need not extend one another. An infinite ordering visiting every integer requires a separate argument.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/473",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "The finite orderings need not extend one another. An infinite ordering visiting every integer requires a separate argument.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/473",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/473",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@vaedprasad",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos473.erdos_473.variants.finite",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-889",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-889",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/889",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "For $k\\geq 0$ and $n\\geq 1$ let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i<k$. Equivalently, $v(n,k)$ counts the number of prime factors of $n+k$ which are $>k$.Is it true that\\[v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty\\]as $n\\to \\infty$?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/889",
+          "date": "2026-12-20",
+          "sha256": "f358b80ffc67f0a79e382b82d0c3f514271897ca8db114752f5b7ffb652106c8"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/889.lean#L88",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/889.lean#L88",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_889.variants.v1_eq_1_finite :\n    {n | v_l 1 n = 1}.Finite",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/889.lean#L88",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "e9325f04830a85682bdba9eb950dd2df6451744f2e79554d4ae892429a289d69",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/889.lean#L88",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos889.erdos_889.variants.v1_eq_1_finite.lean",
+      "problem": "erdos-889",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos889.erdos_889.variants.v1_eq_1_finite.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos889.erdos_889.variants.v1_eq_1_finite",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.solution : type_of% @Erdos889.erdos_889.variants.v1_eq_1_finite :=",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos889.erdos_889.variants.v1_eq_1_finite.lean#L485",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "95362cf9a1073c4873c2ae96c8458d244297543bbe903591ee948ad61ce9711e",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos889.erdos_889.variants.v1_eq_1_finite.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos889.erdos_889.variants.v1_eq_1_finite",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos889.erdos_889.variants.v1_eq_1_finite",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos889.erdos_889.variants.v1_eq_1_finite.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The proof concerns finiteness of the n for which the maximum over k ≥ 1 is exactly one.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos889.erdos_889.variants.v1_eq_1_finite",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "Excluding one value does not prove growth past every fixed bound. The variant also omits k = 0.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/889",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "Excluding one value does not prove growth past every fixed bound. The variant also omits k = 0.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/889",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/889",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@dk8827; @ivillar; @MrSeizy",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos889.erdos_889.variants.v1_eq_1_finite",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-1032",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-1032",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1032",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "We say that a graph is $4$-chromatic critical if it has chromatic number $4$, and removing any edge decreases the chromatic number to $3$.Is there, for arbitrarily large $n$, a $4$-chromatic critical graph on $n$ vertices with minimum degree $\\gg n$?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1032",
+          "date": "2026-12-20",
+          "sha256": "0ef82b9ceaba64bf53a9cd4ca22db95d18ec9c9c7ea4079a684477f7c1fe0ae8"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1032.lean#L84",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1032.lean#L84",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_1032.variants.five :\n    ∃ c : ℝ, 0 < c ∧ ∃ᶠ n : ℕ in atTop,\n      ∃ G : SimpleGraph (Fin n), IsKCritical G 5 ∧ c * (n : ℝ) ≤ (G.minDegree : ℝ)",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1032.lean#L84",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "c93c76f9693d7589ea7543ef0fbfb9093ea58f048c83b89e37e15c0256782165",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1032.lean#L84",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos1032.erdos_1032.variants.five.lean",
+      "problem": "erdos-1032",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1032.erdos_1032.variants.five.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1032.erdos_1032.variants.five",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.solution : type_of% @Erdos1032.erdos_1032.variants.five := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1032.erdos_1032.variants.five.lean#L2031",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "c1a99fc56ba347763a7485132e7e936020de65289e0124350f31a9d680294492",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1032.erdos_1032.variants.five.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos1032.erdos_1032.variants.five",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos1032.erdos_1032.variants.five",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1032.erdos_1032.variants.five.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The construction gives five-chromatic critical graphs with a linear minimum degree.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1032.erdos_1032.variants.five",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "The chromatic number is different. A reduction preserving criticality and the degree bound would be needed.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1032",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "The chromatic number is different. A reduction preserving criticality and the degree bound would be needed.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1032",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/1032",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@Jakeybakeypants",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1032.erdos_1032.variants.five",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-1042",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-1042",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1042",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "Let $F\\subset\\mathbb{C}$ be a closed set of transfinite diameter $1$ which is not contained in any closed disc of radius $1$. If $f(z)=\\prod_{i=1}^n(z-z_i)\\in\\mathbb{C}[x]$ with all $z_i\\in F$ then can\\[\\{ z: \\lvert f(z)\\rvert < 1\\}\\]have $n$ connected components?If the transfinite diameter of $F$ is $<1$ then must this set only have at most $(1-c)n$ connected components, where $c>0$ depends only on $F$ (or just the transfinite diameter of $F$)?",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1042",
+          "date": "2026-12-20",
+          "sha256": "543ac7e59f6ad0651a406d1224c2908f0408dca9fff70b806da6bc76e6a770db"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1042.lean#L118",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1042.lean#L118",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_1042.variants.universal :\n    ∀ F : Set ℂ, IsClosed F → transfiniteDiameter F = 1 →\n      (∀ c : ℂ, ¬ F ⊆ Metric.closedBall c 1) →\n      ∃ᶠ n : ℕ in atTop, ∃ f : ℂ[X], MonicWithRootsIn F n f ∧ numComponents f = n",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1042.lean#L118",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "70f5108e6f1b09f9d3727b5ff37dd3afc9c607f2394eb10e00b1e60741eaca5b",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1042.lean#L118",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos1042.erdos_1042.variants.universal.lean",
+      "problem": "erdos-1042",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1042.erdos_1042.variants.universal.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1042.erdos_1042.variants.universal",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.disproof : ¬ (type_of% @Erdos1042.erdos_1042.variants.universal) := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1042.erdos_1042.variants.universal.lean#L1044",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "c588b5ec39cc0cd5a06772c3cd50cf33649058b3f5a30824d0cd9419c101c511",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1042.erdos_1042.variants.universal.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos1042.erdos_1042.variants.universal",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos1042.erdos_1042.variants.universal",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1042.erdos_1042.variants.universal.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The submission challenges the assertion for every eligible set and infinitely many degrees.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1042.erdos_1042.variants.universal",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "A counterexample to universality does not rule out examples for particular sets or address the smaller-diameter question.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1042",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "A counterexample to universality does not rule out examples for particular sets or address the smaller-diameter question.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1042",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/1042",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@tbarton16",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1042.erdos_1042.variants.universal",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  },
+  {
+    "problem": {
+      "id": "erdos-1066",
+      "authorGroup": "Episteme",
+      "fields": {
+        "A1": {
+          "value": "erdos-1066",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1066",
+          "date": "2026-12-20"
+        },
+        "A3": {
+          "value": "Let $G$ be a graph given by $n$ points in $\\mathbb{R}^2$, where any two distinct points are at least distance $1$ apart, and we draw an edge between two points if they are distance $1$ apart.Let $g(n)$ be maximal such that any such graph always has an independent set on at least $g(n)$ vertices. Estimate $g(n)$, or perhaps $\\lim \\frac{g(n)}{n}$.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1066",
+          "date": "2026-12-20",
+          "sha256": "129adf856916faadf3080da948c1943326e38f53313fbe8042633c80e6c21c46"
+        },
+        "B1": {
+          "value": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean#L126",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean#L126",
+          "date": "2026-12-20"
+        },
+        "B2": {
+          "value": "theorem erdos_1066.variants.higher_dim :\n    ∃ c > (0 : ℝ), ∀ d n : ℕ, 1 ≤ d → c * n / d ≤ (gDim d n : ℝ)",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean#L126",
+          "date": "2026-12-20"
+        },
+        "B3": {
+          "value": "0b4c5b3a16877e7f6fb98e3c2168a3346b9a2cf067c8b6f71b5e26a6815908cc",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean#L126",
+          "date": "2026-12-20"
+        },
+        "B4": {
+          "value": "leanprover/lean4:v4.33.1",
+          "status": "drafted",
+          "source": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain",
+          "date": "2026-12-20"
+        }
+      }
+    },
+    "proof": {
+      "id": "Erdos1066.erdos_1066.variants.higher_dim.lean",
+      "problem": "erdos-1066",
+      "authorGroup": "Episteme",
+      "slice": 0,
+      "fields": {
+        "C1": {
+          "value": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim",
+          "date": "2026-12-20"
+        },
+        "C2": {
+          "value": "theorem OMA.disproof : ¬ (type_of% @Erdos1066.erdos_1066.variants.higher_dim) := by",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean#L331",
+          "date": "2026-12-20"
+        },
+        "C4": {
+          "value": "ca17870a6c3c0b73608a96ee093d3840f9227c7385b3140292e92ff7200bc07b",
+          "status": "drafted",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean",
+          "date": "2026-12-20"
+        },
+        "C6": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim",
+          "date": "2026-12-20",
+          "reason": "No independent kernel evidence for this pin"
+        },
+        "C7": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim",
+          "date": "2026-12-20",
+          "reason": "Axiom evidence pending"
+        },
+        "C8": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean",
+          "date": "2026-12-20",
+          "reason": "Statement and proof need independent comparison"
+        },
+        "D1": {
+          "value": "The submission refutes a lower bound cn/d with one positive constant valid across all dimensions d.",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim",
+          "date": "2026-12-20"
+        },
+        "D3": {
+          "value": "Failure across dimensions does not determine the limiting fraction in the plane.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1066",
+          "date": "2026-12-20"
+        },
+        "D4": {
+          "value": "Failure across dimensions does not determine the limiting fraction in the plane.",
+          "status": "drafted",
+          "source": "https://www.erdosproblems.com/1066",
+          "date": "2026-12-20",
+          "disputed": null
+        },
+        "E1": {
+          "value": null,
+          "status": "unknown",
+          "source": "https://www.erdosproblems.com/1066",
+          "date": "2026-12-20",
+          "reason": "Prior art search pending"
+        },
+        "F1": {
+          "value": "@cjchaffin",
+          "status": "drafted",
+          "source": "https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim",
+          "date": "2026-12-20"
+        }
+      }
+    }
+  }
+]

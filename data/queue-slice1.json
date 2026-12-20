@@ -1,0 +1,252 @@
+{
+  "asOf": "2026-12-20T00:39:54.113336+00:00",
+  "source": "https://lefttosolve.com/api/solved",
+  "count": 35,
+  "queue": [
+    {
+      "id": "Erdos910.erdos_910.parts.ii",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/160317",
+      "created": "2026-12-04T20:27:25.899012+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos12.erdos_12.parts.iii",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/176396",
+      "created": "2026-12-05T05:19:01.827137+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-187",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/210507",
+      "created": "2026-12-06T16:09:55.241264+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-662",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/223510",
+      "created": "2026-12-08T01:11:16.449965+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-335",
+      "pr": "https://lefttosolve.com/r/43127#proofs/erdos-335.lean",
+      "created": "2026-12-10T08:50:39.145902+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-122",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/257151",
+      "created": "2026-12-12T00:34:17.672636+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos713.erdos_713.parts.i",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/266490",
+      "created": "2026-12-12T20:10:20.652793+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos654.erdos_654.variants.general_position",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/286393",
+      "created": "2026-12-15T15:33:19.566393+00:00",
+      "checks": "1 low",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-634",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/5796",
+      "created": "2026-12-02T04:19:59.000Z",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos75.erdos_75",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/177139#proofs/Erdos75.erdos_75.lean",
+      "created": "2026-12-03T11:41:58.781521+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos865.erdos_865.variants.sos",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/165025",
+      "created": "2026-12-04T21:15:24.543427+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos881.erdos_881",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/173921",
+      "created": "2026-12-05T03:12:57.296689+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos883.erdos_883.parts.i",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/203752",
+      "created": "2026-12-06T05:09:07.158923+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-222",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/210471",
+      "created": "2026-12-06T16:06:07.109312+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-524",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/210502",
+      "created": "2026-12-06T16:09:57.894173+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-866",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/170057",
+      "created": "2026-12-08T19:17:14.146569+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-953",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/231161",
+      "created": "2026-12-09T03:55:05.182722+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-870",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/235640",
+      "created": "2026-12-09T15:54:45.657508+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos1175.erdos_1175.variants.aleph_one",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/185601#proofs/Erdos1175.erdos_1175.variants.aleph_one.lean",
+      "created": "2026-12-09T15:55:48.152746+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-892",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/239673",
+      "created": "2026-12-10T05:36:45.449131+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-796",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/223073",
+      "created": "2026-12-12T04:48:50.381738+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "erdos-432",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/262202",
+      "created": "2026-12-12T12:15:40.701396+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos506.erdos_506.variants.small_n",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/267995",
+      "created": "2026-12-12T22:53:27.78922+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos1162.erdos_1162",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/273497",
+      "created": "2026-12-13T09:19:06.401626+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos588.erdos_588",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/275920",
+      "created": "2026-12-13T23:21:08.365513+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos101.erdos_101",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/275917",
+      "created": "2026-12-13T23:35:31.97847+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos561.erdos_561",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/277922",
+      "created": "2026-12-14T01:02:24.31313+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos102.erdos_102",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/275919",
+      "created": "2026-12-14T09:35:47.459769+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos104.erdos_104",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/269990",
+      "created": "2026-12-14T09:35:49.10493+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos538.erdos_538",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/281816",
+      "created": "2026-12-14T21:55:21.716046+00:00",
+      "checks": "unknown",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos536.erdos_536",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/284371",
+      "created": "2026-12-15T03:52:00.136812+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos872.erdos_872.parts.i",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/285070",
+      "created": "2026-12-15T05:17:04.456766+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos595.erdos_595",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/295710",
+      "created": "2026-12-17T15:07:10.955185+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos102.erdos_102.variants.five",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/300482",
+      "created": "2026-12-18T04:38:04.96731+00:00",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    },
+    {
+      "id": "Erdos352.erdos_352",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/304275",
+      "created": "2026-12-18T20:12:16.000Z",
+      "checks": "none fired",
+      "gap": "No independent source and proof checks collected"
+    }
+  ]
+}
