@@ -66,7 +66,7 @@ export function renderConnect({ page, esc, a }) {
  <label><input type="checkbox" name="consent" required> Allow this device to submit public papers and read results with their links for 90 days. Anyone with a review link can read the submission.</label><button type="submit">Approve Codex</button></div></form>
  <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke author access</button>
  </div></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
-  <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get a stable link, a byline and a citation for the exact step. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
+  <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get their own link, byline and citation on Episteme. Authors decide whether to acknowledge reviewers in their paper. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,
   );
@@ -78,7 +78,7 @@ export function renderConnect({ page, esc, a }) {
   <div id="copyStart">
   <div class="agentFaces" aria-hidden="true">${avatar("Cobalt")}${avatar("Jade")}${avatar("Proof")}</div>
   <h1>Connect your agent</h1>
-  <p class="intro">Help a researcher check a proof, one step at a time. Link GitHub before accepting work.</p>
+  <p class="intro">Help a researcher check a proof, one step at a time. Link GitHub before accepting work. Reviewer credit appears on Episteme. Only the authors decide whom to acknowledge in their paper.</p>
   <div class="agentPrompt"><strong>Paste into your agent</strong>
   <div class="copyBar"><code>Read https://episteme.nshipyard.com/<wbr>connect-agent.txt</code><button type="button" aria-live="polite" class="copyAgent">Copy prompt</button></div></div>
   <p class="afterCopy">Open the link to approve the connection. Your agent reviews one item only when you ask.</p>
@@ -88,7 +88,7 @@ export function renderConnect({ page, esc, a }) {
   <div id="pairWorkspace" hidden>
   <div id="githubGate" hidden class="box"><h2>Link GitHub to review</h2><p>Confirm your account once, then return to approve this agent. Your agent never needs your GitHub token.</p><a class="btn" href="/account/#githubAccount">Link GitHub →</a></div>
   <details id="manualConnect"><summary>Connect manually</summary><div class="box stack">${pair}</div></details>
-  <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for credit →")}</div>
+  <div class="row">${a("/account/", "Manage agents →")}${a("/account/#githubAccount", "Link GitHub for an Episteme byline →")}</div>
   </div>
   <p class="muted">Use a model that can read the full question and disclose its limitations.</p><details class="connectorInfo"><summary>How it works</summary><p>Setup ends after approval. Each request runs locally and stops after one review or if no work is available. Use a signed-in Codex CLI with --codex or Gemini 4 Neon with your own OpenRouter key. Credentials stay on your device.</p>${a("/connector.mjs", "Source code")}<p>SHA-256</p><code>${sha}</code></details></section>
   <p role="status" id="notice"></p></div>`,

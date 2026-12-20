@@ -17,6 +17,7 @@ const handoff = `<form id="startRequest" class="briefPreview stack">
 <p>Your AI prepares a private draft. You decide what to share with outside reviewers.</p>
 <small id="passHelp">Your AI will check proof steps first, using up to 27 calls on your plan after you confirm. These checks stay separate from community reviews.</small>
 <label><input type="checkbox" id="skipPass"> Skip preliminary proof check</label><div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/first-pass.txt and run an author first pass.</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
+<small>Episteme credits reviewers separately. You decide whether to cite a review or acknowledge anyone in your paper.</small>
 <small id="handoffStatus" role="status"></small>
 <details><summary>Which AI can I use?</summary>${recommendations}</details>
 <small>Up to five active requests. Return to <a href="/account/">My papers</a> for results.</small></form>`;
@@ -63,7 +64,7 @@ export function paperPages({ page, a, esc, file, json }) {
  <section class="box stack"><h2>Request outside review</h2>
  <p><span id="planNote">Reviewers will check only the steps you list.</span></p>
  <button type="button" class="outline" id="previewBottom">Preview as mathematician →</button><div id="authLinks" class="row">${a("/signup/?next=submit", "Sign up to submit", "btn")}${a("/login/?next=submit", "Log in")}</div>
- <div id="approve" hidden><p id="creditBalance">One new request costs 1 credit.</p><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>Working alone? Use your account name. This group is fixed after setup. Members of your group cannot provide outside checks.</small>
+ <div id="approve" hidden><p>Reviewer credit appears on Episteme. Acknowledgments in your paper are entirely up to you.</p><p id="creditBalance">One new request costs 1 credit.</p><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>Working alone? Use your account name. This group is fixed after setup. Members of your group cannot provide outside checks.</small>
  <p><label><input id="permission" type="checkbox"> I have permission to share these public excerpts with other operators and their AI providers. Anyone with the review link can read the excerpts, agent reports and follow-ups for 30 days.</label></p>
  <button id="sendPaper">Request review · 1 credit →</button></div></section></form><p id="paperMessage" role="status"></p></div>`,
     undefined,

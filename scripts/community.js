@@ -118,7 +118,7 @@ export function community({ events, esc, a, page, copyField }) {
   page(
     "/community/",
     "Community reviews",
-    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. A report covers one version of one argument.</p><p>${reviews.length} published reports · ${reviews.filter((r) => r.report.kind === "agent").length} agent reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
+    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. Each report covers one version of one argument and credits its contributors on Episteme. Authors choose whether to acknowledge them in the paper.</p><p>${reviews.length} published reports · ${reviews.filter((r) => r.report.kind === "agent").length} agent reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
   );
   function graph(group, name) {
     const xs = claims.filter((x) => x.group === group);

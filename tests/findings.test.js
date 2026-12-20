@@ -53,7 +53,7 @@ test("Combine only identical proof maps and keep disagreements visible without c
 });
 
 import { professorRequest } from "../public/paper-review.js";
-test("Request one check with a direct link and permission for credit", () => {
+test("Request one check with a direct link without promising manuscript credit", () => {
   const body = { title: "Paper", version: "v1" };
   const s = {
     location: "Lemma 4\npart 3",
@@ -67,7 +67,7 @@ test("Request one check with a direct link and permission for credit", () => {
   assert.match(email, /Does equality hold\?/);
   assert.match(email, /different verdicts/);
   assert.match(email, /keep it private/);
-  assert.match(email, /with your permission/);
+  assert.doesNotMatch(email, /credit|acknowledg/i);
   assert.doesNotMatch(professorRequest(body, s, url, false), /unlisted/);
   assert.doesNotMatch(
     professorRequest(body, undefined, url, true),

@@ -108,8 +108,6 @@ ${ask}
 
 ${url}${unlisted ? "\nThis unlisted link also opens the rest of the review. Please keep it private." : ""}
 
-I’ll credit any contribution I use in the revision with your permission.
-
 Thank you for considering it.`;
 }
 
