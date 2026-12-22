@@ -1,0 +1,31 @@
+One page
+Open /badges/, select your record and paste Copy HTML or Copy Markdown.
+HTML refreshes visible badges once a minute. For image-only HTML, uncheck
+refresh. Markdown and image-only badges update on load, subject to proxy caches.
+
+Many pages (server-side JavaScript at build time, Node 22)
+Use the pinned GitHub blob URL, file SHA-256, commit and exact submitted
+declaration SHA-256 (UTF-8). Pin the scope ID after checking the question,
+formal target and reference declaration. Reconfirm it if any input changes.
+
+const origin = "https://episteme.nshipyard.com";
+const response = await fetch(origin + "/badges/v1.json");
+if (!response.ok) throw Error("Badge mappings unavailable");
+const {version, entries} = await response.json();
+function badge(proof) {
+  if (version !== 1) return "";
+  const hits = entries.filter(e =>
+    e.source === proof.source && e.revision === proof.commit &&
+    e.proofHash === proof.sha256 && e.declaration === proof.declarationHash &&
+    e.id === proof.scopeId && /^[0-9a-f]{64}$/.test(e.id));
+  if (hits.length !== 1) return "";
+  return `<a href="${origin}/s/${hits[0].id}/" referrerpolicy="no-referrer"><img data-episteme src="${origin}/api/badge?key=${hits[0].id}" referrerpolicy="no-referrer" alt="Episteme · Statement review"></a>`;
+}
+
+For live refresh include this once per page after the list:
+<script async src="https://episteme.nshipyard.com/badge-refresh.js" referrerpolicy="no-referrer"></script>
+
+For local testing replace the origin in both examples with your local Node server.
+If your site restricts external images, allow the Episteme origin in img-src
+and script-src for live refresh, or use the Link format. Never embed private links or copy a prior version's
+badge onto a revised work. A mapping alone does not establish review.

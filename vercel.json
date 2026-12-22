@@ -1,6 +1,7 @@
 {
   "framework": null,
-  "functions": {"api/404.js":{"includeFiles":"dist/404.html"},"api/record.js":{"includeFiles":"{dist/{public-reader,404}.html,public/mark.svg,node_modules/@fontsource/inter/files/inter-latin-500-normal.woff,node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff,node_modules/katex/dist/fonts/KaTeX_{Main,AMS}-Regular.woff}"}},
+  "crons": [{"path":"/api/compute","schedule":"0 6 * * *"}],
+  "functions": {"api/badge.js":{"includeFiles":"dist/badges/v1.json"},"api/404.js":{"includeFiles":"dist/404.html"},"api/record.js":{"includeFiles":"{dist/{public-reader,404}.html,public/mark.svg,node_modules/@fontsource/inter/files/inter-latin-500-normal.woff,node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff,node_modules/katex/dist/fonts/KaTeX_{Main,AMS}-Regular.woff}"}},
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
@@ -11,7 +12,7 @@
   ],
   "rewrites": [
     { "source": "/published.xml", "destination": "/api/sitemap" },
-    { "source": "/api/((?!author$|record$|intake$|network$|404$|sitemap$|index.html$|v1/(?:events.json$|health.json$|research.json$|tasks.json$|contributors.json$|claims/[^/]+/versions/[0-9]+.json$|tasks/[^/]+/bundle/index.json$)).+)", "destination": "/api/404" },
+    { "source": "/api/((?!activity$|compute$|badge$|author$|record$|intake$|network$|404$|sitemap$|index.html$|v1/(?:events.json$|health.json$|research.json$|tasks.json$|contributors.json$|claims/[^/]+/versions/[0-9]+.json$|tasks/[^/]+/bundle/index.json$)).+)", "destination": "/api/404" },
     { "source": "/research/p/:id/card.png", "destination": "/api/record?id=:id&image=1" },
     { "source": "/research/p/:id", "destination": "/api/record?id=:id" },
     { "source": "/research/p/:id/", "destination": "/api/record?id=:id" }

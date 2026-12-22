@@ -70,6 +70,14 @@ test(
       });
       return run("pair", {}, { code });
     }
+    assert.equal((await run("myPapers", owner)).activeLimit, 5);
+    const ownerId = (await run("me", owner)).id;
+    await db.query("UPDATE contributors SET active_review_limit=1 WHERE id=$1",[ownerId]);
+    await assert.rejects(run("requestPaper", owner, { ...req, body: briefs.spectral, activeLimit: 40 }), { status: 429 });
+    assert.equal((await run("requestPaper", owner, req)).reader, reader);
+    await db.query("UPDATE contributors SET active_review_limit=40 WHERE id=$1",[ownerId]);
+    assert.equal((await run("myPapers", owner)).activeLimit, 40);
+    assert.equal((await run("myPapers", await user("DefaultLimit"))).activeLimit, 5);
     const full = await run("requestPaper", owner, {
       ...req,
       body: briefs.spectral,

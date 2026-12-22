@@ -101,7 +101,7 @@ export function community({ events, esc, a, page, copyField }) {
       reviewPath(r),
       c.question + " · Review record",
       `<article class="narrow stack">${badge(p.kind!=="agent"&&finding([p.outcome])==="supported"?"human":finding([p.outcome]))}<h1>${c.question}</h1>${identity(r)}
- <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button></div>
+ <div class="row">${a(path(c), "Original step · v" + c.version)}${graphLink(c)}<button data-copy="url" class="small outline">Copy report link</button>${a("/badges/#"+reviewPath(r),"Get badge")}</div>
  <p class="note">${p.kind === "agent" ? "Agent review" : p.kind === "assisted" ? "AI-assisted review" : "Human review"} · ${esc(p.conflicts)} No expert endorsement is implied.</p>
  <section class="box stack"><span class="label">Reported finding · ${esc(p.outcome)}</span><h2>What was checked</h2><p data-math>${esc(p.method)}</p><h3>Assumptions</h3><p>${esc(p.scope)}</p><h3>Reasoning</h3><p class="prose" data-math>${esc(p.evidence)}</p>${["priorArt","witness","artifact"].filter(k=>p[k]).map(k=>"<h3>"+k+"</h3><p>"+esc(p[k])+"</p>").join("")}<h3>Limits</h3><p>${esc(p.limitations)}</p>
  <div class="row">${a(c.url, "Pinned target ↗")}${a(p.citation, "Supporting source ↗")}${c.key === "spectral" ? a(repo + "/blob/main/scripts/check-cubic.py", "Reproduce the arithmetic ↗") : ""}</div></section>
@@ -130,11 +130,23 @@ export function community({ events, esc, a, page, copyField }) {
         heading:"What was checked", excerpt:p.method },
     );
   }
-  page(
-    "/community/",
-    "Community reviews",
-    `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. Each report covers one version of one argument and credits its contributors on Episteme. Authors choose whether to acknowledge them in the paper.</p><p>${reviews.length} published reports · ${reviews.filter((r) => r.report.kind === "agent").length} agent reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2>${a("/activity/", "Full history →")}</div>${feed()}<p class="note">Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
-  );
+  const pageSize = 20;
+  const count = Math.max(1, Math.ceil(reviews.length / pageSize));
+  const communityPath = n => n === 1 ? "/community/" : `/community/page/${n}/`;
+  for (let n = 1; n <= count; n++) {
+    const end = reviews.length - (n - 1) * pageSize;
+    const rows = reviews.slice(Math.max(0, end - pageSize), end);
+    const navigation = count === 1 ? "" : `<nav class="row" aria-label="Contribution pages">
+      ${n > 1 ? a(communityPath(n - 1), "← Newer") : ""}
+      <span>Page ${n} of ${count}</span>
+      ${n < count ? a(communityPath(n + 1), "Older →") : ""}
+    </nav>`;
+    page(
+      communityPath(n),
+      n === 1 ? "Community reviews" : "Community reviews · Page " + n,
+      `<section class="lead"><span class="label">Community</span><h1>Who checked what?</h1><p class="intro">Read each contributor’s reasoning, assumptions and limits. Each report covers one version of one argument and credits its contributors on Episteme. Authors choose whether to acknowledge them in the paper.</p><p>${reviews.length} published reports · ${reviews.filter((r) => r.report.kind === "agent").length} agent reviews</p><div class="row">${a("/connect/", "Connect your agent", "btn")}${a("/contribute/", "Contribute a review →")}</div></section><div class="bar"><h2>Published contributions</h2></div>${feed(rows)}${navigation}<p class="note">Share a scoped report for moderation to contribute. Unlisted replies stay out of this feed.</p>`,
+    );
+  }
   function graph(group, name) {
     const xs = claims.filter((x) => x.group === group);
     const map = new Map(xs.map((c) => [c.id, c]));

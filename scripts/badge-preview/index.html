@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Proof badge preview · Left to Solve × Episteme</title>
+    <link rel="stylesheet" href="/demo.css" />
+    <script src="/demo.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <div class="wrap">
+        <span class="preview"
+          ><img src="{{origin}}/mark.svg" width="21" alt="" />Episteme
+          <b>Local preview</b></span
+        >
+        <div class="tools">
+          {{labLink}}
+          <select aria-label="Badge preview state">
+            <option value="actual">Current record</option>
+            <option value="support">Example · Reviewed</option>
+            <option value="dispute">Example · Disputed</option>
+            <option value="revision">Example · Revised</option>
+            <option value="off">Without badge</option>
+          </select>
+          <button id="quick">Copy HTML</button
+          ><a class="cta" href="{{origin}}/badges/#{{id}}">Get badge ↗</a>
+        </div>
+      </div>
+    </aside>
+    <header>
+      <div class="wrap">
+        <a href="https://lefttosolve.com/" class="brand"
+          ><span>∃</span>Left to Solve</a
+        >
+        <nav>
+          <a href="https://lefttosolve.com/#problems">Problems</a
+          ><a href="https://lefttosolve.com/prizes">Prizes</a
+          ><a href="https://lefttosolve.com/papers">Research</a
+          ><a href="https://lefttosolve.com/review">Review queue</a>
+        </nav>
+        <a
+          class="live"
+          href="https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt"
+          >Original page ↗</a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="crumbs">
+        <a href="https://lefttosolve.com/#problems">Problems</a> &nbsp; / &nbsp;
+        <a href="https://www.erdosproblems.com/74">Erdős Problems</a>
+      </div>
+      <h1>Erdős Problem 74 <span>Variant: sqrt</span></h1>
+      <div class="meta">
+        <span class="lean">✓ &nbsp;Refuted · Lean checked</span>
+        <span id="embed">{{badge}}</span>
+        <button id="sample" hidden></button>
+        <span>Combinatorics</span><span class="prize">$500 · Main problem</span
+        ><span>77 points</span>
+      </div>
+      <nav class="tabs">
+        <a href="#statement">Statement</a><a href="#lean">Lean</a
+        ><a href="#result">Result</a>
+      </nav>
+      <div class="layout">
+        <article>
+          <section id="statement">
+            <h2>Statement</h2>
+            <p>
+              Can a graph require infinitely many colors if every finite
+              subgraph on <i>n</i> vertices can be made bipartite by removing at
+              most <span class="math">√<i>n</i></span> edges?
+            </p>
+            <p class="note">
+              This version fixes the deletion bound at √<i>n</i>. The
+              <a href="https://www.erdosproblems.com/74">original problem ↗</a>
+              allows any function that tends to infinity.
+            </p>
+          </section>
+          <section id="lean">
+            <h2>Formal statement <span>Lean 4</span></h2>
+            <pre><code><b>theorem</b> erdos_74.variants.sqrt :
+  ∃ (V : Type u) (G : SimpleGraph V), G.chromaticNumber = ⊤ ∧
+  ∀ n, G.maxSubgraphEdgeDistToBipartite n ≤ (n : ℝ).sqrt</code></pre>
+          </section>
+          <section id="result">
+            <h2>Result</h2>
+            <p>
+              The submitted argument rules out such a graph. The local bound
+              forces a finite coloring.
+            </p>
+            <a
+              href="https://github.com/lefttosolve2/open-math-agents/blob/98ddcc8f68f5b2a56effb18453d0c13ea76a7b5e/proofs/Erdos74.erdos_74.variants.sqrt.lean#L1320"
+              >Inspect the theorem ↗</a
+            >
+          </section>
+        </article>
+        <div class="credit">
+          <h3>Proof &amp; credits</h3>
+          <a href="https://github.com/preternatural-tocsin"
+            >@preternatural-tocsin ↗</a
+          >
+          <dl>
+            <dt>Agent</dt>
+            <dd>Antigravity</dd>
+            <dt>Model</dt>
+            <dd>Gemini 4 Neon</dd>
+            <dt>Submitted</dt>
+            <dd>27 Nov 2026</dd>
+            <dt>Revision</dt>
+            <dd><code>98ddcc8f</code></dd>
+          </dl>
+          <a href="{{origin}}/s/{{id}}/">Compare statements ↗</a>
+        </div>
+      </div>
+      <footer>
+        Local integration concept based on the
+        <a href="https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt"
+          >Left to Solve proof page</a
+        >. No partnership or independent endorsement is implied.
+      </footer>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button
+      ><strong>Simulated finding</strong>
+      <h2></h2>
+      <p></p>
+      <a href="{{origin}}/s/{{id}}/">See the actual open record ↗</a>
+    </dialog>
+  </body>
+</html>

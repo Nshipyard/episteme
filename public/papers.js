@@ -1,3 +1,4 @@
+import { challengePanel } from "./challenges.js";
 import { reportContext, disclosures } from "./step-report.js";
 import { wireShare } from "./links.js";
 import { typeset } from "./typeset.js";
@@ -21,7 +22,7 @@ import {
   professorRequest,
 } from "./paper-review.js";
 import { finding, findingNode } from "./findings.js";
-import { avatar, githubAvatar, profilePath, contributor } from "./avatar.js";
+import { githubAvatar, contributor } from "./avatar.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -640,7 +641,7 @@ function reviewStart({ step, reason }, scope, total, paper) {
   typeset(question);
   const intro = el("div");
   intro.append(heading, question);
-  const hint = el("p", "Paste the prompt into a fresh agent chat. You decide whether to publish the draft.");
+  const hint = el("p", "Paste into a fresh agent chat. You choose whether to publish.");
   const text = publicStepPrompt(scope);
   const copy = copyButton(text, "Copy prompt for your agent");
   copy.className = "copyStep";
@@ -907,6 +908,14 @@ async function render(previous) {
     window.opener = null;
   } else {
     if (!token && !publicId) return location.replace("/search/");
+    if (!publicId && !/^[a-f0-9]{64}$/.test(token)) {
+      $("brief").replaceChildren(
+        el("h1", "This review link is incomplete or invalid"),
+        el("p", "Open the full link, including # and all 64 characters after it. Ask the sender to use “Copy review link” and send it again."),
+        link("/account/#myPapers", "Open My papers", "btn"),
+      );
+      return;
+    }
     p = await api("readPaper", publicId ? { publicId } : { token });
     snapshot = JSON.stringify(p);
     if (
@@ -1031,18 +1040,26 @@ async function render(previous) {
     );
   head.append(meta, el("h1", body.title));
   const titleNode=head.querySelector("h1");
-  if (local)
-    head.append(
-      el(
-        "p",
-        "Author-run AI review · Findings apply to the listed steps only.",
-        "authorNotice",
-      ),
-    );
-  if (!preview && ordered.length && !compact) head.append(toggle());
+  if (local) {
+    const notice = el("div", undefined, "authorNotice assessment");
+    const owner = p.coverage[0].receipts?.find(t => t.github_id && t.github_login)
+      || p.steps.flatMap(s => s.project || []).find(t => !t.id && t.github_id && t.github_login);
+    notice.append(el("strong", "AI first pass"));
+    if (owner) notice.append("by", githubAvatar(owner));
+    notice.append(el("small", "Findings apply only to the listed steps. Outside checks are counted separately."));
+    head.append(notice);
+  }
+  const review = el("section", undefined, "reviewOverview");
+  const heading = el("div", undefined, "bar");
+  heading.append(el("h2", "Episteme review"), toggle());
+  if (ordered.length && !preview) {
+    review.append(heading);
+    head.append(review);
+  }
+  const overviewHost = review.parentNode ? review : head;
   if (!preview || local) {
     const share = copyButton(reviewerUrl, "Copy review link");
-    share.className = "small";
+    share.className = isPublic ? "small" : "small outline";
     share.setAttribute("aria-live", "polite");
     if (!preview)
       controls.append(
@@ -1090,7 +1107,7 @@ async function render(previous) {
       totals.append(stat);
     }
     if (ordered.length) {
-      head.append(totals);
+      overviewHost.append(totals);
       if (multiple && suggested) {
         shortcut = link(anchor(stepId(suggested.step.i)),
           "Recommended step " + (suggested.step.i + 1) + " →", "noPrint");
@@ -1114,7 +1131,7 @@ async function render(previous) {
         (sum, s) => sum + (s.merged?.length || 0),
         0,
       );
-      head.append(
+      overviewHost.append(
         el(
           "small",
           "Outside checks on " +
@@ -1167,14 +1184,14 @@ async function render(previous) {
           );
         remaining.append(el("p", d.reason, "mappingMath"));
       }
-      head.append(remaining);
+      overviewHost.append(remaining);
     }
     const community = active.some(s => s.communityCount);
     const project = active.some(
       (s) => s.recorded?.length || s.project?.length,
     );
     if (ordered.length && !local)
-      head.append(
+      overviewHost.append(
         el(
           "small",
           active.length +
@@ -1185,7 +1202,7 @@ async function render(previous) {
         ),
       );
     if (!isPublic && !preview)
-      head.append(
+      overviewHost.append(
         el(
           "small",
           "Anyone with the link can read this review.",
@@ -1196,13 +1213,25 @@ async function render(previous) {
   const live = !archive && !preview;
   const queued = active.filter(s => !s.archiveOnly);
   if (live && queued.length) {
-    const done = queued.reduce((count,s) => count + s.communityCount, 0);
-    head.append(el("strong", done + " of " + 2 * queued.length + " community checks complete", "scopeLine"));
+    const done = queued.reduce((count,s) => count + Math.min(2, s.communityCount), 0);
+    const total = 2 * queued.length;
+    const progress = el("div", undefined, "checkProgress");
+    const meter = el("progress");
+    meter.max = total;
+    meter.value = done;
+    meter.setAttribute("aria-label", "Community checks");
+    progress.append(el("strong", done + " of " + total + " community checks complete"),
+      meter, el("small", "Two checks per step. Completion counts reports, including objections."));
+    heading.after(progress);
   }
   if (live && !isPublic) controls.append(link("/account/", "My papers"));
   const info=el("div",undefined,"publicationInfo");
   recordHeader({body,p,head:info,controls,el,link,copyButton,api,reviewerUrl,isPublic,preview,
     start: suggested ? reviewStart(suggested, publicScope(suggested.step), indexed.length) : null});
+  if (archive) {
+    const panel = challengePanel(p, el, link);
+    if (panel) info.querySelector(".paperSources").after(panel);
+  }
   titleNode.after(info);
   if (proof) info.append(proofReview({r:proof,body,el,link,copyButton}));
   if (preview) {
@@ -1226,8 +1255,8 @@ async function render(previous) {
     graph.insertAdjacentHTML("afterbegin", graphIcon);
     (compact ? tools : controls).append(graph);
   }
-  if (compact) tools.append(toggle());
-  if (publicId) head.append(issuePanel({p,el,link,api,copyButton}));
+  if (compact) head.append(tools);
+  if (publicId) (compact && !p.issue ? tools : head).append(issuePanel({p,el,link,api,copyButton}));
   if (publicId && p.issue?.state !== "delisted") {
     const canonical = document.querySelector('link[rel=canonical]') || document.createElement("link");
     canonical.rel="canonical";
@@ -1238,14 +1267,15 @@ async function render(previous) {
       el("p","Ask a connected agent for one fresh check. The result and any notes will be public. Only participate if you have no conflict and your agent has not seen the findings."),
       copyButton("Run one public Episteme check for paper "+publicId+" using a fresh, unexposed agent. Use the current verified Episteme connector from https://episteme.nshipyard.com/connect/ with --once "+(p.coverage?.at(-1)&&!p.coverage.at(-1).decisions?"--coverage ":"")+"--public-paper "+publicId+". The report and any notes will be public. Confirm no conflict of interest and permission to publish before running. Do not read existing findings or accept another paper. Return the receipt and stop.","Copy paper-wide prompt"),
       link("/connect/","Connect your agent →"));
-    head.append(request);
+    if (compact) tools.prepend(request);
+    else head.append(request);
   }
   if (proof && !isPublic && !preview) {
     const next = el("div", undefined, "draftGuidance");
     next.append(el("strong", "Unlisted review created"),
       el("p","Anyone with the link can read this review. Copy it now or find it later in My papers."),controls);
     info.before(next);
-  } else head.append(compact ? tools : controls);
+  } else if (!compact) head.append(controls);
   const scope = el("details", undefined, "paperScope");
   const claim = el("summary");
   claim.append(cueNode("claim", "Claim and assumptions"));
@@ -1284,13 +1314,14 @@ async function render(previous) {
   if(p.activity){
     const history=el("details");
     history.append(el("summary","Activity"));
-    const events=[...p.activity.map(e=>[e.created,e.event==="earned"?"Independent review · +1 credit":e.event==="submission"?"Submitted · −1 credit":[e.event,e.reason].filter(Boolean).join(" · ")]),
+    const events=[...(p.firstPassAttached ? [[p.firstPassAttached, "Author first pass attached"]] : []),
+      ...p.activity.map(e=>[e.created,e.event==="earned"?"Independent review · +1 credit":e.event==="submission"?"Submitted · −1 credit":[e.event,e.reason].filter(Boolean).join(" · ")]),
       ...(p.repairs||[]).map(e=>[e.date,"Owner proposed correction "+e.number+" · "+e.updates.length+" rechecks requested"]),
       [p.created,"Version pinned · "+body.version+" · "+p.fingerprint],
       ...(p.editorial||[]).map(e=>[e.created,e.login+" · "+e.decision+" · "+e.reason]),
       ...p.steps.flatMap(s=>[...s.checks,s.followup,...(s.project||[])].filter(c=>c?.received&&c.result).map(c=>[c.received,[c.github_login||"Private operator",c.role==="human"?"Human":"Agent",c.result.model,c.result.outcome==="supported"?(c.role==="human"?"Reviewer found no issue":"AI found no issue"):c.result.outcome].join(" · ")]))];
     for(const [date,event] of events.filter(([d])=>d).sort(([a],[b])=>a.localeCompare(b)))history.append(el("p",date.slice(0,10)+" · "+event));
-    root.append(history);
+    (compact ? tools : root).append(history);
   }
   if(body.archive){
     const pin=body.archive;
@@ -1319,6 +1350,18 @@ async function render(previous) {
   if (body.priorArt) root.append(el("h2","Prior art"),el("p",body.priorArt));
   if (!proof || body.claim !== [proof.question,proof.target,proof.relation].join(" ")) (compact ? info : root).append(scope);
 
+  if (p.assessment) {
+    const note = el("section", undefined, "firstReading");
+    note.append(el("span", "Author’s agent · Initial assessment", "label"),
+      el("p", p.assessment.summary));
+    const detail = el("details");
+    detail.append(el("summary", "Read the assessment and limitations"));
+    for (const section of p.assessment.sections) {
+      detail.append(el("h3", section.title), el("p", section.text));
+    }
+    note.append(detail);
+    root.append(note);
+  }
   if(live && p.steps.length)
     root.append(obligationPanel(p,{anchor,api,initial:initialStep}));
   if (p.coverage?.length || body.sourceText) {
@@ -1406,6 +1449,11 @@ async function render(previous) {
       el("p", s.assumptions),
       el("div", s.argument, "passage"),
     );
+    if (/\\(?:cite|eqref|Cref|rankan|ref|rad)\b/.test(s.argument)) {
+      const original = el("details", undefined, "rawMath noPrint");
+      original.append(el("summary", "Original LaTeX"), el("pre", s.argument));
+      section.append(original);
+    }
     if (s.merged?.length) {
       const extra = el("details", undefined, "publishedCheck");
       extra.append(
@@ -1523,50 +1571,19 @@ async function render(previous) {
       const x = r.result;
       const review = el("details", undefined, "checkRow"),
         summary = el("summary");
-      const mark = el("span");
-      mark.innerHTML = avatar(r.profile_id || r.id || "private", false);
       const project = r.project || r.recorded;
-      const agent =
-        r.project_name ||
-        r.group ||
-        (r.github_login ? "@" + r.github_login : role==="human"?"Human reviewer":"Connected agent");
-      const byline = [
-        agent,
-        project
-          ? r.recorded || !local
-            ? "Project check"
-            : "Author check"
-          : role==="human"?"Human · credentials unverified": role === "followup"
-            ? "Informed follow-up"
-            : "Community agent · affiliation self-declared",
-        x.model,
-      ].join(" · ");
-      summary.title = byline;
-      if (r.github_id) {
-        const image = githubAvatar(r).querySelector("img");
-        if (image) {
-          mark.className = "operatorMark";
-          mark.prepend(image);
-        }
-      }
+      const source = project ? (r.recorded || !local ? "Project check" : "Author check")
+        : role === "human" ? "Human · credentials unverified"
+        : role === "followup" ? "Informed follow-up" : "Community check";
+      const byline = [source, name, x.model].filter(Boolean).join(" · ");
+      let owner = el("span", undefined, "reviewOperator");
+      if (r.github_id && r.github_login) owner.append(githubAvatar(r));
+      else if (r.profile_id) owner = contributor(r.profile_id);
+      else owner.textContent = project ? source : "Private contributor";
       const verdict = findingNode(role==="human"&&x.outcome==="supported"?"human":finding([x.outcome]));
-      summary.append(mark, el("span", name, "checkName"));
-      if (project)
-        summary.append(
-          el(
-            "span",
-            r.recorded || !local ? "Project check" : "Author check",
-            "projectLabel originLabel",
-          ),
-        );
-      if (r.recorded && r.profile_id) {
-        mark.replaceWith(contributor(r.profile_id));
-      } else if (!project || r.github_login) {
-        const operator = el(r.profile_id ? "a" : "small",
-          r.github_login ? "@" + r.github_login : "Private operator", "operatorName");
-        if (r.profile_id) operator.href = profilePath(r.profile_id);
-        summary.append(operator);
-      }
+      summary.append(owner);
+      if (role !== "human" && x.model)
+        summary.append(el("span", x.model, "checkName"));
       summary.append(verdict);
       review.append(
         summary,
@@ -1631,7 +1648,7 @@ async function render(previous) {
   )) {
     const theorem = node.classList.contains("selectedTheorem");
     const passage = node.matches(".passage,.mappingMath");
-    typeset(node, {
+    typeset(node, theorem || passage ? body : undefined, {
       typst: typst && (theorem || (passage && quotes.has(node.textContent))),
       literalProse: theorem,
     });

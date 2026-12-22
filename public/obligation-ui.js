@@ -1,3 +1,5 @@
+import { githubAvatar } from "./avatar.js";
+import { typeset } from "./typeset.js";
 import { stepId } from "./step-links.js";
 import { origin, superseded, consequences, priorSteps } from "./obligations.js";
 import { summarize } from "./paper-review.js";
@@ -7,6 +9,7 @@ function node(tag, text, cls) {
   const n = document.createElement(tag);
   if (text != null) n.textContent = text;
   if (cls) n.className = cls;
+  if (typeof text === "string" && /\\(?:\(|\[)|\$/.test(text)) typeset(n);
   return n;
 }
 function button(text, fn) {
@@ -159,14 +162,16 @@ export function obligationPanel(p, { anchor, api, initial, demo = false }) {
   for (const i of current) {
     const s = steps[i];
     const b = button("", () => select(i));
+    const source = node("small", code(i) + " · ", "obSource");
+    const author = coverage[s.round - 1]?.author && !s.repair &&
+      s.project?.find(r => !r.id && r.github_id && r.github_login);
+    if (author) {
+      // Keep the step button a single interactive target.
+      const profile = githubAvatar(author, null);
+      source.append(profile);
+    } else source.append(s.repair ? "Revised argument · Revision " + s.repair : sourceLabel(s, coverage, demo));
     b.append(
-      node(
-        "small",
-        code(i) +
-          " · " +
-          (s.repair ? "Revised argument" : sourceLabel(s, coverage, demo)) +
-          (s.repair ? " · Revision " + s.repair : ""),
-      ),
+      source,
       node("strong", s.question),
       node("small", label(summarize(s).result)),
     );
@@ -179,12 +184,13 @@ export function obligationPanel(p, { anchor, api, initial, demo = false }) {
     for (const [k, b] of buttons)
       b.setAttribute("aria-pressed", String(k === i));
     detail.replaceChildren(
-      node("span", code(i) + " · " + s.location, "label"),
+      node("span", code(i), "label"),
+      node("small", s.location, "obLocation"),
       node("h3", s.question),
     );
     const round = coverage[s.round - 1],
       decision = round?.decisions?.find((d) => d.id === s.candidate);
-    if (decision) detail.append(node("p", "Selection · " + decision.reason));
+    if (decision) detail.append(node("strong", "Why this step matters"), node("p", decision.reason));
     if (s.requires?.length) {
       const inputs = node("div", null, "row");
       inputs.append(node("small", "Uses"));
@@ -219,12 +225,9 @@ export function obligationPanel(p, { anchor, api, initial, demo = false }) {
       );
       detail.append(row);
     }
-    detail.append(
-      link(
-        i,
-        demo ? "Read the example argument →" : "Read the argument and checks →",
-      ),
-    );
+    const read = link(i, demo ? "Read the example argument →" : "Read the argument and checks →");
+    read.className = "obRead";
+    detail.append(read);
     const lineage = priorSteps(steps, i);
     if (lineage.length)
       detail.append(

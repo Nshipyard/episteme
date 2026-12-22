@@ -267,7 +267,9 @@ export async function paperOp(b, one, many, ip, sid) {
   );
   const { id, board, ...out } = paper;
   const credit =
-    board?.local && board.credit
+    // Older attachments omitted the flag. The matching, currently listed
+    // account is still required, and explicit opt-outs always win.
+    board?.local && (board.credit ?? board.attached)
       ? await one(
           "SELECT c.id AS profile_id,c.github_id,c.github_login FROM papers p JOIN contributors c ON c.id=p.owner WHERE p.id=$1 AND c.github_id=p.author_github AND c.listed",
           id,
@@ -293,6 +295,9 @@ export async function paperOp(b, one, many, ip, sid) {
   }
   return {
     ...out,
+    ...(!paper.published_at && board?.attached ? {
+      firstPassAttached: board.attached, assessment: board.assessment,
+    } : {}),
     ...(token(sid) && await one("SELECT 1 FROM network_sessions s JOIN papers p ON p.owner=s.member WHERE p.id=$1 AND s.sid=$2 AND s.expires>now() AND p.delisted_at IS NULL",id,hash(sid)) ?
        {manageId:id,mapPin:hash(canonical([paper.fingerprint,board?.steps || paper.body.steps.map(s=>({...s,requires:[]}))]))}:{}),
     repairs: (board?.repairs||[]).map(({by,...r})=>r),
@@ -338,9 +343,14 @@ export async function paperOp(b, one, many, ip, sid) {
     })),
   };
 }
+async function reviewLimit(one, member) {
+  const row = await one("SELECT active_review_limit FROM contributors WHERE id=$1", member);
+  return row.active_review_limit;
+}
 export async function manage(b, me, one, many, firstPass) {
   if (b.op === "myPapers") {
     return {
+      activeLimit: await reviewLimit(one, me.id),
       papers: (
         await many(
           `SELECT p.id,p.published_at,p.delisted_at,
@@ -451,11 +461,12 @@ export async function manage(b, me, one, many, firstPass) {
       await many("DELETE FROM paper_drafts WHERE token=$1", hash(b.token));
     return withRoute({ ...prior, fingerprint, reused: true });
   }
+  const activeLimit = await reviewLimit(one, me.id);
   fail(
-    (await one("SELECT count(*)::int n FROM papers WHERE owner=$1 AND published_at IS NULL", me.id)).n <
-      5,
+    (await one("SELECT count(*)::int n FROM papers WHERE owner=$1 AND published_at IS NULL AND expires>now()", me.id)).n <
+      activeLimit,
     429,
-    "Five active requests per account. Withdraw an old request first.",
+    `You have ${activeLimit} active unlisted requests. Wait for one to expire or manage your papers in My account.`,
   );
   const cached = token(b.token) && b.body.archive ? await one(
     "SELECT content FROM paper_sources WHERE draft=$1 AND digest=$2",hash(b.token),b.body.archive.sha256) : null;

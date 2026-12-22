@@ -18,7 +18,7 @@ const handoff = `<form id="startRequest" class="briefPreview stack">
 <small>Episteme credits reviewers separately. You decide whether to cite a review or acknowledge anyone in your paper.</small>
 <small id="handoffStatus" role="status"></small>
 <details><summary>Which AI can I use?</summary>${recommendations}</details>
-<small>Up to five active requests. Return to <a href="/account/">My papers</a> for results.</small></form>`;
+<small>See your active request limit and results in <a href="/account/#myPapers">My papers</a>.</small></form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);

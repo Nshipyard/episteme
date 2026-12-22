@@ -1,7 +1,8 @@
 import { hash, canonical } from "./archive.js";
-import { manage, paperOp } from "./papers.js";
+import { authorBoard, manage, paperOp } from "./papers.js";
 import { readerPath } from "../public/paper-review.js";
 import { summarize } from "../public/paper-review.js";
+import { initialBoard } from "./coverage.js";
 const origin = "https://episteme.nshipyard.com";
 const key = (x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
 function check(ok, status, message) {
@@ -78,6 +79,34 @@ export async function author(pool, b, auth = {}) {
           expires: me.expires,
           device: hash(auth.token).slice(0, 12),
         };
+      if (b.op === "attachFirstPass") {
+        check(b.consent === true && key(b.reader) && key(b.source_digest), 422,
+          "Confirm the pinned review before attaching a first pass.");
+        // Serialize with assignment matching. Never displace a reader or a previous map.
+        await many("SELECT pg_advisory_xact_lock(807319)");
+        const paper = await one(
+          "SELECT id, body, board, fingerprint FROM papers WHERE owner=$1 AND reader=$2 AND published_at IS NULL AND delisted_at IS NULL AND expires>now() FOR UPDATE",
+          me.id, b.reader,
+        );
+        check(paper, 404, "Unlisted review unavailable.");
+        check(paper.fingerprint === b.source_digest &&
+          canonical(paper.board) === canonical(initialBoard()) &&
+          !(await one("SELECT 1 FROM assignments WHERE paper=$1 LIMIT 1", paper.id)),
+          409, "The source changed or review work already started.");
+        const board = authorBoard(paper.body, b.firstPass);
+        if (b.assessment !== undefined) {
+          const { summary, sections } = b.assessment || {};
+          const text = (v, limit) => typeof v === "string" && v.trim() && v.length <= limit;
+          check(text(summary, 800) && Array.isArray(sections) && sections.length > 0 &&
+            sections.length <= 8 && sections.every(s => text(s?.title, 150) && text(s.text, 5000)),
+            422, "Supply an assessment summary and short sections.");
+          board.assessment = { summary, sections: sections.map(({title, text}) => ({title, text})) };
+        }
+        board.credit = !!(me.github_id && me.listed);
+        board.attached = new Date().toISOString();
+        await many("UPDATE papers SET board=$1 WHERE id=$2", board, paper.id);
+        return { questions: board.steps.length, author_first_pass: true, source_digest: paper.fingerprint };
+      }
       if (b.op === "review") {
         check(
           (b.publicId ? typeof b.publicId === "string" : key(b.reader)) &&

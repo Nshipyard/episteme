@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Live badge demo · Episteme</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/live/controls.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="line">
+          <h1>
+            <img src="/mark.svg" width="26" alt="" />Episteme
+            <span>Live badge demo</span>
+          </h1>
+          <a href="{{publisher}}/live/" target="_blank" rel="noopener"
+            >Open proof separately ↗</a
+          >
+        </div>
+        <div class="actions">
+          <button data-action="review">Review statement</button>
+          <button data-action="dispute">Raise dispute</button>
+          <button data-action="resolve" hidden>Resolve dispute</button>
+          <button data-action="revise">Publish revision</button>
+          <button data-action="reset">Reset</button>
+        </div>
+        <div class="receipt" role="status" aria-live="polite">
+          <b>Connecting…</b
+          ><span>Simulation only. No changes to the public record.</span>
+        </div>
+      </div>
+    </header>
+    <iframe
+      title="Left to Solve proof preview"
+      data-src="{{publisher}}/live/"
+    ></iframe>
+    <script src="/live/controls.js"></script>
+  </body>
+</html>

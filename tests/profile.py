@@ -78,7 +78,7 @@ with sync_playwright() as p:
   expect(page.locator('#settings')).to_be_visible()
   assert signed==['signup','login']
   summary=page.locator('#jobs .reviewSummary')
-  expect(summary.locator('.finding')).to_have_text('Agent checked · self-reported')
+  expect(summary.locator('.finding')).to_have_text('AI found no issue')
   expect(summary.locator('strong')).to_have_text('Test')
   expect(summary.locator('span').first).to_have_text('Codex CLI')
   meta=summary.locator('small').bounding_box()

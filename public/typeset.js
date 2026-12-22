@@ -164,6 +164,28 @@ function plain(parent, text) {
   }
   flush();
 }
+// Resolve only references verified against this edition. Never execute a
+// manuscript preamble or carry its notation into unrelated papers.
+function passageText(text, body) {
+  // A selected excerpt can stop just before the display's closing delimiter.
+  if (body?.sourceText && text.lastIndexOf("\\[") > text.lastIndexOf("\\]")) {
+    const at = body.sourceText.indexOf(text);
+    if (at >= 0 && /^\s*\\\]/.test(body.sourceText.slice(at + text.length)))
+      text += "\\]";
+  }
+  if (body?.version === "0a7d702ba75db81ba09de7600adeefcd637588c1") {
+    if (body.url?.endsWith("/The-abc-conjecture-December-11-2026/paper.pdf"))
+      return text.replace(/\\rad\b/g, "\\operatorname{rad}");
+    if (body.url?.endsWith("/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf"))
+      return text.replaceAll("~\\ref{r:bound}", " 5.5").replaceAll("~\\ref{r:construction}", " 5.6");
+  }
+  if (body?.version !== "da599f2cecbc41da346df8a6f7af76ef37f27771" ||
+      !body.url?.includes("/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/")) return text;
+  return text.replaceAll("\\cite[Corollary~1.4]{I}", "[36, Corollary 1.4]")
+    .replaceAll("\\eqref{mean:f}", "(2.8)").replaceAll("\\eqref{u:x}", "(2.5)")
+    .replaceAll("\\Cref{st:15.1}", "Theorem 15.1")
+    .replace(/\\rankan\b/g, "r_{\\mathrm{an}}");
+}
 // Translate a small subset of quoted Typst math. Never run manuscript code.
 function typstMath(eq) {
   if (/[{}#]/.test(eq)) return null;
@@ -183,8 +205,8 @@ function typstMath(eq) {
     .replaceAll("<=", "\\le ");
   return math.includes('"') ? null : math;
 }
-export function typeset(node, { typst = false, literalProse = false } = {}) {
-  const text = node.textContent;
+export function typeset(node, body, { typst = false, literalProse = false } = {}) {
+  const text = passageText(node.textContent, body);
   node.replaceChildren();
   const prose = (part) => literalProse ? node.append(part) : plain(node, part);
   let i = 0;
