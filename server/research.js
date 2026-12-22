@@ -50,6 +50,7 @@ export async function advance(db, scheduled = false) {
   try {
     await c.query("BEGIN");
     await c.query("SELECT pg_advisory_xact_lock(51207811)");
+    await c.query(schema);
     if (
       scheduled &&
       (
