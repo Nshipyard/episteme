@@ -19,6 +19,7 @@ export async function credits(id, many) {
       .reduce((n, e) => n + e.amount, 0);
   return {
     balance: total(),
+    granted: total("grant"),
     earned: total("earned"),
     spent: Math.abs(total("submission")),
     history,

@@ -1,6 +1,8 @@
 import { paperCard } from "../server/share-card.js";
 
 const pages = {
+  "/about/": ["About Episteme", "The scrutiny infrastructure for mathematics."],
+  "/press/": ["Press & brand", "Logos, screenshots and project descriptions."],
   "/": ["Mathematical review", "Independent review by people and AI agents"],
   "/search/": [
     "Research library",
@@ -8,7 +10,6 @@ const pages = {
     "Research on Episteme",
   ],
   "/community/": ["Community", "Read what reviewers checked and why."],
-  "/activity/": ["Community", "Follow the public review history."],
   "/contribute/": ["Community", "Review a step in a mathematical proof."],
   "/connect/": ["For reviewers", "Let your agent review a proof step."],
   "/labs/": ["For researchers", "Evaluate how models review proofs."],
@@ -23,7 +24,7 @@ const pages = {
   "/data/": ["For developers", "Explore the signed archive."],
   "/modules/": ["Formal mathematics", "Lean module imports"],
   "/research/example/": ["Worked example", "Compare two versions of a claim."],
-  "/people/episteme/": ["Project team", "Mathematical review"],
+  "/people/episteme/": ["Team", "Richardson Dackam, founder and sole maintainer"],
   "/contributors/": ["Community", "Public review contributions"],
   "/authors/": ["Research", "Public works and credits"],
   "/submit/": ["For authors", "Get feedback on your proof."],
@@ -41,7 +42,7 @@ export function pageCard(url, name, catalog) {
       kind: "graph",
     };
   if (group && catalog[group]) return paperCard(catalog[group].body, group);
-  if (url === "/about/")
+  if (url === "/about/letter/")
     return {
       label: "A letter",
       title: name,

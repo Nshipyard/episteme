@@ -238,7 +238,10 @@ with sync_playwright() as p:
   for f,verdict in [(r.value.path(),'Valid format'),('dist/valid.json','Valid format'),('dist/rejected.json','Rejected')]:
    page.set_input_files('#file',f)
    expect(page.locator('#feedback')).to_contain_text(verdict)
-  for path in ['/methods/','/contribute/','/data/','/activity/','/research/riemann/','/protocol/']:go(path)
+  go('/activity/')
+  expect(page).to_have_url(url+'/community/')
+  expect(page.locator('a[href="/activity/"]')).to_have_count(0)
+  for path in ['/methods/','/contribute/','/data/','/research/riemann/','/protocol/']:go(path)
   go('/contribute/')
   bars=page.locator('.workItem .copyBar')
   assert bars.count()==9

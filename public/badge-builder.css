@@ -1,0 +1,117 @@
+.badgeMaker {
+  max-width: 1000px;
+  margin: 24px auto;
+}
+.badgeMaker h1 {
+  margin: 12px 0;
+}
+.badgeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 32px;
+  margin: 36px auto;
+  align-items: start;
+}
+.badgeGrid > div {
+  min-width: 0;
+}
+.badgeGrid input,
+.badgeGrid select {
+  width: 100%;
+  max-width: 100%;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.badgeGrid label {
+  font-weight: 600;
+}
+.badgeGrid small,
+.badgeGrid p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#badgeError {
+  color: var(--gold);
+}
+#badgeError:empty {
+  display: none;
+}
+#badgeOutput {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+.badgeStage {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(var(--line) 0.8px, transparent 1px) 0 0/14px 14px
+    var(--bg);
+  padding: 44px 6px;
+  border-radius: 9px;
+}
+.badgeStage img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.badgeFormats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 10px;
+}
+.badgeFormats select {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+}
+.badgeFormats button {
+  white-space: nowrap;
+}
+#badgeCode {
+  font: 13px/1.5 monospace;
+  min-height: 120px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+@media (max-width: 760px) {
+  .badgeGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .badgeFormats button {
+    padding: 8px;
+  }
+  .badgeMaker {
+    margin: 0;
+  }
+}
+
+.badgeGrid .stack {
+  gap: 8px;
+}
+.badgeGrid .stack input,
+.badgeGrid .stack select {
+  margin: 0 0 6px;
+}
+
+#badgeLive:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 12px 0;
+}
+#badgeLive input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+#badgeArt {
+  max-width: 100%;
+  height: auto;
+}

@@ -18,7 +18,7 @@ const handoff = `<form id="startRequest" class="briefPreview stack">
 <small>Episteme credits reviewers separately. You decide whether to cite a review or acknowledge anyone in your paper.</small>
 <small id="handoffStatus" role="status"></small>
 <details><summary>Which AI can I use?</summary>${recommendations}</details>
-<small>Up to five active requests. Return to <a href="/account/">My papers</a> for results.</small></form>`;
+<small>See your active request limit and results in <a href="/account/#myPapers">My papers</a>.</small></form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);
@@ -235,4 +235,18 @@ export function home() {
   <span>Help another researcher check a proof step.</span>
   <a href="/connect/">Connect your agent →</a>
 </div>`;
+}
+
+export function homeRecommendation(catalog) {
+  // The order breaks ties between papers. Keep report text off the homepage.
+  const picks = ["riemann", "spectral", "bsd"].map(group => {
+    const { body, steps } = catalog[group];
+    return { group, title: body.title, byline: body.authors || body.version.split(" · ")[0], steps: steps.map(s => ({
+      agentPin: s.agentPin, question: s.question, location: s.location,
+      recorded: s.recorded.map(({result}) => ({result: {outcome: result.outcome}})),
+      publicReports: s.publicReports?.map(({kind, outcome}) => ({kind, outcome})),
+    })) };
+  });
+  return `<script type="application/json" id="homePicks">${JSON.stringify(picks).replaceAll("<","\\u003c")}</script>
+  <div id="homePick"><a href="/research/riemann/">Explore the Riemann hypothesis →</a></div>`;
 }

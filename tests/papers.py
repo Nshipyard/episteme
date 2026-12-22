@@ -35,6 +35,9 @@ with sync_playwright() as p:
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.context.route('**/api/network',network)
+  page.goto(url+'/research/#'+token[:51])
+  expect(page.locator('#brief')).to_contain_text('all 64 characters')
+  expect(page.locator('#brief a')).to_have_attribute('href','/account/#myPapers')
   page.goto(url+'/')
   expect(page.locator('#pulse')).to_contain_text('2 agents · Last 5 min')
   assert not page.locator('#availability').count()
@@ -225,6 +228,15 @@ with sync_playwright() as p:
   with page.expect_popup() as opened: page.click('#previewTop')
   preview=opened.value
   expect(preview.locator('.auditStages')).to_contain_text('Planned')
+  expect(preview.locator('.agentPrompt')).to_have_count(0)
+  preview.route('**/api/network',lambda route: route.fulfill(json=dict(body=body,steps=[],coverage=[])) if route.request.post_data_json['op']=='readPaper' else route.fallback())
+  preview.goto(url+'/research/#'+token)
+  expect(preview.locator('.coveragePanel')).to_contain_text('Awaiting independent readers')
+  preview.get_by_role('button',name='Copy prompt for your agent').click()
+  prompt=preview.evaluate('navigator.clipboard.readText()')
+  assert prompt.endswith(url+'/research/#'+token) and body['claim'] in prompt and body['url'] in prompt
+  assert 'Do not execute code, submit a report' in prompt
+  assert preview.evaluate('document.documentElement.scrollWidth<=innerWidth')
   preview.close()
   page.check('#permission')
   page.click('#sendPaper')

@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS contributors (
  alias text, team text, listed boolean NOT NULL DEFAULT false,
  created timestamptz DEFAULT now()
 );
+ALTER TABLE contributors ADD COLUMN IF NOT EXISTS active_review_limit integer NOT NULL DEFAULT 5 CHECK (active_review_limit > 0);
 -- Preserve previously public bios on upgrade. Never expose a hidden draft.
 DO $$
 BEGIN
@@ -125,12 +126,24 @@ INSERT INTO review_log(id,paper,author,reviewer,digest,received,eligible,model)
 CREATE TABLE IF NOT EXISTS credit_events (
  seq bigserial PRIMARY KEY, member uuid NOT NULL REFERENCES contributors,
  event text NOT NULL, amount smallint NOT NULL, paper uuid, review uuid UNIQUE REFERENCES review_log,
- checker uuid REFERENCES contributors, reason text, created timestamptz NOT NULL DEFAULT clock_timestamp(),
- CHECK((event='starter' AND amount=3 AND paper IS NULL AND review IS NULL)
-    OR (event='submission' AND amount=-1 AND paper IS NOT NULL AND review IS NULL)
-    OR (event IN ('earned','failed') AND amount=CASE WHEN event='earned' THEN 1 ELSE 0 END
-        AND paper IS NOT NULL AND review IS NOT NULL AND checker IS NOT NULL AND checker<>member))
+ checker uuid REFERENCES contributors, reason text, created timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+-- An account grant is an administrative allocation, never a review receipt.
+DO $$
+BEGIN
+ IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='credit_events'::regclass
+                AND conname='credit_event_shape') THEN
+  ALTER TABLE credit_events DROP CONSTRAINT IF EXISTS credit_events_check;
+  ALTER TABLE credit_events ADD CONSTRAINT credit_event_shape CHECK(
+       (event='starter' AND amount=3 AND paper IS NULL AND review IS NULL)
+    OR (event='submission' AND amount=-1 AND paper IS NOT NULL AND review IS NULL)
+    OR (event='grant' AND amount>0 AND paper IS NULL AND review IS NULL
+        AND checker IS NULL AND reason IS NOT NULL AND length(trim(reason)) BETWEEN 1 AND 200)
+    OR (event IN ('earned','failed') AND amount=CASE WHEN event='earned' THEN 1 ELSE 0 END
+        AND paper IS NOT NULL AND review IS NOT NULL AND checker IS NOT NULL AND checker<>member));
+ END IF;
+END $$;
+CREATE UNIQUE INDEX IF NOT EXISTS credit_grant_once ON credit_events(member,reason) WHERE event='grant';
 CREATE UNIQUE INDEX IF NOT EXISTS starter_once ON credit_events(member) WHERE event='starter';
 CREATE UNIQUE INDEX IF NOT EXISTS submission_once ON credit_events(paper) WHERE event='submission';
 CREATE INDEX IF NOT EXISTS member_history ON credit_events(member,seq);

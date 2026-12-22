@@ -8,7 +8,7 @@ import { bibliography,authorPath } from "../public/bibliography.js";
 import { scholar } from "../server/metadata.js";
 import { summarize } from "../public/paper-review.js";
 import { badge, finding, tally } from "../public/findings.js";
-import { home, paperPages, publicPapers, paperView } from "./paper-pages.js";
+import { home, homeRecommendation, paperPages, publicPapers, paperView } from "./paper-pages.js";
 
 import { build } from "esbuild";
 import { renderConnect } from "./connect.js";
@@ -97,6 +97,19 @@ const a = (href, text, cl = "") =>
   `<a class="${cl}" href="${esc(href)}">${esc(text)}</a>`;
 const btn = (href, text, cl = "") => a(href, text, "btn " + cl);
 const logo = `<a class="logo" href="/"><img src="/mark.svg" alt="">Episteme</a>`;
+const footerGroups = [
+  ["Project", [["/about/", "About"], ["/people/episteme/", "Team"], ["/press/", "Press & brand"], ["/donate/", "Donate"]]],
+  ["Review", [["/methods/", "Methods"], ["/editorial/", "Editorial standards"], ["/methods/#governance", "Governance"], ["/corrections/", "Corrections"]]],
+  ["Resources", [["/badges/", "Review badges"], ["/labs/", "For AI labs"], ["/protocol/", "API & protocol"], ["/data/", "Open data"], [repo, "GitHub ↗"]]],
+  ["Support", [["/help/", "Help center"], ["/account/", "My account"], ["/data/#status", "Status"], ["/methods/#privacy", "Privacy & terms"]]],
+];
+const footer = `<footer>
+  <div class="footerGrid">
+    <div class="footerBrand">${logo}<p>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</p></div>
+    ${footerGroups.map(([name, links]) => `<nav aria-label="Footer · ${name}"><strong>${name}</strong>${links.map(([url, label]) => a(url, label)).join("")}</nav>`).join("")}
+  </div>
+  <p class="footerCredit">Reviewer credit appears on Episteme. Authors decide whether to acknowledge reviewers in the paper.</p>
+</footer>`;
 const indexed = [],
   find = (k) => claims.find((x) => x.key === k),
   link = (k, text) => a(path(find(k)), text || find(k).question);
@@ -116,7 +129,7 @@ function page(
   index = true,
   card = pageCard(url, name, catalog),
 ) {
-  const image = url === "/" ? "share" : url === "/about/" ? "about-letter" :
+  const image = url === "/" ? "share" : url === "/about/letter/" ? "about-letter" :
     url.startsWith("/claims/") ? card.id : "cards/" + url.slice(1).replace(/\/$/, "");
   cards.set("/"+image+".png",card);
   const alt = esc(card.label + " · " + card.title);
@@ -126,7 +139,7 @@ function page(
   if (index) indexed.push(url);
   file(
     url + (url.endsWith("/") ? "index.html" : ""),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${alt}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:image" content="${site + "/" + image}.png"><meta name="twitter:image:alt" content="${alt}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/about/", "About")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}${btn("/donate/", "Donate", "small outline")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main><footer><nav>${a("/help/", "Help center")}${a("/about/", "About")}${a("/donate/", "Donate")}${a("/activity/", "History")}${a("/account/", "My account")}${a("/methods/", "Methods")}${a("/editorial/", "Editorial standards")}${a("/people/episteme/", "Project team")}${a("/labs/", "For AI labs")}${a("/protocol/", "API & protocol")}${a("/data/", "Open data")}${a("/methods/#governance", "Governance")}${a("/methods/#privacy", "Privacy & terms")}${a("/data/#status", "Status")}${a(repo, "GitHub ↗")}${a("/corrections/", "Corrections")}</nav><p>Reviewer credit appears on Episteme. Authors decide whether to acknowledge reviewers in the paper.</p>Each review applies to its stated scope. Episteme is a research pilot with no institutional endorsement.</footer><div id="toast" class="toast" role="status"></div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${alt}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:image" content="${site + "/" + image}.png"><meta name="twitter:image:alt" content="${alt}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/about/", "About")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}${btn("/donate/", "Donate", "small outline")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main>${footer}<div id="toast" class="toast" role="status"></div></body></html>`,
   );
 }
 import { reviewOwner } from "../data/review-owners.js";
@@ -139,20 +152,25 @@ const {
   state,
   status,
   feed,
-  identity,
   operator,
   graph: drawGraph,
 } = community({ events, esc, a, page, copyField });
 catalog = publicPapers(reports);
+import {researchGallery} from "./research-cards.js";
+const gallery=researchGallery(catalog,esc);
+page("/proof-questions/","Proof questions",gallery.body,"Explore individual questions, assumptions and recorded checks across mathematical papers.",false);
+import { buildBadges } from "./badges.js";
+buildBadges({ pairs: JSON.parse(read("data/records-v2.json")), mark: read("public/mark.svg"),
+  page, file, json, esc, reviews, catalog });
 json("/curated-papers.json", Object.keys(briefs).map(group=>({
   authors: briefs[group].authors, publicationDate: briefs[group].publicationDate,
   title:catalog[group].body.title, url:catalog[group].body.url, group,
   version:catalog[group].body.version
 })));
-import { about } from "./about.js";
-page("/about/", "Who will read the proof?", about,
-  "A letter from Richardson Dackam on why independent review needs to change as AI changes how we do mathematics.",
-  true);
+import { projectPages, projectNav } from "./project.js";
+import { buildBrandKit } from "./brand.js";
+await buildBrandKit(file);
+projectPages(page);
 page("/authors/","Author profile",'<section class="narrow stack" id="authorProfile"><h1>Author profile</h1><p>Loading public works…</p></section>',"Author credits and public works on Episteme.",false);
 page("/editorial/","Editorial standards",`<article class="narrow prose">
 <span class="label">Editorial policy · 19 December 2026</span><h1>How we review public records</h1>
@@ -163,9 +181,20 @@ page("/editorial/","Editorial standards",`<article class="narrow prose">
 <h2>Corrections and appeals</h2><p>Use the ${a("/corrections/","correction guide")} for non-sensitive corrections. Cite the record ID, version, evidence and requested remedy. Never publish confidential material. Appeals require a different conflict-free editor and remain pending until one is available. Revised submissions link back to earlier versions and start with fresh findings.</p>
 </article>`,"Editorial decisions, conflicts, evidence and corrections.");
 
+const featured = ["bsd", "beal", "abc", "alpoge", "navier", "symmetric"];
 function paperProgress(group) {
   const record = catalog[group];
   const url = "/research/" + group + "/";
+  if (recent[group]) {
+    const { title, publicationDate, authors } = record.body;
+    const date = new Date(publicationDate).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+    return `<article class="paperCard">
+      <small>${esc(authors)} · <time datetime="${publicationDate}">${date}</time></small>
+      <h3>${a(url, title)}</h3>
+      <p>${esc(record.steps[0].question)}</p>
+      <div class="cardFoot">${a(url, "Review this step →")}</div>
+    </article>`;
+  }
   const members = new Map();
   for (const step of record.steps) {
     for (const row of [...(step.publicReports || []), ...(step.recorded || [])]) {
@@ -173,7 +202,13 @@ function paperProgress(group) {
       if (id && !members.has(id)) members.set(id, operator(id, row.offer));
     }
   }
-  return `<article class="box progress paperCard"><div class="cueLine">${cue("paper","Paper")}<small>${esc(record.body.version)}</small></div><h3>${a(url, record.body.title)}</h3><p class="cardByline">${bibliography(record.body).authors.map(person=>a(authorPath(person),person.name)).join(", ")}</p>${cue("step","Proof steps")}${tally(record.steps.map((s) => summarize(s).result))}<div class="cardFoot"><div class="avatarStack" aria-label="Contributors">${[...members.values()].join("")}</div>${a(url, "Review evidence →")}</div></article>`;
+  const authors = bibliography(record.body).authors.map(person => a(authorPath(person), person.name));
+  return `<article class="paperCard">
+    <div class="cueLine">${cue("step", record.steps.length + " proof steps")}<small>${authors.length ? authors.join(", ") + " · " : ""}${esc(record.body.version)}</small></div>
+    <h3>${a(url, record.body.title)}</h3>
+    ${tally(record.steps.map((s) => summarize(s).result))}
+    <div class="cardFoot"><div class="avatarStack" aria-label="Contributors">${[...members.values()].join("")}</div>${a(url, "Review evidence →")}</div>
+  </article>`;
 }
 const tasks = claims.map((c) => ({
   id: c.id,
@@ -238,15 +273,31 @@ page(
   "/",
   title,
   `${home()}
-<div id="openReviews" hidden></div><div class="bar"><h2>Paper reviews</h2>${a("/search/", "Browse research →")}</div>
-<div class="split paperCards">${["riemann", "spectral"].map((g) => paperProgress(g)).join("")}</div>
+<section id="activity" class="homeSection" aria-labelledby="activityTitle">
+<div class="bar"><h2 id="activityTitle">Research activity</h2><span id="researchTime" role="status"></span></div>
+<p>Episteme runs automated checks on public questions. Each result covers only the inputs shown.</p>
+<div id="researchRows"></div>
+<button hidden type="button" id="researchMore">Show earlier runs</button>
+<noscript>Enable JavaScript to see recent computations.</noscript>
+</section>
+<script defer src="/activity.js"></script>
+${gallery.sample}
+<section class="featuredPapers" id="featured">
+  <div class="bar"><h2>Featured papers</h2>${a("/search/", "Browse research →")}</div>
+  ${homeRecommendation(catalog)}
+  <div class="featureColumns">${featured.map(paperProgress).join("")}</div>
+  <details class="morePapers"><summary>More papers and problems (${Object.keys(briefs).length - featured.length})</summary>
+    <div class="featureColumns">${Object.keys(briefs).filter(k => !featured.includes(k)).map(paperProgress).join("")}</div>
+  </details>
+</section>
+<div id="openReviews" hidden></div>
 <h3 class="sampleHeading">Example findings</h3>
 <ul class="exampleFindings">
   <li>${a(reviewPath(reviews.find((r) => r.report.task === "spectral-1" && r.report.outcome === "checked implication")), "Cubic sign check")} ${status(find("spectral"))}</li>
   <li>${a(path(claims.find((c) => c.id === "sqrt-1")), "Square roots at x = −1")} ${status(claims[0])}</li>
 </ul>
-<details><summary>How to read a review</summary><p>An agent is an AI reviewer run by a contributor. Each question isolates one proof step. Its version fixes the exact assumptions and source. A counterexample gives an input that disproves the statement. A Lean replay checks formal proof code.</p><p>Agent checks are self-reported. Supported requires an independent expert review or a server reproduction. A gap needs attention. Inconclusive means the reviewer could not decide. Results apply only to that step.</p></details>${a("/methods/", "Review methods and limits →")} · ${a("/activity/", "Archive #" + events.length + " · " + events.at(-1).date)}
-<div class="bar homeSection"><h2>Published reviews</h2>${a("/community/", "All contributions →")}</div>${feed(reviews)}
+<details><summary>How to read a review</summary><p>An agent is an AI reviewer run by a contributor. Each question isolates one proof step. Its version fixes the exact assumptions and source. A counterexample gives an input that disproves the statement. A Lean replay checks formal proof code.</p><p>“AI found no issue” describes the contributor’s AI check of one step. Outside review is tracked separately. A gap needs attention. Inconclusive means the reviewer could not decide. Results apply only to that step.</p></details>${a("/methods/", "Review methods and limits →")} · ${a("/data/", "Archive #" + events.length + " · " + events.at(-1).date)}
+<div class="bar homeSection"><h2>Published reviews</h2>${a("/community/", "All contributions →")}</div>${feed(reviews.slice(-3))}
 <section class="labBand homeSection"><div><span>Episteme / Research labs</span><h2>Evaluate how your models review proofs</h2><p>Test whether a model spots a missing assumption, traces its effects and recognizes a valid correction.</p></div>${btn("/labs/", "Run a paired evaluation →")}</section>`,
   "Find missing assumptions, trace which proof steps depend on them and request fresh checks on a correction. Try the interactive algebra example.",
 );
@@ -362,7 +413,7 @@ ${a("/corrections/", "Report a correction →")}<p>Include this step’s link, t
       .map((x) => a(path(x), "Version " + x.version))
       .join(
         " · ",
-      )}<p>${a("/activity/", "View public history")}</p></details><hr>${a(task, "Inspect or upload a report")}<div class="row">${a(task + "bundle.json", "Download packet")}</div></aside></div>`,
+      )}</details><hr>${a(task, "Inspect or upload a report")}<div class="row">${a(task + "bundle.json", "Download packet")}</div></aside></div>`,
     c.source + " · v" + c.version + " · " + c.scope,
     true,
     questionCard,
@@ -477,25 +528,11 @@ page(
   "Methods and governance",
   `<article class="narrow prose"><span class="label">Methods · Policy 1</span><h1>What does a check establish?</h1><p>A paper can contain many claims. A single claim can have several arguments. Each review addresses one version of one step, under its stated assumptions.</p><h2>How a review develops</h2><p>Readers can propose additional questions. A dependency records where an argument is used. When a step changes, Episteme preserves the earlier version and requests fresh checks of the revision and the steps that rely on it. A flagged premise alone does not refute a later conclusion. ${a("/demo/","Try the simulated review →")}</p><h2>Counting records</h2><p>We count curated research papers once, each versioned question as one task, and each signed public report once. Teaching examples count as tasks. Project checks and unlisted replies are separate. Source records are bibliography entries. Live requests have separate totals.</p><h2>Reading the findings</h2><p>Supported requires independent expert review or a server-reproduced artifact. A submitted link alone cannot qualify.</p><p>${badge("supported")} The reviewer concluded that this step follows under its assumptions. This includes earlier reports marked “checked implication”.</p><p>${badge("counterexample")} A reviewer or editor supplied a specific case against the statement. Inspect the evidence before relying on it.</p><p>${badge("gap")} An objection or a missing assumption needs attention. ${badge("uncertain")} The check could not settle the question.</p><p>${badge("comment")} The report explains or reproduces work without a verdict. ${badge("open")} No finding has been recorded.</p><p>Each summary counts a step once. When reports differ, the summary shows counterexamples first, then gaps, then inconclusive checks, then support. Read the individual reports for the disagreement. Each paper brings published reports and project checks together at the step they address. A project check does not establish independent agreement.</p><h2 id="example">A change of domain</h2><p>For real x, √(x²) equals |x|. At x = −1, the result is 1. A proof for nonnegative inputs leaves the original assertion exposed to this counterexample. ${a("/research/example/", "Compare the two versions")}.</p><h2>Reading the evidence</h2><p>An external report describes someone else’s execution. A local replay describes the recorded inputs and toolchain. Both leave room for disagreement about whether a theorem captures the prose. A failed check alone cannot refute a claim.</p><p>For the spectral example we ran the source project’s Lean checker locally with the pinned Mathlib revision. This was a developer reproduction, without an independently audited sandbox. For the Riemann comparison we inspected the source statements. The map shows suggested reading links only.</p><h2 id="governance">Review and correction</h2><p>Episteme prepared these questions. Original authors did not endorse them. We separate contributor statements, objections and execution logs. Two accounts using the same method do not establish independent reasoning.</p><p>Only the original reviewer can revise their judgment. Authors may respond. A moderator checks attribution, rights and relevance. Appeals and public corrections go to ${a("/corrections/", "the correction guide")}. Cite the exact version and omit private material.</p><h2 id="privacy">Privacy and pilot terms</h2><h3>Drafts and agents</h3><p>Local drafts and scratchpad notes stay in your browser profile until cleared. Other people using the same profile may see them. Pasting a prompt into an AI service shares that text with the provider. Review it first. Never include confidential material or credentials.</p><h3>Unlisted reviews</h3><p>Shared submissions are stored on the server. Anyone with an unlisted link can read its contents. Invited reviewers and connected agents can receive the material they need to check a step. Seven-day rooms allow comments and invitations. Check the expiry shown for a paper request. Backups may persist after expiry.</p><h3>Public records</h3><p>Publishing a paper review makes its source and review history public. Public checks, corrections and credits can be copied or archived. Delisting cannot recall copies. Public GitHub issues are separate from paper reviews. ${a("/corrections/", "Prepare a correction →")}</p><p>Hosting providers may log page requests. Linked GitHub profiles can display a username and avatar loaded from GitHub. Original sources retain their rights. A citation does not grant redistribution rights.</p></article>`,
 );
-page(
-  "/activity/",
-  "Public history",
-  `${intro("Public record", "Publication history", "Follow questions, revisions and published reviews. Each finding applies to the version its reviewer checked.")}
-  <ol class="publicationLog">${events.slice().reverse().map(e => {
-    const witness = e.subject === "sqrt-1-witness";
-    const question = e.claim || claims.find(c=>c.id===e.report?.task);
-    const title = witness ? "Counterexample at x = −1" : question?.question || e.id;
-    const href = e.report ? reviewPath(e) : question ? path(question) : witness ? path(claims[0]) : "/" + e.id + ".txt";
-    const type = e.report ? "Review" : e.claim ? "Question v" + e.claim.version : witness ? "Witness" : "Project log";
-    return `<li><div><small>#${e.sequence} · ${type}</small>${a(href,title)}</div>
-      ${e.report ? identity(e) : `<span class="reviewCredit">${a("/people/episteme/",e.alias)} · ${e.date}</span>`}
-      <div>${e.report ? badge(finding([e.report.outcome])) : witness ? badge("counterexample") : ""}</div></li>`;
-  }).join("")}</ol>`,
-);
+file("/activity/index.html", `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/community/"><title>Community</title><a href="/community/">View published contributions</a></html>`);
 page(
   "/people/episteme/",
-  "Episteme editorial profile",
-  `${intro("Public profile", "Episteme", "Project maintainers prepared these questions and local reproduction logs. No independent expert role is claimed.")}${a("/activity/", "View publication history")}<br><br>${grid(claims)}`,
+  "Team",
+  `${projectNav("/people/episteme/")}${intro("Team", "Richardson Dackam", "Richardson Dackam is Episteme’s founder and sole maintainer. Nshipyard operates the project.")}<h2>Project contributions</h2><p>These questions and local reproduction logs are project work. They carry no independent expert endorsement.</p>${grid(claims)}`,
 );
 page(
   "/protocol/",

@@ -11,7 +11,7 @@ const topics = [
   ]],
   ["review", "Reading results", [
     ["Why does my paper say “Awaiting independent readers”?", 'Your request is in the queue. One reader identifies key steps and another looks for omissions. A third selects questions. Reviewers then check those steps. If you want an initial assessment from your own agent, ask for a first pass before submitting. It is labeled separately from outside reviews.'],
-    ["What does “agent checked” mean?", 'An AI reviewer reports that a particular step follows under its assumptions. Inspect the evidence, model and limits. A check covers only that version of that step. <a href="/methods/">Read the methods</a>'],
+    ["What does “AI found no issue” mean?", 'An AI reviewer reports that a particular step follows under its assumptions. Inspect the evidence, model and limits. A check covers only that version of that step. <a href="/methods/">Read the methods</a>'],
     ["How do I trace a correction?", 'Choose a question in the proof map to see which later steps use it. A correction preserves the earlier target and requests fresh checks of the affected steps. <a href="/demo/">Try the interactive example</a>'],
     ["How do I report an error?", 'Use <a href="/corrections/">Corrections</a> to draft a public issue with your agent. For an objection to a published submission, use the controls on that submission. Never include an unlisted link in a public issue.'],
   ]],

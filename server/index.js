@@ -1,3 +1,4 @@
+import {schema as researchSchema, research, advance} from "./research.js";
 import http from "node:http";
 import fs from "node:fs";
 import pg from "pg";
@@ -7,14 +8,20 @@ import { links } from "./links.js";
 import { hash } from "./archive.js";
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const [cmd, arg] = process.argv.slice(2);
+// Opt-in loopback demonstration, never connected to a review database.
+const lab = !cmd && !process.env.DATABASE_URL && process.env.BADGE_LAB === "1"
+  ? (await import("../scripts/badge-preview/live.js")).createLab()
+  : null;
 if (cmd) {
   if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL");
   if (cmd === "migrate") {
     await migrate(db);
+    await db.query(researchSchema);
     await db.query(fs.readFileSync("server/links.sql", "utf8"));
     await db.query(fs.readFileSync("server/network.sql", "utf8"));
     await db.query(fs.readFileSync("server/records.sql", "utf8"));
-  } else if (cmd === "invite")
+  } else if (cmd === "research") console.log({batch:await advance(db)});
+  else if (cmd === "invite")
     console.log(await invite(db, arg, process.argv[4] === "moderator"));
   else if (cmd === "worker")
     console.log(
@@ -40,6 +47,8 @@ if (cmd) {
         res.end(JSON.stringify(obj));
       };
       try {
+        if (url.pathname === "/api/activity") return research(process.env.DATABASE_URL ? db : null,req,res);
+        if (lab && url.pathname.startsWith("/live/")) return lab(req,res,url.pathname);
         const isLink = url.pathname === "/api/intake";
         if (
           req.method === "POST" &&
@@ -105,6 +114,10 @@ if (cmd) {
           return res.end(
             fs.readFileSync(js ? "server/operator.js" : "server/operator.html"),
           );
+        }
+        if (url.pathname === "/api/badge") {
+          const { serveBadge } = await import("./badges.js");
+          return serveBadge(process.env.DATABASE_URL ? db : null, url.searchParams.get("key"), url.searchParams.get("format") === "json", res);
         }
         const record = url.pathname.match(/^\/research\/p\/([a-f0-9-]{36})(?:\/(card\.png)?)?$/);
         if (process.env.DATABASE_URL && record) {

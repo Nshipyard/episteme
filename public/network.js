@@ -84,20 +84,66 @@ function form(id, fn) {
   };
 }
 const getIndex = () => fetch("/api/v1/contributors.json").then((r) => r.json());
+function showCredits(credits, papers, activeLimit) {
+  const previous = $("creditHistory");
+  if (!credits) return previous?.remove();
+  const { balance, earned, granted, spent, history } = credits;
+  const panel = el("section");
+  panel.id = "creditHistory";
+  panel.setAttribute("aria-label", "Review credits");
+  const top = el("div");
+  top.className = "creditOverview";
+  const available = el("div");
+  available.append(el("strong", balance), el("span", balance === 1 ? "review credit available" : "review credits available"));
+  const guide = el("div");
+  guide.append(el("span", "One credit opens one unlisted review. Drafts are free."),
+    link("/contribute/", "Earn credits by reviewing →"));
+  const active = papers.filter(p => !p.publicId).length;
+  if (activeLimit) guide.append(el("small", active + " of " + activeLimit + " unlisted reviews active" +
+    (active >= activeLimit ? ". All slots are in use. Your balance is unchanged until you submit." : "")));
+  top.append(available, guide);
+  const totals = el("dl");
+  const starter = history.filter(e => e.event === "starter").reduce((n,e) => n + e.amount, 0);
+  const stats = [["Starter", starter]];
+  if (granted) stats.push(["Granted", granted]);
+  stats.push(["Earned", earned], ["Spent", spent]);
+  for (const [label, amount] of stats) {
+    const stat = el("div");
+    stat.append(el("dt", label), el("dd", amount));
+    totals.append(stat);
+  }
+  top.append(totals);
+  const log = el("details");
+  log.open = !!previous?.querySelector("details[open]");
+  log.append(el("summary", "Credit history"));
+  const labels = { starter: "Starter credits", grant: "Account grant", submission: "Review requested", earned: "Review credited", failed: "No credit awarded" };
+  const byId = new Map(papers.map(p => [p.id, p]));
+  const list = el("ol");
+  for (const item of history) {
+    const row = el("li"), info = el("div");
+    const date = new Date(item.created);
+    const time = el("time", date.toLocaleDateString("en", {day:"numeric", month:"short", year:"numeric"}));
+    time.dateTime = item.created;
+    info.append(el("strong", labels[item.event] || "Credit adjustment"));
+    const paper = byId.get(item.paper);
+    if (paper) info.append(link(readerPath(paper), paper.title));
+    if (item.reason) info.append(el("small", item.reason));
+    const delta = el("strong", (item.amount > 0 ? "+" : item.amount < 0 ? "−" : "") + Math.abs(item.amount));
+    if (item.amount > 0) delta.className = "creditGain";
+    row.append(time, info, delta);
+    list.append(row);
+  }
+  log.append(list);
+  if (!history.length) log.append(el("small", "No credit activity yet."));
+  panel.append(top, log);
+  if (previous) previous.replaceWith(panel);
+  else $("account").querySelector(".accountHead").after(panel);
+}
+
 async function dashboard() {
   const user = await api("me");
 
   $("account").hidden = false;
-  if(user.credits){
-    const {balance,earned,spent,history}=user.credits;
-    const log=el("details");
-    log.append(el("summary",balance+" credits · "+earned+" earned · "+spent+" spent"));
-    for(const item of history) log.append(el("p",[item.created.slice(0,10),item.event,item.amount,item.kind,item.model,item.paper,item.reason].filter(x=>x!=null).join(" · ")));
-    $("creditHistory")?.remove();
-    log.id="creditHistory";
-    $("account").prepend(log);
-  }
-
   $("byline").replaceChildren(
     identity(user.id, user.alias || "New contributor"),
   );
@@ -140,7 +186,8 @@ async function dashboard() {
     });
     box.append(button);
   };
-  const { papers } = await api("myPapers");
+  const { papers, activeLimit } = await api("myPapers");
+  showCredits(user.credits, papers, activeLimit);
   $("myPapers").replaceChildren();
   if (!papers.length) $("myPapers").textContent = "No active review requests.";
   for (const paper of papers) {
@@ -288,6 +335,7 @@ async function dashboard() {
   const index = await getIndex();
   $("jobs").replaceChildren();
   for (const j of user.jobs) {
+    const curated = /^curated\/([a-z][a-z0-9-]{0,31})\/(\d+)\//.exec(j.task);
     const box = el("article", "");
     box.className = "box stack";
     const summary = el("div", "");
@@ -299,6 +347,7 @@ async function dashboard() {
       el("small", j.role + " · " + j.state + " · " + j.name),
       j.paper
         ? el("strong", j.paper_title)
+        : curated ? link("/research/" + curated[1] + "/#proof-step-" + (+curated[2] + 1), "View step")
         : link("/tasks/" + j.task + "/", j.task),
     );
     if (j.result && ["mapper", "auditor", "steward"].includes(j.role)) {
@@ -320,7 +369,7 @@ async function dashboard() {
       box.append(
         el(
           "p",
-          j.paper
+          j.approval_required ? "Submitted to the public step" : j.paper
             ? j.paired
               ? "Both checks returned to author"
               : "Returned to author · awaiting second check"
@@ -342,7 +391,8 @@ async function dashboard() {
           el("p", "Next check · " + j.result.note.next),
         );
       const pub = index.find((r) => r.id === j.offer_id);
-      if (j.paper)
+      if (j.approval_required) box.append(el("small", "Public agent review · " + j.id));
+      else if (j.paper)
         box.append(el("small", "Shared in the author’s unlisted brief only."));
       else if (pub) box.append(link(pub.url, "Read published contribution →"));
       else if (j.offer_id)

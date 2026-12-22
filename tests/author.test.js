@@ -58,6 +58,42 @@ test(
     const reader = one.review_url.split("#")[1];
     assert.deepEqual((await run({ op: "review", reader })).steps, []);
     await assert.rejects(run({ op: "review", reader: key() }), { status: 404 });
+    const common = { model: "test", limits: "Excerpt only", effort: "low" };
+    const q = { location: "p. 1", assumptions: "x ≥ 0", question: "Is the root nonnegative?",
+      importance: "Checks the domain", argument: body.sourceText };
+    const check = { model: "test", exposure: "fresh", method: "Definition",
+      reasoning: "Use the principal root.", limits: "Real numbers", outcome: "supported" };
+    const attach = { op: "attachFirstPass", reader, source_digest: one.source_digest, consent: true,
+      assessment: {summary: "Initial reading", sections: [{title: "Scope", text: "One step"}]},
+      firstPass: {
+        mapper: {...common, questions: [q]}, auditor: {...common, questions: []},
+        steward: {...common, decisions: [{id: "M1", action: "accept", mergeInto: "", requires: [], reason: "Relevant"}]},
+        challenge0: check, rederive0: check,
+      } };
+    const balance = (await run({op: "status"})).balance;
+    await assert.rejects(run(attach, {}), {status: 401});
+    await assert.rejects(run({...attach, reader: key()}), {status: 404});
+    await assert.rejects(run({...attach, source_digest: key()}), {status: 409});
+    await assert.rejects(run({...attach, consent: false}), {status: 422});
+    await assert.rejects(run({...attach, assessment: {}}), {status: 422});
+    const results = await Promise.allSettled([run(attach), run(attach)]);
+    assert.equal(results.filter(r => r.value?.questions === 1).length, 1);
+    assert.equal(results.filter(r => r.reason?.status === 409).length, 1);
+    const after = await run({op: "review", reader});
+    assert.equal(after.steps[0].authorChecks, 2);
+    assert.equal(after.steps[0].communityChecks, 0);
+    assert.equal(after.expires.toISOString(), one.expires.toISOString());
+    assert.equal((await run({op: "status"})).balance, balance);
+    const {rows: [paper]} = await db.query("SELECT board,body,published_at FROM papers WHERE reader=$1",[reader]);
+    assert.deepEqual(paper.board.assessment, attach.assessment);
+    assert.deepEqual(paper.body, body);
+    assert.equal(paper.published_at, null);
+    const grant = (amount) => db.query(
+      "INSERT INTO credit_events(member,event,amount,reason) SELECT id,'grant',$1,'Pilot allocation' FROM contributors", [amount]);
+    await assert.rejects(grant(-1), {code: "23514"});
+    await grant(100);
+    await assert.rejects(grant(100), {code: "23505"});
+    assert.equal((await run({op: "status"})).balance, balance + 100);
     await run({ op: "revoke" }, { sid });
     await assert.rejects(run(b), { status: 401 });
   },
