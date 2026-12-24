@@ -1979,7 +1979,14 @@ section#mcp {
 .result > .reviewCue,.stepTitle > .reviewCue {display:flex;margin-bottom:5px}
 .evidenceBlock .passage {border-left:3px solid #8b78a8}
 #startRequest .copyBar {flex-direction:column;align-items:stretch}
-#startRequest .copyBar code {flex:auto;overflow-wrap:anywhere;font-size:14px}
+#startRequest .copyBar code {
+  flex: auto;
+  max-width: 26ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
 #startRequest .copyBar button {justify-content:center}
 @media screen and (prefers-color-scheme:dark) {
   .cue-step {color:#cebcfe}

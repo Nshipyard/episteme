@@ -11,11 +11,12 @@ import { paperSchema, sourceSchema } from "../server/papers.js";
 
 const agent = fs.readFileSync("public/submit-agent.txt", "utf8");
 const handoff = `<form id="startRequest" class="briefPreview stack">
-<p>Paste the prompt into your AI chat with a public paper or GitHub link. Read the draft, then reply <strong>Approve</strong> to publish it and get the paper link. You can also request edits or reply Cancel.</p>
+<p>Paste the prompt into your AI chat with a paper or GitHub link.</p>
 <label>Paper link (optional)<input name="source" type="url" placeholder="GitHub, arXiv or public PDF" pattern="https://.+"></label>
 <div id="existingReviews" class="stack" role="status" hidden></div>
 <div class="copyBar"><code id="agentLine">${publicPrompt}</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy prompt</button></div>
-<small id="handoffStatus" role="status">Reviews are public and permanent. Sign in and verify GitHub once in your Episteme account.</small></form>`;
+<small>Reviews are public and permanent. Sign in and <a href="/help/#github">verify GitHub once</a> in your Episteme account.</small>
+<small id="handoffStatus" role="status"></small></form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);

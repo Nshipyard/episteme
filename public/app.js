@@ -70,7 +70,7 @@ for (const button of document.querySelectorAll(".copyAgent")) {
       clearTimeout(timer);
       button.textContent = "Copied";
       if (button.id === "copyAgent" && $("handoffStatus"))
-        $("handoffStatus").textContent = "Paste in your chat, read the draft, then reply Approve to publish and get the link.";
+        $("handoffStatus").textContent = "Full prompt copied.";
       timer = setTimeout(() => (button.textContent = original), 2200);
     } catch {
       const r = document.createRange();
