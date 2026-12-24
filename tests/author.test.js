@@ -93,6 +93,8 @@ test(
     await grant(100);
     await assert.rejects(grant(100), {code: "23505"});
     assert.equal((await run({op: "status"})).balance, balance + 100);
+    await assert.rejects(run({...b,publicConsent:true,firstPass:attach.firstPass,body:{...body,url:"https://example.org/second"}}),{status:403});
+    await db.query("UPDATE contributors SET github_id=123,github_login='reader' WHERE identity_hash='owner'");
     const publicWork = await run({...b, publicConsent:true, firstPass:attach.firstPass, body:{...body,url:"https://example.org/second"}});
     const publicId = new URL(publicWork.review_url).pathname.split("/")[3];
     const publicPage = await run({op:"review",publicId});

@@ -12,8 +12,11 @@ import { validateCheck } from "./check.js";
 // the caller's transaction, before acquiring paper or contributor row locks.
 export async function ensureOpenReviews(one, many) {
   const ready = async () =>
-    (await one("SELECT to_regclass('open_reviews') IS NOT NULL AS ready"))
-      .ready;
+    (
+      await one(
+        "SELECT to_regclass('open_reviews') IS NOT NULL AND to_regclass('review_codes') IS NOT NULL AS ready",
+      )
+    ).ready;
   if (await ready()) return;
   await many("SELECT pg_advisory_xact_lock(807319)");
   if (await ready()) return;
@@ -67,7 +70,31 @@ export async function openReviews(many, paper, group = null) {
 
 // Called within the network transaction. Serialize first publication and
 // retries with legacy publication, including the initial legacy lookup.
-export async function publishReview(b, one, many, ip, verify, signed = null) {
+export async function publishReview(
+  b,
+  one,
+  many,
+  ip,
+  verify,
+  signed = null,
+  identity = signed?.me,
+) {
+  const github =
+    identity?.github_id && identity.github_login
+      ? {
+          github_id: String(identity.github_id),
+          github_login: identity.github_login,
+        }
+      : null;
+  requireValue(
+    github || (signed && !signed.local),
+    "Verify GitHub before publishing a review.",
+    403,
+  );
+  requireValue(
+    b.reviewer === undefined,
+    "Remove reviewer. Episteme uses your verified GitHub account.",
+  );
   requireValue(
     b.publicConsent === true,
     "Authorize permanent public publication of this review.",
@@ -84,10 +111,6 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
       task.target;
     b = {
       ...b,
-      reviewer:
-        typeof b.reviewer === "string" && /^[a-z0-9-]{1,39}$/i.test(b.reviewer)
-          ? "@" + b.reviewer
-          : b.reviewer,
       body: {
         title,
         url,
@@ -110,7 +133,7 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
     const report = {
       taskReport: t,
       claim: claim.question,
-      reviewer: t.executor === "unknown" ? null : t.executor,
+      github,
       steps: [
         {
           location: claim.id + " · v" + claim.version,
@@ -138,18 +161,11 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
       ip,
     );
   }
-  const { body, results, reviewer } = b;
+  const { body, results } = b;
   verify(body);
   requireValue(
     signed || (!body.sourceText && !body.previous && !body.abstract),
     "Send original review steps and a source link only.",
-  );
-  requireValue(
-    reviewer === undefined ||
-      (typeof reviewer === "string" &&
-        reviewer.trim() &&
-        reviewer.length <= 80),
-    "Check the public reviewer name.",
   );
   const url = new URL(body.url);
   if (["github.com", "raw.githubusercontent.com"].includes(url.hostname))
@@ -178,7 +194,7 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
     claim: body.claim,
     steps: body.steps,
     results: results || [],
-    reviewer: reviewer?.trim() || null,
+    github,
   };
   if (board) {
     report.steps = board.steps.flatMap((step, i) =>
@@ -200,7 +216,13 @@ async function storeReview(
   many,
   ip,
 ) {
-  const digest = hash(canonical([key, report.taskReport || report]));
+  const digest = hash(
+    canonical([
+      key,
+      report.github?.github_id || null,
+      report.taskReport || { ...report, github: null },
+    ]),
+  );
   const bucket = hash(
     "public-review:" + ip + ":" + new Date().toISOString().slice(0, 10),
   );

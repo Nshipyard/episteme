@@ -638,7 +638,7 @@ async function start() {
     $("githubVerify").hidden = true;
     await dashboard();
     message("GitHub linked. You can delete the verification Gist.");
-    $("githubAccount").append(link("/connect/", "Continue to agent setup →"));
+    $("githubAccount").append(el("p","GitHub verified. Return to your paper and copy the review prompt."));
   });
   act($("unlinkGit"), async () => {
     await api("githubUnlink");

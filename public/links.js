@@ -1,3 +1,4 @@
+import { reviewCode } from "./review-auth.js";
 import { finding, findingNode } from "./findings.js";
 const $ = (id) => document.getElementById(id);
 const nonce = () =>
@@ -47,6 +48,11 @@ export function wirePublication(get) {
     button.disabled = true;
     output.textContent = "Publishing…";
     try {
+      const grant = await reviewCode("task:" + taskReport.task, button);
+      if (!grant || !consent.checked || taskReport !== get()) {
+        output.textContent = "";
+        return;
+      }
       const response = await fetch("/api/network", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -54,6 +60,7 @@ export function wirePublication(get) {
         credentials: "omit",
         body: JSON.stringify({
           op: "publishReview",
+          reviewCode: grant.code,
           publicConsent: true,
           taskReport,
         }),

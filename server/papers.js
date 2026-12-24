@@ -166,9 +166,9 @@ export const isPaperOp = (op) =>
   ["publishReview", "sourceChunk", "stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
     op,
   );
-export async function paperOp(b, one, many, ip, sid) {
+export async function paperOp(b, one, many, ip, sid, identity) {
   const { op, body } = b;
-  if (op === "publishReview") return publishReview(b,one,many,ip,verify);
+  if (op === "publishReview") return publishReview(b,one,many,ip,verify,null,identity);
   if (op === "sourceChunk") return sourceChunk(b,one);
   if (op === "publicPapers") {
     const papers = await many(`SELECT id AS "publicId", (SELECT count(*)::int FROM open_reviews WHERE paper=p.id) AS "reviewCount", body->>'title' title, body->>'version' version, body->>'authors' authors, body->>'url' url, body->>'previous' previous, published_at,

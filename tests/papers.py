@@ -9,6 +9,7 @@ curated=[]
 def network(route):
  data=route.request.post_data_json
  op=data['op']
+ if route.request.post_data_json["op"]=="reviewCode": return route.fulfill(json=dict(code="f"*64,login="fixture"))
  if op=='readPaper' and body.get('sourceText'):
   r=dict(mapper=True,auditor=True,candidates=[dict(step,id='M1')],receipts=[],decisions=[dict(id='M1',action='accept',reason='The division needs justification')])
   return route.fulfill(json=dict(body=body,steps=[dict(step,requires=[],checks=[])],coverage=[r]))
@@ -44,6 +45,7 @@ with sync_playwright() as p:
   assert 'Choose your effort level.' not in page.locator('body').inner_text()
   page.fill('#startRequest input',body['url'])
   page.click('#copyAgent')
+  expect(page.locator('#copyAgent')).to_have_text('Copied')
   assert body['url'] in page.evaluate('navigator.clipboard.readText()')
   expect(page.locator('.proofFlow li')).to_have_count(3)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -55,6 +57,7 @@ with sync_playwright() as p:
   page.fill('#startRequest input',body['url'])
   expect(page.locator('#skipPass, #passHelp')).to_have_count(0)
   page.click('#copyAgent')
+  expect(page.locator('#copyAgent')).to_have_text('Copied')
   assert '/first-pass.txt' in page.evaluate('navigator.clipboard.readText()')
   page.get_by_text('Other ways to start').click()
   page.click('#manualMap')
@@ -123,8 +126,9 @@ with sync_playwright() as p:
    box=copy.bounding_box()
    assert box['y']+box['height'] <= (568 if width==320 else 720)
    copy.click()
+   expect(page.get_by_text("Copied",exact=True).first).to_be_visible()
    prompt=page.evaluate('navigator.clipboard.readText()')
-   assert prompt==page.locator('#proof-step-3 .stepPrompt pre').first.text_content()
+   assert prompt.split("\nVerified by Episteme")[0]==page.locator('#proof-step-3 .stepPrompt pre').first.text_content()
    assert 'current model' in prompt and 'Why this step' not in prompt
    start.get_by_text('Read step 3 →').click()
    expect(page.locator('#proof-step-3 h2')).to_be_focused()
@@ -167,7 +171,9 @@ with sync_playwright() as p:
    expect(page.locator('.evidenceSummary .reasoning math').first).to_be_attached()
    page.evaluate('document.fonts.ready')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   selected.get_by_text('Copy public review prompt',exact=True).first.click()
+   review=selected.get_by_text('Copy public review prompt',exact=True).first
+   review.click()
+   expect(selected.locator(".stepActions").get_by_text("Copied",exact=True)).to_be_visible()
    prompt=page.evaluate('navigator.clipboard.readText()')
    assert 'publish' in prompt.lower() and 'Cobalt' not in prompt and 'Jade' not in prompt
    page.locator('#proof-step-2').get_by_text('Share step',exact=True).click()
@@ -188,6 +194,7 @@ with sync_playwright() as p:
   run=action.get_by_role('button',name='Copy prompt for your agent')
   expect(run).to_be_in_viewport(ratio=1)
   run.click()
+  expect(action.locator(".copyStep")).to_have_text("Copied")
   public_prompt=page.evaluate('navigator.clipboard.readText()')
   pins=page.evaluate("JSON.parse(document.querySelector('#briefData').textContent).steps.map(s=>s.agentPin)")
   assert pins[2] in public_prompt
@@ -207,6 +214,7 @@ with sync_playwright() as p:
   expect(action).to_contain_text('Gap flagged')
   expect(run).to_be_in_viewport(ratio=1)
   run.click()
+  expect(action.locator(".copyStep")).to_have_text("Copied")
   assert page.evaluate('navigator.clipboard.readText()')==public_prompt
   curated[2]['inProgress']=1
   page.evaluate("window.dispatchEvent(new Event('focus'))")

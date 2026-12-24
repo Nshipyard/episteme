@@ -75,7 +75,21 @@ test(
     });
     for (const f of ["links", "network"])
       await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
-    const run = (b, auth = {}) => network(db, b, auth);
+    const raw = (b, auth = {}) => network(db, b, auth);
+    const auth = await raw(
+      { op: "signup", alias: "Reader" },
+      { issuer: "Reader", proof: "Reader" },
+    );
+    const issue = (scope = "paper") => raw({ op: "reviewCode", scope }, auth);
+    const run = async (b, session = {}) => {
+      if (b.op !== "publishReview") return raw(b, session);
+      const scope = b.stepPin
+        ? "step:" + b.stepPin
+        : b.taskReport
+          ? "task:" + b.taskReport.task
+          : "paper";
+      return raw({ ...b, reviewCode: (await issue(scope)).code });
+    };
     // Simulate simultaneous first reads on the previous production schema.
     await db.query(
       "DROP TABLE open_reviews; ALTER TABLE papers DROP COLUMN public_source_key",
@@ -84,6 +98,14 @@ test(
       run({ op: "publicPapers" }),
       run({ op: "publicPapers" }),
     ]);
+    await assert.rejects(raw(submission), { status: 401 });
+    await assert.rejects(raw({ op: "reviewCode", scope: "paper" }), {
+      status: 401,
+    });
+    await assert.rejects(issue(), { status: 403 });
+    await db.query(
+      "UPDATE contributors SET github_login='reader', github_id=123 WHERE alias='Reader'",
+    );
     const taskReport = JSON.parse(fs.readFileSync("dist/valid.json", "utf8"));
     const task = { op: "publishReview", publicConsent: true, taskReport };
     await assert.rejects(run({ ...task, publicConsent: false }), {
@@ -93,10 +115,26 @@ test(
       run({ ...task, taskReport: { ...taskReport, manifest: "invalid" } }),
       { status: 422 },
     );
-    const receipt = await run(task);
+    const reviewCode = (await issue("task:sqrt-1")).code;
+    const request = { ...task, reviewCode };
+    await assert.rejects(raw({ ...request, reviewer: "@someone" }), {
+      status: 422,
+    });
+    await assert.rejects(raw({ ...submission, reviewCode }), { status: 403 });
+    const receipt = await raw(request);
+    assert.equal((await raw(request)).reviewId, receipt.reviewId);
+    await assert.rejects(
+      raw({ ...request, taskReport: { ...taskReport, method: "other" } }),
+      { status: 409 },
+    );
     assert.equal((await run(task)).reviewId, receipt.reviewId);
     const example = await run({ op: "curatedChecks", group: "example" });
     assert.equal(example.openReviews.length, 1);
+    assert.deepEqual(example.openReviews[0].report.github, {
+      github_id: "123",
+      github_login: "reader",
+    });
+    assert.ok(!JSON.stringify(example).includes(reviewCode));
     assert.deepEqual(example.openReviews[0].report.taskReport, taskReport);
     const pinned = {
       op: "publishReview",
@@ -104,7 +142,6 @@ test(
       group: "riemann",
       stepPin: curatedTasks("riemann")[3].pin,
       results: [result],
-      reviewer: "@demo",
     };
     await assert.rejects(run({ ...pinned, stepPin: "invalid" }), {
       status: 422,
@@ -123,10 +160,6 @@ test(
     );
     const check = await run({ op: "curatedChecks", group: "riemann" });
     assert.equal(check.openReviews[0].report.stepPin, pinned.stepPin);
-    const auth = await run(
-      { op: "signup", alias: "Reader" },
-      { issuer: "Reader", proof: "Reader" },
-    );
     const privatePaper = await run(
       { op: "requestPaper", consent: true, body },
       auth,
@@ -210,6 +243,11 @@ test(
       a.publicId,
     ]);
     await assert.rejects(run(submission), { status: 409 });
+    const stale = await issue();
+    await raw({ op: "logout" }, auth);
+    await assert.rejects(raw({ ...submission, reviewCode: stale.code }), {
+      status: 401,
+    });
   },
 );
 

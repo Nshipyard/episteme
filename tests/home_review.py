@@ -7,6 +7,7 @@ updates = {}
 
 def network(route):
     req = route.request.post_data_json
+    if route.request.post_data_json["op"]=="reviewCode": return route.fulfill(json=dict(code="f"*64,login="fixture"))
     if req["op"] == "curatedChecks":
         return route.fulfill(json=dict(steps=updates.get(req["group"], [])))
     route.fulfill(json=dict(papers=[], active_agents=2))
@@ -30,16 +31,17 @@ with sync_playwright() as pw:
         page.locator("#featured").evaluate("e=>e.scrollIntoView()")
         expect(copy).to_be_in_viewport(ratio=1)
         copy.click()
+        expect(page.get_by_text("Copied",exact=True).first).to_be_visible()
         prompt = page.evaluate("navigator.clipboard.readText()")
         pick.locator("summary").click()
         expect(pick.locator("pre")).to_be_visible()
-        assert prompt == pick.locator("pre").text_content()
+        assert prompt.split("\nVerified by Episteme")[0] == pick.locator("pre").text_content()
         assert "current model" in prompt and "connector.mjs" not in prompt and "wait for my answer" in prompt
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         papers = page.locator("#homePicks").evaluate("e=>JSON.parse(e.textContent)")
         pick.get_by_text("Read step 3 →").click()
         expect(page.locator("#proof-step-3 h2")).to_be_in_viewport()
-        assert prompt == page.locator("#proof-step-3 .stepPrompt pre").first.text_content()
+        assert prompt.split("\nVerified by Episteme")[0] == page.locator("#proof-step-3 .stepPrompt pre").first.text_content()
         page.goto(base + "/")
         for paper in papers:
             updates[paper["group"]] = [dict(pin=s["agentPin"], checks=[], inProgress=2) for s in paper["steps"]]

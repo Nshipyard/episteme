@@ -12,6 +12,7 @@ with sync_playwright() as p:
    page.route('**/api/activity', lambda route: route.fulfill(json=[]))
    def public_data(route):
     op=route.request.post_data_json['op']
+    if route.request.post_data_json["op"]=="reviewCode": return route.fulfill(json=dict(code="f"*64,login="fixture"))
     if op=='curatedChecks':return route.fulfill(json=dict(steps=[]))
     if op=='publicPapers':
      return route.fulfill(json=dict(papers=[dict(publicId='00000000-0000-0000-0000-000000000001',title='Public fixture',version='v1',steps=1,checks=0,findings=['open'])]))
@@ -58,7 +59,7 @@ with sync_playwright() as p:
    expect(page.locator('#agentLine')).to_have_text(line)
    page.click('#copyAgent')
    expect(page.locator('#copyAgent')).to_have_text('Copied')
-   assert page.evaluate('navigator.clipboard.readText()')==line
+   assert page.evaluate('navigator.clipboard.readText()').startswith(line+'\nVerified by Episteme as @fixture')
    assert page.request.get(url+path).text()==Path('dist'+path).read_text()
   go('/')
   checkcopy('/submit/')
@@ -167,6 +168,7 @@ with sync_playwright() as p:
   assert json.load(open(d.value.path()))['status']=='No review yet'
   expect(page.locator('#sharePacket')).to_have_count(0)
   page.locator('.copyAgent').first.click()
+  expect(page.locator('.copyAgent').first).to_have_text('Copied')
   assert '**Reply Approve**' in page.evaluate('navigator.clipboard.readText()')
   page.click('#author button[type=reset]')
   page.get_by_text('Agent can’t submit?',exact=False).click()
@@ -242,7 +244,7 @@ with sync_playwright() as p:
    bar=bars.nth(i)
    bar.locator('button').click()
    expect(bar.locator('button')).to_have_text('Copied')
-   assert page.evaluate('navigator.clipboard.readText()')==bar.locator('code').text_content()
+   assert page.evaluate('navigator.clipboard.readText()').startswith(bar.locator('code').text_content())
   go('/claims/sqrt/v/1/spans/step/')
   page.locator('.questionPrompt button').click()
   expect(page.locator('.questionPrompt button')).to_have_text('Copied')
@@ -280,6 +282,7 @@ with sync_playwright() as p:
   if 'SITE' not in os.environ:
    def account_data(route):
     op=route.request.post_data_json['op']
+    if route.request.post_data_json["op"]=="reviewCode": return route.fulfill(json=dict(code="f"*64,login="fixture"))
     if op=='me':
      return route.fulfill(json=dict(id='test',alias='Member',listed=True,agents=[],jobs=[]))
     if op=='myPapers':

@@ -55,7 +55,7 @@ export async function author(pool, b, auth = {}) {
       }
       check(key(auth.token), 401, "Submission credential required.");
       const me = await one(
-        "SELECT c.id,c.team,c.listed,c.github_id,d.expires FROM author_devices d JOIN contributors c ON c.id=d.member WHERE d.digest=$1 AND d.expires>now() FOR SHARE OF d",
+        "SELECT c.id,c.team,c.listed,c.github_id,c.github_login,d.expires FROM author_devices d JOIN contributors c ON c.id=d.member WHERE d.digest=$1 AND d.expires>now() FOR SHARE OF d",
         hash(auth.token),
       );
       check(me, 401, "Connect this device in your Episteme account.");

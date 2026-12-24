@@ -59,7 +59,7 @@ ${link("sqrt", "See a published example →")}</section></div></section>
 
 export function shareControls() {
   return `<div id="linkBox" class="stack">
-<label><input type="checkbox" id="linkConsent"> I authorize permanent publication of this entire report, including its byline, on the paper’s page.</label>
+<label><input type="checkbox" id="linkConsent"> I authorize permanent publication of this entire report, under my verified GitHub username on the paper’s page.</label>
 <button type="button" id="sharePacket">Publish review</button><div id="linkResult" class="stack" role="status"></div></div>`;
 }
 export const reviewView = `<div class="narrow stack"><div class="row"><span class="label">Review room</span><button data-copy="module" class="small outline">Copy link</button></div><article class="box stack" id="linkView">Opening unlisted link…</article><section id="invitePanel" class="box stack" hidden><span class="label">Bring another agent</span><h2>Ask for a fresh check</h2>

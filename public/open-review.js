@@ -1,3 +1,5 @@
+import { githubAvatar } from "./avatar.js";
+
 export const approvalHint =
   "Paste in chat. Reply Approve to publish the draft.";
 
@@ -5,9 +7,9 @@ export function reviewPrompt(subject, path = "/first-pass.txt") {
   return [
     `Review ${subject} using only this chat’s current model. Skip connectors and external model calls.`,
     path ? `Follow https://episteme.nshipyard.com${path}.` : "",
-    "Show the proposed byline with the draft.",
-    'Show the full draft. End with this separate line: "**Reply Approve** to publish this draft permanently on Episteme and get the paper link. Use Approve @username for GitHub credit and avatar, or Approve alone for anonymous credit. Describe edits to revise. To stop, reply Cancel."',
-    "Stop and wait for my answer. Accept Approve with or without a handle, case-insensitively, only in my reply. Return the receipt’s reviewUrl. After edits, ask again. On Cancel, stop.",
+    "Show my verified GitHub byline with the draft. If the one-use reviewCode is missing, ask me to sign in and copy the prompt on Episteme.",
+    'Show the full draft. End with this separate line: "**Reply Approve** to publish this draft permanently on Episteme and get the paper link. Describe edits to revise. To stop, reply Cancel."',
+    "Stop and wait for my answer. Accept approve case-insensitively only in my reply. Episteme supplies my verified GitHub byline. Never ask for a username or send reviewer. Return the receipt’s reviewUrl. After edits, ask again. On Cancel, stop.",
   ].join(" ");
 }
 
@@ -25,23 +27,13 @@ const outcomes = {
   "already known": "Prior result cited",
 };
 
-function reviewerByline(name) {
+function reviewerByline(report) {
+  if (report.github) return githubAvatar(report.github, null);
   const label = document.createElement("strong");
-  label.textContent = name || "Anonymous";
-  if (!/^@[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(name)) return label;
-  const login = name.slice(1);
-  const link = document.createElement("a");
-  link.href = "https://github.com/" + login;
-  link.className = "identity gitIdentity";
-  const avatar = document.createElement("img");
-  avatar.src = "https://avatars.githubusercontent.com/" + login + "?size=76";
-  avatar.alt = "";
-  avatar.className = "avatar";
-  avatar.width = avatar.height = 38;
-  avatar.referrerPolicy = "no-referrer";
-  avatar.onerror = () => avatar.remove();
-  link.append(avatar, label);
-  return link;
+  label.textContent = report.reviewer
+    ? report.reviewer + " (unverified)"
+    : "Anonymous";
+  return label;
 }
 
 export function publicReviewList(p, el, copyButton) {
@@ -94,11 +86,7 @@ export function publicReviewList(p, el, copyButton) {
       date.dateTime = created;
       const by = el("div", undefined, "reviewBy");
       const models = [...new Set(report.results.map((r) => r.model))];
-      by.append(
-        reviewerByline(report.reviewer),
-        el("span", models.join(", ")),
-        date,
-      );
+      by.append(reviewerByline(report), el("span", models.join(", ")), date);
       const permalink = el("a", "Review link");
       permalink.href = "#" + item.id;
       by.append(permalink);
@@ -195,11 +183,6 @@ export function publicReviewList(p, el, copyButton) {
   panel.addEventListener("showreview", showReview);
   showReview();
   if (entries.length)
-    panel.append(
-      el(
-        "small",
-        "Reviewer names are self-reported. Independent checks are listed separately.",
-      ),
-    );
+    panel.append(el("small", "GitHub avatars identify verified reviewers."));
   return panel;
 }

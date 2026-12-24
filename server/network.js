@@ -67,7 +67,7 @@ export async function network(pool, b, auth = {}) {
   const one = async (...args) => (await many(...args))[0];
   try {
     await many("BEGIN");
-    if (["publicPapers", "curatedChecks", "publishReview", "readPaper", "requestPaper"].includes(op))
+    if (["publicPapers", "curatedChecks", "githubUnlink", "reviewCode", "publishReview", "readPaper", "requestPaper"].includes(op))
       await ensureOpenReviews(one,many);
     async function run() {
       if (op === "curatedChecks") {
@@ -92,6 +92,26 @@ export async function network(pool, b, auth = {}) {
             checks: matching.filter(r => r.state === "submitted"),
           };
         }) };
+      }
+      if (op === "publishReview") {
+        const {reviewCode, ...submission} = b;
+        check(validKey(reviewCode), 401, "Sign in and copy a new review prompt on Episteme.");
+        const key = hash(reviewCode);
+        const grant = await one(
+          `SELECT c.github_id,c.github_login,r.scope,r.submission
+           FROM review_codes r JOIN network_sessions s ON s.sid=r.session_hash
+           JOIN contributors c ON c.id=s.member AND c.github_id=r.github_id
+           WHERE r.digest=$1 AND r.expires>now() AND s.expires>now()
+           FOR UPDATE OF r,c,s`, key);
+        check(grant, 401, "Review code expired. Sign in and copy a new prompt.");
+        const scope = b.stepPin ? "step:" + b.stepPin :
+          b.taskReport ? "task:" + b.taskReport.task : "paper";
+        check(scope === grant.scope, 403, "Use the prompt for this exact review.");
+        const digest = hash(canonical(submission));
+        check(!grant.submission || grant.submission === digest, 409, "This prompt already published a review. Copy another prompt.");
+        const receipt = await paperOp(submission, one, many, auth.ip, undefined, grant);
+        await many("UPDATE review_codes SET submission=$2 WHERE digest=$1",key,digest);
+        return receipt;
       }
       if (isPaperOp(op)) return paperOp(b, one, many, auth.ip, auth.sid);
       if (op === "login" || op === "signup") {
@@ -437,6 +457,15 @@ export async function network(pool, b, auth = {}) {
         hash(auth.sid),
       );
       check(me, 401, "Session expired");
+      if (op === "reviewCode") {
+        requireGithub(me);
+        check(typeof b.scope === "string" && /^(paper|step:[a-f0-9]{64}|task:[a-z0-9-]{1,100})$/.test(b.scope),422,"Check review scope.");
+        const code = random();
+        await many("DELETE FROM review_codes WHERE expires<=now()");
+        await many("INSERT INTO review_codes(digest,session_hash,github_id,scope) VALUES($1,$2,$3,$4)",
+          hash(code), hash(auth.sid), me.github_id, b.scope);
+        return {code, login:me.github_login};
+      }
       if (
         ["repairStep", "myPapers", "publishPaper", "requestPaper", "withdrawPaper", "reconsider"].includes(op)
       )
@@ -480,6 +509,7 @@ export async function network(pool, b, auth = {}) {
         return { proof };
       }
       if (op === "githubUnlink") {
+        await many("DELETE FROM review_codes WHERE github_id=$1",me.github_id);
         await many("SELECT pg_advisory_xact_lock(807319)");
         await many(
           "UPDATE assignments SET state='declined' WHERE member=$1 AND state='assigned'",

@@ -19,6 +19,7 @@ coverage = [dict(author=True, mapper=True, auditor=True, candidates=[], receipts
 curated = []
 
 def respond(route):
+    if route.request.post_data_json["op"]=="reviewCode": return route.fulfill(json=dict(code="f"*64,login="fixture"))
     if route.request.post_data_json["op"] == "curatedChecks":
         return route.fulfill(json=dict(steps=curated))
     if route.request.post_data_json["op"] == "readPaper":
@@ -59,8 +60,9 @@ with sync_playwright() as pw:
         start.locator("summary").click()
         expect(start.locator("pre")).to_be_visible()
         copy.click()
+        expect(page.get_by_text("Copied",exact=True).first).to_be_visible()
         prompt = page.evaluate("navigator.clipboard.readText()")
-        assert prompt == start.locator("pre").text_content() == page.locator(".stepPrompt pre").first.text_content()
+        assert prompt.split("\nVerified by Episteme")[0] == start.locator("pre").text_content() == page.locator(".stepPrompt pre").first.text_content()
         assert "current model" in prompt and "connector.mjs" not in prompt and "wait for my answer" in prompt
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         start.locator("summary").click()

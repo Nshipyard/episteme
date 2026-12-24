@@ -1,3 +1,4 @@
+import { copyReview } from "./review-auth.js";
 import { cueNode } from "./review-cues.js";
 import {datedCitation,validPriorArt} from "./protocol.js";
 import { bibliography,authorPath } from "./bibliography.js";
@@ -63,7 +64,9 @@ for (const button of document.querySelectorAll(".copyAgent")) {
     const line = button.previousElementSibling;
     const original = (button.dataset.original ||= button.textContent);
     try {
-      await navigator.clipboard.writeText(line.textContent);
+      if (line.textContent.includes("**Reply Approve**")) {
+        if (!await copyReview(line.textContent,button)) return;
+      } else await navigator.clipboard.writeText(line.textContent);
       clearTimeout(timer);
       button.textContent = "Copied";
       if (button.id === "copyAgent" && $("handoffStatus"))

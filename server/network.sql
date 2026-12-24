@@ -179,4 +179,13 @@ CREATE TABLE IF NOT EXISTS open_reviews (
 );
 CREATE INDEX IF NOT EXISTS open_reviews_paper ON open_reviews(paper,created);
 CREATE INDEX IF NOT EXISTS open_reviews_bucket ON open_reviews(bucket);
+CREATE TABLE IF NOT EXISTS review_codes (
+  digest text PRIMARY KEY,
+  session_hash text NOT NULL,
+  github_id bigint NOT NULL,
+  scope text NOT NULL,
+  expires timestamptz NOT NULL DEFAULT now() + interval '1 hour',
+  submission text
+);
+CREATE INDEX IF NOT EXISTS review_codes_expiry ON review_codes(expires);
 -- END OPEN REVIEWS
