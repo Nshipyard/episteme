@@ -28,9 +28,25 @@ export function renderRecord(template, body, url, listed = true) {
   const { authors, abstract, summary } = bibliography(body);
   const image = new URL("card.png", url).href;
   const alt = esc("Paper review · " + body.title);
-  const social = listed ? `<meta property="og:title" content="${esc(body.title)} · Episteme"><meta property="og:url" content="${esc(url)}"><meta property="og:description" content="${esc(authors.map(a=>a.name).join(", ") || "Mathematical proof review")}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="${alt}"><meta name="twitter:image" content="${esc(image)}"><meta name="twitter:image:alt" content="${alt}">` : "";
+  const title = esc(body.title) + " · Episteme";
+  const description = esc(authors.map(a => a.name).join(", ") || "Mathematical proof review");
+  const social = listed ? `
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="${title}">
+    <meta property="og:url" content="${esc(url)}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${esc(image)}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${alt}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${esc(image)}">
+    <meta name="twitter:image:alt" content="${alt}">` : "";
   return template
-    .replace(/<meta (?:property="og:(?:title|description|url|image|image:alt)"|name="twitter:image(?::alt)?")[^>]*>/g, "")
+    .replace(/<meta (?:property="og:|name="twitter:)[^>]*>/g, "")
     .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="Independent review of the proof in '+esc(body.title)+'">')
     .replace(
       /<title>.*?<\/title>/,
