@@ -24,8 +24,8 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix mcp --ignore-scripts
       - run: node --test mcp/server.test.mjs
-      - run: npm test
       - run: npm run build
+      - run: npm test
       - run: npm run restore
       - run: python3 -m pip install playwright
       - run: |
