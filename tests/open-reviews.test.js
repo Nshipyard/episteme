@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { network } from "../server/network.js";
 import { sourceKey } from "../server/open-reviews.js";
+import { curatedTasks } from "../server/public-steps.js";
 import { briefs } from "../data/briefs.js";
 
 const url =
@@ -97,6 +98,31 @@ test(
     const example = await run({ op: "curatedChecks", group: "example" });
     assert.equal(example.openReviews.length, 1);
     assert.deepEqual(example.openReviews[0].report.taskReport, taskReport);
+    const pinned = {
+      op: "publishReview",
+      publicConsent: true,
+      group: "riemann",
+      stepPin: curatedTasks("riemann")[3].pin,
+      results: [result],
+      reviewer: "@demo",
+    };
+    await assert.rejects(run({ ...pinned, stepPin: "invalid" }), {
+      status: 422,
+    });
+    await assert.rejects(
+      run({
+        ...submission,
+        body: { ...body, steps: [{ ...step, argument: "" }] },
+      }),
+      /steps\/0\/argument/,
+    );
+    const published = await run(pinned);
+    assert.equal(
+      published.reviewUrl,
+      published.url + "#review-" + published.reviewId,
+    );
+    const check = await run({ op: "curatedChecks", group: "riemann" });
+    assert.equal(check.openReviews[0].report.stepPin, pinned.stepPin);
     const auth = await run(
       { op: "signup", alias: "Reader" },
       { issuer: "Reader", proof: "Reader" },
@@ -202,6 +228,10 @@ test("the built site offers public review prompts on every task", () => {
   }
   for (const path of files.filter((f) => /\.(html|js)$/.test(f))) {
     const text = fs.readFileSync("dist/" + path, "utf8");
-    assert.doesNotMatch(text, /\b(private review|review privately|submit unlisted report|share an unlisted review link)\b/i, path);
+    assert.doesNotMatch(
+      text,
+      /\b(private review|review privately|submit unlisted report|share an unlisted review link)\b/i,
+      path,
+    );
   }
 });

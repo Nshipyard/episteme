@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { hash, canonical } from "./archive.js";
 import { claims, bundle } from "../data/claims.js";
 import { validate } from "../public/protocol.js";
+import { curatedTasks } from "./public-steps.js";
 import { briefs } from "../data/briefs.js";
 import { initialBoard } from "./coverage.js";
 import { validateCheck } from "./check.js";
@@ -72,6 +73,30 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
     "Authorize permanent public publication of this review.",
     403,
   );
+  if (b.stepPin !== undefined) {
+    const task = curatedTasks(b.group).find((t) => t.pin === b.stepPin);
+    requireValue(
+      task && !b.body && !b.taskReport,
+      "Check group and stepPin against the latest step prompt. Omit body for pinned steps.",
+    );
+    const { title, url, version } = briefs[b.group];
+    const { location, question, assumptions, argument, importance } =
+      task.target;
+    b = {
+      ...b,
+      reviewer:
+        typeof b.reviewer === "string" && /^[a-z0-9-]{1,39}$/i.test(b.reviewer)
+          ? "@" + b.reviewer
+          : b.reviewer,
+      body: {
+        title,
+        url,
+        version,
+        claim: question,
+        steps: [{ location, question, assumptions, argument, importance }],
+      },
+    };
+  }
   if (b.taskReport !== undefined) {
     const t = b.taskReport;
     const claim = claims.find((c) => c.id === t?.task);
@@ -149,6 +174,7 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
     group = curated.get(key);
   const board = signed?.local;
   const report = {
+    ...(b.stepPin ? { stepPin: b.stepPin } : {}),
     claim: body.claim,
     steps: body.steps,
     results: results || [],
@@ -280,6 +306,9 @@ async function storeReview(
     publicId: paper?.id,
     group,
     reviewId: saved?.id,
+    reviewUrl: saved
+      ? "https://episteme.nshipyard.com" + path + "#review-" + saved.id
+      : undefined,
     reused: !!existing || (!created && !saved),
   };
 }

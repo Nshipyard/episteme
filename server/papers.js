@@ -75,18 +75,22 @@ for (const schema of [paperSchema, sourceSchema])
     publicationDate:{...str(10),pattern:"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
     previous:{...str(36),pattern:"^[a-f0-9-]{36}$"},
   });
-const validate = new Ajv().compile({ oneOf: [paperSchema, sourceSchema] });
+const validatePaper = new Ajv().compile(paperSchema);
+const validateSource = new Ajv().compile(sourceSchema);
 const fail = (ok, status, message) => {
   if (!ok) throw Object.assign(Error(message), { status });
 };
 const secret = () => randomBytes(32).toString("hex");
 const token = (x) => typeof x === "string" && /^[a-f0-9]{64}$/.test(x);
 function verify(body) {
-  fail(
-    validate(body) && Buffer.byteLength(JSON.stringify(body)) <= (body.sourceText ? requestLimit : 48000),
-    422,
-    "Include the source passage (at least 80 characters) or complete each step. Excerpts allow 512 KiB of UTF-8 and manual steps allow 48 KB.",
-  );
+  const validate = body && Object.hasOwn(body, "sourceText") ? validateSource : validatePaper;
+  if (!validate(body)) {
+    const {instancePath, params, message} = validate.errors[0];
+    const field = params.missingProperty || params.additionalProperty;
+    fail(false, 422, "body" + instancePath + (field ? "/" + field : "") + " " + message);
+  }
+  fail(Buffer.byteLength(JSON.stringify(body)) <= (body.sourceText ? requestLimit : 48000),
+    422, "Excerpts allow 512 KiB of UTF-8 and manual steps allow 48 KB.");
   try { checkExcerpt(body); } catch(e) { fail(false,422,e.message); }
   fail(!body.priorArt||validPriorArt(body.priorArt),422,"Prior art requires a dated citation or searched, none found followed by source | exact query on each line.");
   const proof = erdosRecord(body.url);

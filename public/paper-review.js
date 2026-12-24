@@ -35,6 +35,10 @@ export function summarize(s) {
   const outcomes = reports
     .map((r) => r.role==="human" && r.result.outcome==="supported"?"human":r.result.outcome)
     .concat((s.publicReports || []).map((r) => r.kind!=="agent" && finding([r.outcome])==="supported"?"human":r.outcome));
+  for (const review of s.reviews || []) {
+    outcomes.push(review.kind === "human" && finding([review.outcome]) === "supported"
+      ? "human" : review.outcome);
+  }
   if (s.witness) outcomes.push("counterexample");
   const result = finding(outcomes);
   const supported = outcomes.some((o) => finding([o]) === "supported");

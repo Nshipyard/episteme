@@ -239,7 +239,7 @@ export function homeRecommendation(catalog) {
   const picks = ["riemann", "spectral", "bsd"].map(group => {
     const { body, steps } = catalog[group];
     return { group, url: body.url, version: body.version, title: body.title, byline: body.authors || "Byline unavailable", steps: steps.map(s => ({
-      agentPin: s.agentPin, question: s.question, location: s.location,
+      agentPin: s.agentPin, source: s.source, question: s.question, location: s.location,
       recorded: s.recorded.map(({result}) => ({result: {outcome: result.outcome}})),
       publicReports: s.publicReports?.map(({kind, outcome}) => ({kind, outcome})),
     })) };
