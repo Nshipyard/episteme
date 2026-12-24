@@ -30,16 +30,18 @@ with sync_playwright() as p:
             const issuer = randomUUID();
             const auth = await network(db,{op:"signup",alias:"Test Reader"},{issuer,proof:issuer});
             await db.query("UPDATE contributors SET github_login='fixture', github_id=9000000000+floor(random()*1000000000)::bigint WHERE identity_hash=$1",[hash(issuer)]);
-            const issue = () => network(db,{op:"reviewCode",scope:"task:sqrt-1"},auth);
-            console.log(JSON.stringify([await issue(),await issue()]));
+            const {curatedTasks} = await import("./server/public-steps.js");
+            const issue = scope => network(db,{op:"reviewCode",scope},auth);
+            const step = "step:" + curatedTasks("riemann")[4].pin;
+            console.log(JSON.stringify({[step]:await issue(step),"task:sqrt-1":await issue("task:sqrt-1") }));
             await db.end();
         """]))
         def issue(route):
             request = route.request.post_data_json
             if request["op"] != "reviewCode":
                 return route.continue_()
-            assert request["scope"] == "task:sqrt-1"
-            route.fulfill(json=grants.pop())
+            if request.get("checkOnly"): return route.fulfill(json=dict(login="fixture"))
+            route.fulfill(json=grants.pop(request["scope"]))
         page.route("**/api/network",issue)
         step.get_by_text("Copy public review prompt",exact=True).click()
         expect(step.locator(".stepActions .reviewAccess")).to_contain_text("Posting as @fixture")
@@ -62,4 +64,21 @@ with sync_playwright() as p:
         expect(review.locator(".gitIdentity")).to_contain_text("@fixture")
         expect(review).to_be_in_viewport()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.goto(site + "/research/riemann/#proof-step-5")
+        action = page.locator("#proof-step-5 .copyStep")
+        action.click()
+        expect(action).to_have_text("Copied")
+        text = page.evaluate("navigator.clipboard.readText()")
+        assert "reviewCode" not in text and "/publish/" in text
+        draft = json.loads(next(line for line in text.splitlines() if line.startswith('{"op":')))
+        draft["results"][0].update(method="Fixture",reasoning="Synthetic step five review",limits="UI test",model="Fixture")
+        page.goto(site + "/publish/")
+        page.fill("#reviewJSON", json.dumps(draft))
+        expect(page.locator("#reviewPreview")).to_contain_text("Step 5")
+        expect(page.locator(".reviewAccess")).to_contain_text("@fixture")
+        assert len(grants) == 1
+        page.get_by_role("button",name="Publish review").click()
+        page.get_by_text("View published review").click()
+        expect(page.locator(page.url.split("/")[-1])).to_contain_text("Synthetic step five review")
+        assert not grants
         page.close()

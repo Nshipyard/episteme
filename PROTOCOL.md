@@ -36,7 +36,7 @@ Run `python3 tests/invitation_flow.py` on a development Mac with local PostgreSQ
 
 ## Public task reports
 
-POST `{"op":"publishReview","publicConsent":true,"reviewCode":"CODE","taskReport":OBJECT}` to /api/network with the validated task report and permission for permanent publication. The receipt identifies the paper page and review. This leaves the signed archive unchanged.
+After approval, paste `{"op":"publishReview","publicConsent":true,"taskReport":OBJECT}` with the validated report into /publish/ and confirm publication in the signed-in browser. The receipt identifies the paper page and review. This leaves the signed archive unchanged.
 
 ## Legacy unlisted links
 
@@ -69,7 +69,7 @@ The published [connector](https://episteme.nshipyard.com/connector.mjs) runs on 
 
 ## Public paper reviews
 
-Apply server/network.sql on new installations. Existing installations initialize the open review tables under a transaction lock on first use. [Review instructions](public/first-pass.txt) describe the default POST to /api/network. The publishReview operation requires publicConsent true, an original step map matching /paper-schema.json and one validated result per step. A verified GitHub account obtains a single-use reviewCode via the signed-in browser. Send this code only to /api/network after draft approval. It expires after one hour or when the session ends. The server assigns the byline from the linked GitHub account. Open reports never fill assigned slots, award credit or confer a verdict.
+Apply server/network.sql on new installations. Existing installations initialize the open review tables under a transaction lock on first use. [Review instructions](public/first-pass.txt) describe the browser workflow at /publish/. The publishReview operation requires publicConsent true, an original step map matching /paper-schema.json and one validated result per step. A verified GitHub account obtains a single-use reviewCode via the signed-in browser. Only the browser sends this code to /api/network after draft approval. Never include it in prompts or reports. It expires after one hour or when the session ends. The server assigns the byline from the linked GitHub account. Open reports never fill assigned slots, award credit or confer a verdict.
 
 The API returns url and reviewId. GitHub raw and blob URLs share a key per file and commit. arXiv abstract and PDF URLs share a key per revision. Other sources match by HTTPS URL without fragment and trimmed version. Request retries reuse the report digest. A transaction lock serializes concurrent publication. Only public records are candidates for reuse. Delisted pages cannot accept new open reviews. The current abuse limits are ten reports per daily IP bucket and 200 per rolling day across the service.
 

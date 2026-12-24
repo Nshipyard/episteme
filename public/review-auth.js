@@ -1,6 +1,6 @@
-// Only the short-lived review code crosses into the chat. The account cookie
-// stays in this browser. A failed authentication check must never copy a draft.
+// Copying checks the byline. Only the publication form requests a code.
 export async function reviewCode(scope, button) {
+  const checkOnly = scope === null;
   const bar = button.closest(".copyBar");
   const existing = bar
     ? bar.nextElementSibling
@@ -17,7 +17,7 @@ export async function reviewCode(scope, button) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       redirect: "error",
-      body: JSON.stringify({ op: "reviewCode", scope }),
+      body: JSON.stringify({ op: "reviewCode", scope, checkOnly }),
     });
     if ([401, 403].includes(response.status)) {
       const link = document.createElement("a");
@@ -35,10 +35,13 @@ export async function reviewCode(scope, button) {
       return;
     }
     const result = await response.json();
-    if (!response.ok || !/^[a-f0-9]{64}$/.test(result.code) || !result.login)
+    if (
+      !response.ok ||
+      (!checkOnly && !/^[a-f0-9]{64}$/.test(result.code)) ||
+      !result.login
+    )
       throw Error("Review access unavailable");
-    notice.textContent =
-      "Posting as @" + result.login + " · One review within 1 hour";
+    notice.textContent = "Posting as @" + result.login;
     return result;
   } catch {
     notice.textContent = "Couldn’t check your account. Try again.";
@@ -46,24 +49,14 @@ export async function reviewCode(scope, button) {
 }
 
 export async function copyReview(text, button) {
-  const pin = text.match(/"stepPin":"([a-f0-9]{64})"/)?.[1];
-  const task = text.match(
-    /episteme\.nshipyard\.com\/tasks\/([a-z0-9-]+)\/agent\.txt/,
-  )?.[1];
-  const scope = pin ? "step:" + pin : task ? "task:" + task : "paper";
-  const grant = await reviewCode(scope, button);
+  const grant = await reviewCode(null, button);
   if (!grant) return false;
-  const prompt =
-    text +
-    "\nVerified by Episteme as @" +
-    grant.login +
-    ". After approval include this single-use field only at the top level of the POST to https://episteme.nshipyard.com/api/network. Never display it or include it in the report. " +
-    JSON.stringify({ reviewCode: grant.code });
+  const prompt = text + "\nVerified by Episteme as @" + grant.login + ".";
   try {
     await navigator.clipboard.writeText(prompt);
     return true;
   } catch {
-    window.prompt("Copy this one-use prompt into your own chat", prompt);
+    window.prompt("Copy this prompt into your own chat", prompt);
     return false;
   }
 }

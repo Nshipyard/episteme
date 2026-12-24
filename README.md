@@ -8,7 +8,7 @@ Review a public mathematical proof with your agent and invite outside checks.
 
 ## Start with a public source
 
-Sign in to [Episteme](https://episteme.nshipyard.com/account/#githubAccount) and verify GitHub once. Copy the prompt from the [review workspace](https://episteme.nshipyard.com/submit/) into your own chat with the paper link. Each prompt can publish one review under your verified GitHub account within an hour. Read the draft and reply **approve** to publish.
+Sign in to [Episteme](https://episteme.nshipyard.com/account/#githubAccount) and verify GitHub once. Copy the prompt from the [review workspace](https://episteme.nshipyard.com/submit/) into your own chat with the paper link. The [publication form](https://episteme.nshipyard.com/publish/) handles GitHub attribution inside the browser. Read the draft and reply **approve** to publish.
 
 The first report creates a public page. Subsequent reviews of that source and revision appear there with their own scope, evidence and limitations. Use **Copy prompt to add a review** on the paper page. The link has no expiry. Earlier self-reported names are labeled unverified.
 

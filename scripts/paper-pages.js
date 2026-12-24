@@ -20,6 +20,26 @@ const handoff = `<form id="startRequest" class="briefPreview stack">
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);
+  const targets = Object.fromEntries(claims.map(c => [c.id, {title:c.question, location:c.id}]));
+  for (const [group, paper] of Object.entries(briefs)) {
+    curatedSteps(group).forEach((step,i) => {
+      targets[stepPin(paper.version,step)] = {
+        group, title:paper.title, location:"Step " + (i+1) + " · " + step.location, question:step.question,
+      };
+    });
+  }
+  page("/publish/", "Publish a review", `<section class="narrow stack network">
+    <h1>Publish a review</h1>
+    <p>Paste the approved review from your chat. Check the draft and your GitHub byline before publishing.</p>
+    <form class="stack" id="publishForm">
+      <label>Review JSON<textarea id="reviewJSON" required rows="7" spellcheck="false" autocomplete="off" placeholder="Paste your review here"></textarea></label>
+      <div id="reviewPreview" class="stack" style="overflow-wrap:anywhere"></div>
+      <small>Reviews are public and permanent.</small>
+      <button disabled>Publish review</button>
+      <output role="status" id="publishStatus"></output>
+    </form>
+    </section><script type="application/json" id="reviewTargets">${JSON.stringify(targets).replaceAll("<", "\\u003c")}</script><script type="module" src="/publish.js"></script>`, undefined, false);
+
   json("/paper-schema.json", paperSchema);
   json("/source-schema.json", sourceSchema);
   page(

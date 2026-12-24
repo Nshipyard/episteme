@@ -59,7 +59,8 @@ with sync_playwright() as p:
    expect(page.locator('#agentLine')).to_have_text(line)
    page.click('#copyAgent')
    expect(page.locator('#copyAgent')).to_have_text('Copied')
-   assert page.evaluate('navigator.clipboard.readText()').startswith(line+'\nVerified by Episteme as @fixture')
+   assert page.evaluate('navigator.clipboard.readText()')==line+'\nVerified by Episteme as @fixture.'
+   assert '/publish/' in line and 'reviewCode' not in line
    assert page.request.get(url+path).text()==Path('dist'+path).read_text()
   go('/')
   checkcopy('/submit/')

@@ -7,9 +7,11 @@ export function reviewPrompt(subject, path = "/first-pass.txt") {
   return [
     `Review ${subject} using only this chat’s current model. Skip connectors and external model calls.`,
     path ? `Follow https://episteme.nshipyard.com${path}.` : "",
-    "Show my verified GitHub byline with the draft. If the one-use reviewCode is missing, ask me to sign in and copy the prompt on Episteme.",
-    'Show the full draft. End with this separate line: "**Reply Approve** to publish this draft permanently on Episteme and get the paper link. Describe edits to revise. To stop, reply Cancel."',
-    "Stop and wait for my answer. Accept approve case-insensitively only in my reply. Episteme supplies my verified GitHub byline. Never ask for a username or send reviewer. Return the receipt’s reviewUrl. After edits, ask again. On Cancel, stop.",
+    "Show my verified GitHub byline, finding, method, reasoning, evidence and limits. Prepare the matching JSON without credentials.",
+    'End with "**Reply Approve** to publish permanently on Episteme. Describe edits to revise or reply Cancel."',
+    "Stop and wait for my answer. Accept approve case-insensitively. After edits, ask again. On Cancel, stop.",
+    "After approval use the signed-in browser to open https://episteme.nshipyard.com/publish/ and paste the completed JSON into Review JSON. Check the displayed GitHub account matches my byline, click Publish review once, then return the View published review link. Episteme handles authentication inside the page.",
+    "If browser access is unavailable, the browser is signed out or the account differs, stop before submitting and immediately give me one copyable JSON block and https://episteme.nshipyard.com/publish/ with instructions to paste and click Publish review. Never request credentials, send a direct API request or claim publication without a receipt.",
   ].join(" ");
 }
 

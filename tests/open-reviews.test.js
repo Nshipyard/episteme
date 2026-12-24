@@ -106,6 +106,9 @@ test(
     await db.query(
       "UPDATE contributors SET github_login='reader', github_id=123 WHERE alias='Reader'",
     );
+    assert.deepEqual(await raw({ op: "reviewCode", checkOnly: true }, auth), {
+      login: "reader",
+    });
     const taskReport = JSON.parse(fs.readFileSync("dist/valid.json", "utf8"));
     const task = { op: "publishReview", publicConsent: true, taskReport };
     await assert.rejects(run({ ...task, publicConsent: false }), {

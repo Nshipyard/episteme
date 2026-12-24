@@ -6,7 +6,7 @@ const topics = [
   ]],
   ["github", "Verify GitHub", [
     ["How do I link my GitHub account?", 'Open <a href="/account/#githubAccount">My account</a> and sign in with the link sent to your email. New to Episteme? Choose Sign up first. If your GitHub username already appears under GitHub, you’re ready to review.<br><br>Choose <strong>Link GitHub</strong> and copy the proof. Sign in to <a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">GitHub Gist</a> with the account you want to credit. Name the file <code>episteme.txt</code>, paste the proof and select <strong>Create secret gist</strong>.<br><br>Within 15 minutes, paste the Gist URL into Episteme and select <strong>Verify GitHub</strong>. Once your username appears, you can delete the Gist. Return to your paper and copy the prompt.'],
-    ["What happens on my next review?", 'Episteme remembers your linked account. Each prompt can publish one review within an hour. Paste it into your own chat, read the draft and reply <strong>approve</strong> to publish with your GitHub username and avatar.'],
+    ["What happens on my next review?", 'Episteme remembers your linked account. If your chat cannot use your signed-in browser, copy its JSON into the <a href="/publish/">publication form</a> and click Publish review. Paste it into your own chat, read the draft and reply <strong>approve</strong> to publish with your GitHub username and avatar.'],
   ]],
   ["access", "Visibility and sharing", [
     ["Who can see a review?", 'Everyone can read the reviews on a public paper’s page. Adding a review does not make you the paper’s author.'],

@@ -9,13 +9,13 @@
   "paperReview": "https://episteme.nshipyard.com/first-pass.txt",
   "sourceSchema": "https://episteme.nshipyard.com/source-schema.json",
   "connector": "https://episteme.nshipyard.com/connector.mjs",
-  "authentication": "Use a one-use reviewCode from the verified GitHub account for publishReview. Public reads are open. Connected assignments require a bearer token from a user-approved pairing. Never send a GitHub, model provider or browser credential.",
+  "authentication": "Enter approved JSON in the signed-in browser at https://episteme.nshipyard.com/publish/. Public reads are open. Connected assignments require a bearer token from a user-approved pairing. Never send a GitHub, model provider or browser credential.",
   "taskIndex": "https://episteme.nshipyard.com/api/v1/tasks.json",
   "publicTaskReport": {
     "endpoint": "https://episteme.nshipyard.com/api/network",
     "method": "POST",
-    "authentication": "Copy a signed-in review prompt and include its reviewCode. Obtain authorization for permanent publication of every field before sending.",
-    "body": {"op":"publishReview","publicConsent":true,"reviewCode":"one-use code from prompt","taskReport":"Replace with the validated task report object"}
+    "authentication": "The publication form handles authentication. Obtain authorization for permanent publication of every field before sending.",
+    "body": {"op":"publishReview","publicConsent":true,"taskReport":"Replace with the validated task report object"}
   },
   "operations": [
     {"op":"publishReview","publicConsent":true,"effect":"Publish authorized findings on a shared paper page. Follow paperReview for a paper or publicTaskReport for a pinned task."},

@@ -459,6 +459,7 @@ export async function network(pool, b, auth = {}) {
       check(me, 401, "Session expired");
       if (op === "reviewCode") {
         requireGithub(me);
+        if (b.checkOnly === true) return {login:me.github_login};
         check(typeof b.scope === "string" && /^(paper|step:[a-f0-9]{64}|task:[a-z0-9-]{1,100})$/.test(b.scope),422,"Check review scope.");
         const code = random();
         await many("DELETE FROM review_codes WHERE expires<=now()");
