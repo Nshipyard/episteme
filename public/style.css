@@ -2492,3 +2492,18 @@ details[open] .runInspect:after {transform:rotate(225deg)}
   .brief .publicReviews .bar {flex-direction:row;align-items:center}
   .brief .publicReviews .bar button {font-size:13px;padding:9px 10px}
 }
+
+#reviewJSON[aria-invalid="true"] {
+  border-color: #a12525;
+}
+#reviewError:not(:empty) {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #a12525;
+  border-inline-start-width: 4px;
+  border-radius: 4px;
+  background: #fff0ee;
+  color: #821c1c;
+  font-weight: 650;
+}

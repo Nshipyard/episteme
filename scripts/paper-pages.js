@@ -32,7 +32,11 @@ export function paperPages({ page, a, esc, file, json }) {
     <h1>Publish a review</h1>
     <p>Paste the approved review from your chat. Check the draft and your GitHub byline before publishing.</p>
     <form class="stack" id="publishForm">
-      <label>Review JSON<textarea id="reviewJSON" required rows="7" spellcheck="false" autocomplete="off" placeholder="Paste your review here"></textarea></label>
+      <div>
+        <label for="reviewJSON">Review JSON</label>
+        <textarea id="reviewJSON" aria-describedby="reviewError" required rows="7" spellcheck="false" autocomplete="off" placeholder="Paste your review here"></textarea>
+        <output role="status" id="reviewError"></output>
+      </div>
       <div id="reviewPreview" class="stack" style="overflow-wrap:anywhere"></div>
       <small>Reviews are public and permanent.</small>
       <button disabled>Publish review</button>

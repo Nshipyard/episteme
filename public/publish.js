@@ -4,6 +4,7 @@ const form = document.querySelector("#publishForm");
 const button = form.querySelector("button");
 const input = document.querySelector("#reviewJSON");
 const preview = document.querySelector("#reviewPreview");
+const validationError = document.querySelector("#reviewError");
 const status = document.querySelector("#publishStatus");
 const targets = JSON.parse(
   document.querySelector("#reviewTargets").textContent,
@@ -18,10 +19,17 @@ function show(tag, text) {
   preview.append(element);
 }
 
+function showValidationError(message) {
+  input.setAttribute("aria-invalid", "true");
+  validationError.textContent = "Review JSON error. " + message;
+}
+
 function readDraft() {
   draft = null;
   button.disabled = true;
   preview.replaceChildren();
+  input.removeAttribute("aria-invalid");
+  validationError.replaceChildren();
   status.replaceChildren();
   const text = input.value.trim().replace(/^```(?:json)?\s*|\s*```$/gi, "");
   if (!text) return;
@@ -29,23 +37,25 @@ function readDraft() {
   try {
     data = JSON.parse(text);
   } catch {
-    status.textContent = "Paste the complete JSON block from your chat.";
+    showValidationError("Paste the complete JSON block from your chat.");
     return;
   }
-  if (
-    data?.op !== "publishReview" ||
-    data.reviewCode ||
-    data.reviewer ||
-    [data.stepPin, data.taskReport, data.body].filter(Boolean).length !== 1
-  ) {
-    status.textContent = "Use one review with no credentials or reviewer name.";
+  if (data?.op !== "publishReview") {
+    showValidationError('Paste the complete publish request with "op": "publishReview".');
+    return;
+  }
+  if (data.reviewCode || data.reviewer) {
+    showValidationError("Remove the review code or reviewer name.");
+    return;
+  }
+  if ([data.stepPin, data.taskReport, data.body].filter(Boolean).length !== 1) {
+    showValidationError("Include exactly one review target using stepPin, taskReport, or body.");
     return;
   }
   const task = data.taskReport;
   const target = targets[data.stepPin || task?.task];
   if (!data.body && (!target?.title || target.group !== data.group)) {
-    status.textContent =
-      "Unknown review target. Copy a fresh prompt from the paper.";
+    showValidationError("Unknown review target. Copy a fresh prompt from the paper.");
     return;
   }
   const results = task ? [task] : data.results;
@@ -54,7 +64,7 @@ function readDraft() {
     !results.length ||
     results.some((r) => !r?.outcome || !(task ? r.evidence : r.reasoning))
   ) {
-    status.textContent = "Include a finding and evidence for each step.";
+    showValidationError("Include a finding and evidence for each step.");
     return;
   }
   show("h2", target?.title || data.body.title);
