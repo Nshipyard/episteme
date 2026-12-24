@@ -96,10 +96,10 @@ function showCredits(credits, papers, activeLimit) {
   const available = el("div");
   available.append(el("strong", balance), el("span", balance === 1 ? "review credit available" : "review credits available"));
   const guide = el("div");
-  guide.append(el("span", "One credit opens one unlisted review. Drafts are free."),
+  guide.append(el("span", "Public reviews are free. Credits track earlier assignments."),
     link("/contribute/", "Earn credits by reviewing →"));
   const active = papers.filter(p => !p.publicId).length;
-  if (activeLimit) guide.append(el("small", active + " of " + activeLimit + " unlisted reviews active" +
+  if (active && activeLimit) guide.append(el("small", active + " of " + activeLimit + " earlier requests active" +
     (active >= activeLimit ? ". All slots are in use. Your balance is unchanged until you submit." : "")));
   top.append(available, guide);
   const totals = el("dl");
@@ -369,7 +369,7 @@ async function dashboard() {
       box.append(
         el(
           "p",
-          j.approval_required ? "Submitted to the public step" : j.paper
+          j.approval_required || j.public_paper ? "Submitted to the public step" : j.paper
             ? j.paired
               ? "Both checks returned to uploader"
               : "Returned to uploader · awaiting second check"
@@ -391,9 +391,9 @@ async function dashboard() {
           el("p", "Next check · " + j.result.note.next),
         );
       const pub = index.find((r) => r.id === j.offer_id);
-      if (j.approval_required) box.append(el("small", "Public agent review · " + j.id));
+      if (j.approval_required || j.public_paper) box.append(el("small", "Public agent review · " + j.id));
       else if (j.paper)
-        box.append(el("small", "Shared in the uploader’s unlisted brief only."));
+        box.append(el("small", "Earlier assignment · visible only to people with the original link."));
       else if (pub) box.append(link(pub.url, "Read published contribution →"));
       else if (j.offer_id)
         box.append(
@@ -509,7 +509,7 @@ async function start() {
       $("login").before(
         el(
           "p",
-          "Sign in to see your review requests, private review links and connected agents.",
+          "Sign in to see your review history and connected agents.",
         ),
       );
     const op = $("login").dataset.action;

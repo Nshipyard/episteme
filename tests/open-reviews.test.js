@@ -83,6 +83,20 @@ test(
       run({ op: "publicPapers" }),
       run({ op: "publicPapers" }),
     ]);
+    const taskReport = JSON.parse(fs.readFileSync("dist/valid.json", "utf8"));
+    const task = { op: "publishReview", publicConsent: true, taskReport };
+    await assert.rejects(run({ ...task, publicConsent: false }), {
+      status: 403,
+    });
+    await assert.rejects(
+      run({ ...task, taskReport: { ...taskReport, manifest: "invalid" } }),
+      { status: 422 },
+    );
+    const receipt = await run(task);
+    assert.equal((await run(task)).reviewId, receipt.reviewId);
+    const example = await run({ op: "curatedChecks", group: "example" });
+    assert.equal(example.openReviews.length, 1);
+    assert.deepEqual(example.openReviews[0].report.taskReport, taskReport);
     const auth = await run(
       { op: "signup", alias: "Reader" },
       { issuer: "Reader", proof: "Reader" },
@@ -172,3 +186,22 @@ test(
     await assert.rejects(run(submission), { status: 409 });
   },
 );
+
+test("the built site offers public review prompts on every task", () => {
+  const agent = JSON.parse(fs.readFileSync("dist/agent.json", "utf8"));
+  assert.equal(agent.publicTaskReport.body.op, "publishReview");
+  assert.equal(agent.publicTaskReport.body.publicConsent, true);
+  assert.equal(agent.publicTaskReport.endpoint, agent.endpoint);
+  const files = fs.readdirSync("dist", { recursive: true });
+  const tasks = files.filter((f) => /^tasks\/[^/]+\/agent\.txt$/.test(f));
+  assert.ok(tasks.length);
+  for (const task of tasks) {
+    const text = fs.readFileSync("dist/" + task, "utf8");
+    assert.match(text, /"op":"publishReview","publicConsent":true/);
+    assert.doesNotMatch(text, /api\/intake/);
+  }
+  for (const path of files.filter((f) => /\.(html|js)$/.test(f))) {
+    const text = fs.readFileSync("dist/" + path, "utf8");
+    assert.doesNotMatch(text, /\b(private review|review privately|submit unlisted report|share an unlisted review link)\b/i, path);
+  }
+});

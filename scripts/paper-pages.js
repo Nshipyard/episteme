@@ -36,7 +36,7 @@ export function paperPages({ page, a, esc, file, json }) {
  <button type="button" id="importLean" hidden>Import full Lean file from GitHub</button>
  <details><summary>Other ways to start</summary>
  <label>Import your agent’s JSON<textarea id="importPaper" rows="3"></textarea></label><button id="loadPaper" class="small outline">Import draft</button>
- <div class="row"><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></details></div>
+ <div class="row"><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Review one step →")}</div></details></div>
  <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview review →</button></div><section class="box stack"><h2>Confirm the source</h2>
  <label>Paper title<input name="title" required maxlength="240"></label><label>Authors listed on the paper<input name="authors" maxlength="2000" placeholder="Name | Affiliation | ORCID"></label>
  <small>Copy the byline from the paper. Leave it blank if unknown. Use publication order, separating authors with semicolons. Affiliation and ORCID are optional. For example, A. Chen | University | 0000-0002-1825-0097. Leave unknown fields blank.</small>

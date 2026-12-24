@@ -44,7 +44,7 @@ test("local AI reports cannot cross revisions or impersonate a curated task", as
   const a = await context(step),
     b = await context({ ...step, argument: "B" });
   const report = {
-    ...JSON.parse(a.instructions.split("\n\n").at(-1)),
+    ...a.blank,
     ...evidence,
   };
   const text = JSON.stringify(report);

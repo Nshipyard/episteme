@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         curated.append(dict(pin=step["agentPin"], checks=[check, dict(check, role="rederive")]))
         page.evaluate("window.dispatchEvent(new Event('focus'))")
         expect(start).to_have_count(0)
-        expect(page.get_by_text("Review privately", exact=True)).to_be_visible()
+        expect(page.get_by_text("Copy public review prompt", exact=True)).to_be_visible()
         curated.clear()
         expect(page.locator(".graphLink")).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")

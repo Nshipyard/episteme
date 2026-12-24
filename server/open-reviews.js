@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { hash, canonical } from "./archive.js";
+import { claims, bundle } from "../data/claims.js";
+import { validate } from "../public/protocol.js";
 import { briefs } from "../data/briefs.js";
 import { initialBoard } from "./coverage.js";
 import { validateCheck } from "./check.js";
@@ -70,6 +72,47 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
     "Authorize permanent public publication of this review.",
     403,
   );
+  if (b.taskReport !== undefined) {
+    const t = b.taskReport;
+    const claim = claims.find((c) => c.id === t?.task);
+    requireValue(
+      claim && !b.body && !b.results,
+      "Supply one known review task.",
+    );
+    const error = validate(bundle(claim), t);
+    requireValue(!error, error);
+    // Preserve the original pinned report. It is separate from the signed archive.
+    const report = {
+      taskReport: t,
+      claim: claim.question,
+      reviewer: t.executor === "unknown" ? null : t.executor,
+      steps: [
+        {
+          location: claim.id + " · v" + claim.version,
+          question: claim.question,
+          assumptions: t.scope,
+          argument: claim.statement,
+          importance: claim.context,
+        },
+      ],
+      results: [
+        {
+          model: t.kind === "human" ? "Human review" : t.model,
+          method: t.method,
+          reasoning: t.evidence,
+          limits: t.limitations,
+          outcome: t.outcome,
+          exposure: t.exposure,
+        },
+      ],
+    };
+    return storeReview(
+      { key: t.manifest, group: claim.group, report },
+      one,
+      many,
+      ip,
+    );
+  }
   const { body, results, reviewer } = b;
   verify(body);
   requireValue(
@@ -117,7 +160,21 @@ export async function publishReview(b, one, many, ip, verify, signed = null) {
     );
     report.results = board.local.flat().map((check) => check.result);
   }
-  const digest = hash(canonical([key, report]));
+  return storeReview(
+    { key, group, report, body, board, signed },
+    one,
+    many,
+    ip,
+  );
+}
+
+async function storeReview(
+  { key, group, report, body, board, signed },
+  one,
+  many,
+  ip,
+) {
+  const digest = hash(canonical([key, report.taskReport || report]));
   const bucket = hash(
     "public-review:" + ip + ":" + new Date().toISOString().slice(0, 10),
   );

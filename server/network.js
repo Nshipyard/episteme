@@ -71,6 +71,7 @@ export async function network(pool, b, auth = {}) {
       await ensureOpenReviews(one,many);
     async function run() {
       if (op === "curatedChecks") {
+        if (b.group === "example") return {steps:[],openReviews:await openReviews(many,null,"example")};
         const tasks = curatedTasks(b.group);
         check(tasks.length, 404, "Unknown paper");
         const rows = await many(
@@ -461,7 +462,7 @@ export async function network(pool, b, auth = {}) {
             me.id,
           ),
           jobs: await many(
-            "SELECT j.id,j.agent,j.runtime_tool,j.task,j.paper,j.approval_required,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
+            "SELECT j.id,j.agent,j.runtime_tool,j.task,j.paper,j.approval_required,EXISTS(SELECT 1 FROM papers WHERE id=j.paper AND published_at IS NOT NULL) AS public_paper,(SELECT body->>'title' FROM papers WHERE id=j.paper) paper_title,j.role,j.result,j.received,j.offer_id,CASE WHEN j.state='assigned' AND j.expires<=now() THEN 'expired' ELSE j.state END AS state,a.name, EXISTS(SELECT 1 FROM assignments peer WHERE peer.task=j.task AND peer.role<>j.role AND peer.state='submitted') AS paired, EXISTS(SELECT 1 FROM links l WHERE l.id=j.offer_id AND offered AND l.expires>now()) AS pending FROM assignments j JOIN agents a ON j.agent=a.id WHERE j.member=$1 ORDER BY j.started DESC",
             me.id,
           ),
         };

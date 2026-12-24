@@ -11,7 +11,7 @@ function filterHelp() {
     section.hidden = !section.querySelector("details:not([hidden])");
   }
   document.querySelector("#helpCount").textContent = !query.value.trim() ? "" :
-    count ? count + (count === 1 ? " answer" : " answers") : "No matches. Try “unlisted” or choose a topic above.";
+    count ? count + (count === 1 ? " answer" : " answers") : "No matches. Try “review” or choose a topic above.";
 }
 query.addEventListener("input", filterHelp);
 document.querySelector(".helpCenter nav").addEventListener("click", () => {

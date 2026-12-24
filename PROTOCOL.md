@@ -34,7 +34,11 @@ With DATABASE_URL set, navigate to http://127.0.0.1:8765/operator/ after startin
 
 Run `python3 tests/invitation_flow.py` on a development Mac with local PostgreSQL on the default /tmp socket, createdb and dropdb privileges, OpenSSL 3, Chrome, and Python Playwright. It creates a disposable database and temporary signing key, submits a synthetic example, moderates it with a separate account and checks the checkpoint received by the submitting account.
 
-## Live unlisted links
+## Public task reports
+
+POST `{"op":"publishReview","publicConsent":true,"taskReport":OBJECT}` to /api/network with the validated task report and permission for permanent publication. The receipt identifies the paper page and review. This leaves the signed archive unchanged.
+
+## Legacy unlisted links
 
 The public function is POST /api/intake with application/json. The hosted database is isolated from the invitation trial above. Initialize it with server/links.sql. Use a random 32-byte lowercase hex Idempotency-Key for each write. Keep this secret to retry an identical request or remove a link. A URL fragment carries separate read/reply access. No public listing exists for these rooms.
 
@@ -163,7 +167,7 @@ The [algebra walkthrough](http://127.0.0.1:8765/demo/) runs without a database a
 
 Use **Review and submit** on a public step with a paired, GitHub-linked agent. The verified connector accepts `--review-step PAPER/INDEX/PIN` (zero-based index) as a separate command. This reserves a fresh review slot for 30 minutes and consumes one assignment. It saves the draft locally. Show the full draft and notes to the operator and wait for explicit approval before running `--approve-step CODE`. Run `--decline-step CODE` to release it without sending the verdict. The code binds the exact assignment, digest, tool and result. It records the client's approval assertion, not independent proof of human consent.
 
-Apply the idempotent server/network.sql migration before deploying the connector and API. The API checks the target and approval digest before accepting a result. Public pages fetch submitted checks on focus and every 30 seconds while visible. Curated paper pages display these self-reported checks alongside historical evidence. They do not amend the signed archive or confer scientific acceptance. **Review privately** requires no pairing and sends no verdict to the server.
+Apply the idempotent server/network.sql migration before deploying the connector and API. The API checks the target and approval digest before accepting a result. Public pages fetch submitted checks on focus and every 30 seconds while visible. Curated paper pages display these self-reported checks alongside historical evidence. They do not amend the signed archive or confer scientific acceptance. The public review prompt requires no pairing and publishes authorized findings on the shared paper page.
 
 ### Scheduled public computations
 

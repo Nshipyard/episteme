@@ -23,99 +23,57 @@ function el(tag, text) {
   e.textContent = text;
   return e;
 }
-export function wireShare(kind, get, lookup = $) {
-  const button = lookup("sharePacket");
+export function wirePublication(get) {
+  const button = $("sharePacket"),
+    consent = $("linkConsent"),
+    output = $("linkResult");
   if (!button) return;
-  let retry,
-    revision = 0;
-  const invalidate = () => {
-    revision++;
-    retry = null;
-    lookup("linkConsent").checked = false;
-    if (lookup("offer")) lookup("offer").checked = false;
-    const out = lookup("linkResult"),
-      remove = out.querySelector("button.plain");
-    // A blur change can fire between pointerdown and click. Keep the target mounted.
-    for (const child of [...out.childNodes])
-      if (child !== remove) child.remove();
-    if (remove) {
-      remove.textContent = "Remove previous link";
-    }
-  };
-  for (const form of [lookup("author"), lookup("reply"), lookup("file")])
-    if (form) {
-      for (const action of ["input", "reset", "change"])
-        form.addEventListener(action, invalidate);
-    }
+  function invalidate() {
+    consent.checked = false;
+    output.replaceChildren();
+  }
+  for (const input of [$("reply"), $("file")]) {
+    for (const event of ["input", "reset", "change"])
+      input?.addEventListener(event, invalidate);
+  }
   button.onclick = async () => {
-    const payload = get();
-    const output = lookup("linkResult");
-    if (!payload || !lookup("linkConsent").checked) {
-      output.textContent = payload ? "Confirm link access first." : "Prepare the packet and confirm link access first.";
+    const taskReport = get();
+    if (!taskReport || !consent.checked) {
+      output.textContent = taskReport
+        ? "Confirm public access first."
+        : "Preview a valid report first.";
       return;
     }
-    const started = revision;
-    const data = {
-      op: "create",
-      payload,
-      kind,
-      consent: true,
-      offer: lookup("offer")?.checked || false,
-    };
-    if (retry?.body !== JSON.stringify(data))
-      retry = { key: nonce(), body: JSON.stringify(data) };
     button.disabled = true;
-    output.textContent = "Saving…";
+    output.textContent = "Publishing…";
     try {
-      const key = retry.key;
-      const r = await send(data, key);
-      if (started !== revision) {
-        await send({ op: "remove" }, key);
-        return;
-      }
-      const a = el("a", "Open review link ↗");
-      // The receipt names the canonical host, even for a local database.
-      a.href = "/review/" + new URL(r.url).hash;
-      const copy = el("button", "Copy link");
-      copy.className = "small outline";
-      copy.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(a.href);
-          copy.textContent = "Copied";
-        } catch {
-          output.append(el("code", a.href));
-        }
-      };
-      const remove = el("button", "Remove link");
-      remove.className = "plain";
-      remove.onclick = async () => {
-        if (confirm("Remove this unlisted link and its replies?"))
-          try {
-            await send({ op: "remove" }, key);
-            retry = null;
-            output.textContent = "Link removed.";
-          } catch {
-            output.textContent = "Unable to remove link.";
-          }
-      };
-      output.replaceChildren(
-        el(
-          "p",
-          r.status + " · expires " + new Date(r.expires).toLocaleDateString(),
-        ),
-        a,
-        copy,
-        remove,
-        el("small", "Keep this tab to remove the link early."),
-      );
-    } catch (e) {
-      output.textContent = e.message === "Invite service offline" ? "Sharing is offline on this server. You can still download the report." : e.message;
+      const response = await fetch("/api/network", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        redirect: "error",
+        credentials: "omit",
+        body: JSON.stringify({
+          op: "publishReview",
+          publicConsent: true,
+          taskReport,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.reviewId || !result.url)
+        throw Error(result.error || "No publication receipt returned.");
+      const link = el("a", "Read the published review →");
+      link.href = new URL(result.url).pathname + "#review-" + result.reviewId;
+      output.replaceChildren(link);
+      consent.checked = false;
+    } catch (error) {
+      output.textContent = error.message;
     } finally {
       button.disabled = false;
     }
   };
 }
-if ($("linkView")) {
+if ($("linkView") && !location.hash.slice(1)) location.replace("/submit/");
+else if ($("linkView")) {
   const token = location.hash.slice(1);
   const view = $("linkView");
   window.addEventListener("hashchange", () => location.reload());
@@ -133,7 +91,10 @@ if ($("linkView")) {
           "method",
           "evidence",
           "limitations",
-          "citation","priorArt","witness","artifact",
+          "citation",
+          "priorArt",
+          "witness",
+          "artifact",
           "kind",
           "model",
           "assistance",
@@ -146,7 +107,14 @@ if ($("linkView")) {
     if (report) {
       const a = el("a", "Read the original question →");
       a.href = "/tasks/" + encodeURIComponent(p.task) + "/";
-      view.append(findingNode(p.kind!=="agent" && finding([p.outcome])==="supported" ? "human" : finding([p.outcome])), a);
+      view.append(
+        findingNode(
+          p.kind !== "agent" && finding([p.outcome]) === "supported"
+            ? "human"
+            : finding([p.outcome]),
+        ),
+        a,
+      );
     }
     for (const key of entries) {
       if (p[key])

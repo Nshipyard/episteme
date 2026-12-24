@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         page.goto(base+"/account/")
         panel=page.locator("#creditHistory")
         expect(panel.locator(".creditOverview strong")).to_have_text(str(balance))
-        expect(panel).to_contain_text("1 of 5 unlisted reviews active")
+        expect(panel).to_contain_text("1 of 5 earlier requests active")
         expect(panel.locator("ol")).to_be_hidden()
         panel.locator("summary").click()
         expect(panel.locator("li>strong")).to_have_text(["+100","−1","−1","+3"] if balance==101 else ["−1","0","+1","+3"])

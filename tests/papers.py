@@ -108,9 +108,7 @@ with sync_playwright() as p:
   page.get_by_text('Share step',exact=True).click()
   shared=page.evaluate('navigator.clipboard.readText()')
   assert shared==url+'/research/#'+token+'/proof-step-1'
-  page.get_by_text('Review privately',exact=True).click()
-  prompt=page.evaluate('navigator.clipboard.readText()')
-  assert step['argument'] in prompt and token not in prompt and 'Add the domain' not in prompt
+  expect(page.locator('.stepPrompt')).to_have_count(0)
   page.goto(shared)
   expect(page.locator('#proof-step-1')).to_be_visible()
   for key in ['spectral','riemann']:
@@ -169,9 +167,9 @@ with sync_playwright() as p:
    expect(page.locator('.evidenceSummary .reasoning math').first).to_be_attached()
    page.evaluate('document.fonts.ready')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   selected.get_by_text('Review privately',exact=True).first.click()
+   selected.get_by_text('Copy public review prompt',exact=True).first.click()
    prompt=page.evaluate('navigator.clipboard.readText()')
-   assert 'Proof passage' in prompt and 'Cobalt' not in prompt and 'Jade' not in prompt
+   assert 'publish' in prompt.lower() and 'Cobalt' not in prompt and 'Jade' not in prompt
    page.locator('#proof-step-2').get_by_text('Share step',exact=True).click()
    shared=page.evaluate('navigator.clipboard.readText()')
    assert shared==base+'#proof-step-2'
@@ -233,10 +231,7 @@ with sync_playwright() as p:
   preview.route('**/api/network',lambda route: route.fulfill(json=dict(body=body,steps=[],coverage=[])) if route.request.post_data_json['op']=='readPaper' else route.fallback())
   preview.goto(url+'/research/#'+token)
   expect(preview.locator('.coveragePanel')).to_contain_text('Awaiting independent readers')
-  preview.get_by_role('button',name='Copy prompt for your agent').click()
-  prompt=preview.evaluate('navigator.clipboard.readText()')
-  assert prompt.endswith(url+'/research/#'+token) and body['claim'] in prompt and body['url'] in prompt
-  assert 'Do not execute code, submit a report' in prompt
+  expect(preview.locator('.agentPrompt')).to_have_count(0)
   assert preview.evaluate('document.documentElement.scrollWidth<=innerWidth')
   preview.close()
   page.check('#permission')

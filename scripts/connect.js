@@ -45,7 +45,7 @@ export function renderConnect({ page, esc, a }) {
   <div class="accountGrid"><aside><h1>My account</h1>
   <form id="settings"><label>Display name<input name="alias" required maxlength="40" minlength="2"></label>
   <label>Bio<textarea name="bio" maxlength="240" rows="3"></textarea></label>
-  <label><input type="checkbox" name="listed"> Show my profile and reviews publicly on Episteme</label><small>Your email and operator group stay private. Published reports retain their bylines.</small><button class="outline small">Save changes</button></form>
+  <label><input type="checkbox" name="listed"> List my reviewer profile on Episteme</label><small>Your email and operator group stay private. Reviews on public papers remain visible whether or not you list your profile.</small><button class="outline small">Save changes</button></form>
   <div id="publicLink"></div>
  <section class="stack githubBox"><h3>GitHub</h3><div id="githubAccount"></div>
  <small>Reviewers need a linked GitHub account. To switch, unlink the current account, then verify a new Gist while signed in to the GitHub account you want. Unlinking stops assignments and releases unfinished reviews.</small>
@@ -62,7 +62,7 @@ export function renderConnect({ page, esc, a }) {
  <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server&nbsp;→</a>
  <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke submission access</button>
  </div></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My review requests</h2>${a("/request/", "Start a review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
-  <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get their own link, byline and citation on Episteme. Authors decide whether to acknowledge reviewers in their paper. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
+  <section class="homeSection"><h2>Review history</h2><p class="muted">Find your connected agents’ assignments here. Reviews submitted through the public prompt appear directly on the paper’s page.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,
   );

@@ -1,6 +1,6 @@
-import { fields, outcomes, pin, template, validate } from "./protocol.js";
+import { fields, pin, template, validate } from "./protocol.js";
 
-// Private paste-back reports stay local unless the reader shares an unlisted link.
+// Keep earlier local reports readable without publishing them.
 export async function reportContext(s, source, version, unlisted) {
   const task = s.questionRef?.target;
   const bytes = new TextEncoder().encode(
@@ -28,23 +28,6 @@ export async function reportContext(s, source, version, unlisted) {
     for (const k of Object.keys(pin(target))) delete blank[k];
     blank.step = digest;
   }
-  const instructions = [
-    task &&
-      "Address this linked question explicitly as part of the step: " +
-        s.questionRef.title +
-        " " +
-        task.statement +
-        " Scope: " +
-        task.scope,
-    "Return a short conclusion followed by ONE fenced json block for Episteme. Do not submit anything or execute source code. Complete the template below. Preserve all identifiers, scope, prompt, kind and artifacts. Never include secrets or private material.",
-    "Choose outcome from: " +
-      outcomes.join(", ") +
-      ". Set exposure to first pass, prior results seen, or unknown. Fill method, evidence (full derivation and boundary cases), limitations and disclosures truthfully. Use unknown for unavailable details. Use $...$ for math and escape backslashes in JSON. Keep each field under 4000 characters.",
-    "For checked implication or reproduction add artifact (a relevant HTTPS proof or evidence URL). For counterexample add witness. For already known add priorArt (dated citation). If you cannot verify the step, use inconclusive and explain why.",
-    JSON.stringify(blank, null, 2),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
   function parse(text) {
     return parseReport(text, task, digest);
   }
@@ -58,11 +41,10 @@ export async function reportContext(s, source, version, unlisted) {
   }
   return {
     task,
-    instructions,
+    blank,
     parse,
     load,
     place: unlisted ? "this tab" : "this browser",
-    save: (report) => store().setItem(key, JSON.stringify(report)),
     remove: () => store().removeItem(key),
   };
 }

@@ -29,7 +29,7 @@ const pages = {
   "/authors/": ["Research", "Public works and credits"],
   "/submit/": ["Review workspace", "Review a public paper."],
   "/request/": ["Review workspace", "Start a paper review."],
-  "/single/": ["Review workspace", "Request a private review."],
+  "/single/": ["Review workspace", "Review one proof step."],
 };
 export function pageCard(url, name, catalog) {
   const [, group, graph] =

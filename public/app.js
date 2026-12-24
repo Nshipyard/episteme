@@ -1,7 +1,7 @@
 import { cueNode } from "./review-cues.js";
 import {datedCitation,validPriorArt} from "./protocol.js";
 import { bibliography,authorPath } from "./bibliography.js";
-import { wireShare } from "./links.js";
+import { wirePublication } from "./links.js";
 import { validate, template } from "./protocol.js";
 const $ = (id) => document.getElementById(id);
 const inform = (msg) => {
@@ -115,7 +115,7 @@ if (author) {
     }
     if (!v || v.version !== 1 || v.status !== "No review yet")
       throw Error(
-        "Use the private author packet from this prompt. Reviewer reports belong on the task page.",
+        "Use a proof step packet. Reviewer reports belong on the task page.",
       );
     const keys = Object.keys(values());
     for (const k of keys)
@@ -167,11 +167,6 @@ if (author) {
       $("parseIssue").textContent = err.message;
     }
   };
-  wireShare("packet", () => ({
-    version: 1,
-    ...values(),
-    status: "No review yet",
-  }));
   function render() {
     const v = values();
     $("packet").hidden = false;
@@ -189,7 +184,7 @@ if (author) {
     ].filter((k) => !v[k].trim());
     $("missing").textContent = missing.length
       ? "Still needed — " + missing.join(", ")
-      : "Ready for a private first read.";
+      : "Ready to export.";
   }
   author.addEventListener("input", () => {
     if (!$("packet").hidden) render();
@@ -199,7 +194,7 @@ if (author) {
     $("packet").focus();
   };
   $("export").onclick = () =>
-    download("episteme-private", {
+    download("episteme-draft", {
       version: 1,
       ...values(),
       status: "No review yet",
@@ -371,7 +366,7 @@ if ($("notes")) store($("notes"), location.pathname + ":notes");
 if ($("task")) {
   const b = JSON.parse($("task").textContent);
   let current;
-  wireShare("report", () => current);
+  wirePublication(() => current);
   const form = $("reply");
   if (form) {
     store(form, b.id + ":reply");
@@ -456,7 +451,7 @@ if ($("task")) {
       if (r.kind === "human" && !r.method) r.method = "Method not specified";
       const issue = validate(b, r);
       $("feedback").textContent =
-        issue || "Ready to save. This report stays on your device.";
+        issue || "Ready to publish. Check all fields before confirming.";
       if (!issue) {
         current = r;
         $("saveReport").hidden = false;
@@ -475,6 +470,7 @@ if ($("task")) {
         if (!file || file.size > 65536)
           throw Error("Select a JSON file up to 64 KiB.");
         const r = JSON.parse(await file.text());
+        if ($("file").files[0] !== file) return;
         const issue = validate(b, r);
         if (issue) throw Error(issue);
         current = r;

@@ -51,7 +51,7 @@ with sync_playwright() as p:
   page.context.grant_permissions(['clipboard-read','clipboard-write'])
   def checkcopy(route):
    path='/first-pass.txt' if route=='/submit/' else route+'agent.txt'
-   line='Read https://episteme.nshipyard.com'+path
+   line='Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com'+path+' and return the public link.'
    if route=='/submit/':
     line='Review this public paper using https://episteme.nshipyard.com/first-pass.txt. Publish your original findings permanently on its Episteme page and send me the link.'
    expect(page.locator('#agentLine')).to_have_text(line)
@@ -134,15 +134,15 @@ with sync_playwright() as p:
   expect(page.locator('.readerTrail')).to_be_in_viewport()
   expect(page.locator('#proof-step-3 h2')).to_be_focused()
   def checktask(route):
-   bar=page.locator('.stepReport').filter(has_text=route)
+   bar=page.locator('.stepPrompt').filter(has_text=route)
    if not bar.is_visible():
     target=bar.evaluate("el=>el.closest('article').id")
     page.locator(f'.stepLink[aria-controls="{target}"]').click()
-   expect(bar.locator('code')).to_be_hidden()
+   expect(bar.locator('pre')).to_be_hidden()
    bar.locator('summary').click()
-   bar.get_by_role('button',name='Copy report instructions').click()
+   bar.get_by_role('button',name='Copy public review prompt').click()
    expect(bar.locator('button')).to_have_text('Copied')
-   assert page.evaluate('navigator.clipboard.readText()')=='Read https://episteme.nshipyard.com'+route+'agent.txt'
+   assert page.evaluate('navigator.clipboard.readText()')=='Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com'+route+'agent.txt and return the public link.'
   checktask('/tasks/gain-1/')
   page.locator('#proof-step-3').get_by_text('Write a review →',exact=True).click()
   expect(page.locator('#reply')).to_be_visible()
@@ -163,21 +163,9 @@ with sync_playwright() as p:
   page.click('#preview')
   with page.expect_download() as d:page.click('#export')
   assert json.load(open(d.value.path()))['status']=='No review yet'
-  operations=[]
-  def intake(route):
-   operations.append(route.request.post_data_json['op'])
-   route.fulfill(json={'status':'Unlisted','expires':'2026-12-25','url':url+'/review/#test'})
-  page.route('**/api/intake',intake)
-  page.check('#linkConsent')
-  page.click('#sharePacket')
-  expect(page.locator('#linkResult a')).to_be_visible()
-  page.fill('#question','Edited question')
-  assert not page.is_checked('#linkConsent') and not page.locator('#linkResult a').count()
-  page.once('dialog',lambda dialog:dialog.accept())
-  page.click('#linkResult button.plain')
-  expect(page.locator('#linkResult')).to_contain_text('Link removed')
-  assert operations==['create','remove']
-  page.unroute('**/api/intake')
+  expect(page.locator('#sharePacket')).to_have_count(0)
+  page.locator('.copyAgent').first.click()
+  assert 'publish the findings permanently' in page.evaluate('navigator.clipboard.readText()')
   page.click('#author button[type=reset]')
   page.get_by_text('Agent can’t submit?',exact=False).click()
   page.set_input_files('#loadDraft',d.value.path())
@@ -186,7 +174,7 @@ with sync_playwright() as p:
   page.click('#paster summary')
   page.fill('#raw','{}')
   page.click('#importText')
-  expect(page.locator('#parseIssue')).to_contain_text('private author')
+  expect(page.locator('#parseIssue')).to_contain_text('proof step packet')
   page.fill('#raw',d.value.path().read_text())
   page.click('#importText')
   expect(page.locator('#previewTitle')).to_have_text('Does this step require x ≥ 0?')
@@ -256,7 +244,7 @@ with sync_playwright() as p:
   go('/claims/sqrt/v/1/spans/step/')
   page.locator('.questionPrompt button').click()
   expect(page.locator('.questionPrompt button')).to_have_text('Copied')
-  assert page.evaluate('navigator.clipboard.readText()')=='Read https://episteme.nshipyard.com/tasks/sqrt-1/agent.txt'
+  assert page.evaluate('navigator.clipboard.readText()')=='Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com/tasks/sqrt-1/agent.txt and return the public link.'
   page.locator('.claimActions a[href="#response"]').click()
   expect(page.locator('#reply')).to_be_visible()
   go('/search/?status=counterexample')
