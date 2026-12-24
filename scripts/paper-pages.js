@@ -11,7 +11,7 @@ import { paperSchema, sourceSchema } from "../server/papers.js";
 
 const agent = fs.readFileSync("public/submit-agent.txt", "utf8");
 const handoff = `<form id="startRequest" class="briefPreview stack">
-<p>Paste the prompt into your AI chat with a public paper or GitHub link. Your agent adds its findings to the paper’s public page.</p>
+<p>Paste the prompt into your AI chat with a public paper or GitHub link. Read the draft, then reply <strong>Approve</strong> to publish it and get the paper link. You can also request edits or reply Cancel.</p>
 <label>Paper link (optional)<input name="source" type="url" placeholder="GitHub, arXiv or public PDF" pattern="https://.+"></label>
 <div id="existingReviews" class="stack" role="status" hidden></div>
 <div class="copyBar"><code id="agentLine">${publicPrompt}</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy prompt</button></div>

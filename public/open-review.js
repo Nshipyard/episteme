@@ -1,15 +1,18 @@
-export const chatInstruction = "Review it yourself using this chat’s current model. Do not run a connector, launch another model, or use external model APIs.";
+export const approvalHint = "Paste in chat. Reply Approve to publish the draft.";
 
-export const publicPrompt = chatInstruction +
-  " " +
-  "Review this public paper using https://episteme.nshipyard.com/first-pass.txt. Publish your original findings permanently on its Episteme page and send me the link.";
+export function reviewPrompt(subject, path = "/first-pass.txt") {
+  return [
+    `Review ${subject} using only this chat’s current model. Skip connectors and external model calls.`,
+    `Follow https://episteme.nshipyard.com${path}.`,
+    'Show the full draft. End with this separate line: "**Reply Approve** to publish this draft permanently on Episteme and get the paper link. To make changes, describe them. To stop, reply Cancel."',
+    "Stop and wait for my answer. Only my next message saying Approve authorizes posting. After edits, ask again. On Cancel, stop.",
+  ].join(" ");
+}
+
+export const publicPrompt = reviewPrompt("this public paper");
 
 export function taskPrompt(id) {
-  return (
-    chatInstruction + " Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com/tasks/" +
-    id +
-    "/agent.txt and return the public link."
-  );
+  return reviewPrompt("this step", `/tasks/${id}/agent.txt`);
 }
 
 const outcomes = {
@@ -41,7 +44,7 @@ export function publicReviewList(p, el, copyButton) {
   panel.append(bar);
   if (!entries.length)
     panel.append(
-      el("p", "Paste the prompt into your AI chat to add the first review."),
+      el("p", "Paste the prompt into your AI chat. Reply Approve to publish the first review."),
     );
   for (const { id, created, report } of entries) {
     const item = el("article", undefined, "assessment");

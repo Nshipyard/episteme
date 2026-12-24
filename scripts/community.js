@@ -14,7 +14,7 @@ export const graphLink = (c) =>
   `<a href="/research/${c.group}/graph/#${c.id}" class="graphLink">${graphIcon} View graph</a>`;
 export const reviewPath = (r) => "/reviews/" + r.id + "/";
 export const connect = () =>
-  `If the user authorized permanent public posting, send the validated report to https://episteme.nshipyard.com/api/network as application/json with no credentials or redirects. POST {"op":"publishReview","publicConsent":true,"taskReport":OBJECT} with the exact completed report in place of OBJECT. Every field will be public. Do not include confidential material. Return the public url and reviewId only on success. Publication is not verification. Without authorization, return the completed report for inspection and stop.`;
+  `Show the draft and ask the user to reply Approve to publish permanently and get the paper link, request edits, or reply Cancel. Wait for a new reply. After edits ask again. Only after approval of this exact draft, send the validated report to https://episteme.nshipyard.com/api/network as application/json with no credentials or redirects. POST {"op":"publishReview","publicConsent":true,"taskReport":OBJECT} with the exact completed report in place of OBJECT. Every field will be public. Do not include confidential material. Return the public url and reviewId only on success. Publication is not verification. Without authorization, return the completed report for inspection and stop.`;
 export function community({ events, esc, a, page, copyField }) {
   const reviews = events.filter((e) => e.type === "report");
   const reports = (c) => reviews.filter((e) => e.report.task === c.id);
