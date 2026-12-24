@@ -4,6 +4,7 @@ import { hash, canonical } from "./archive.js";
 import { claims, bundle } from "../data/claims.js";
 import { validate } from "../public/protocol.js";
 import { curatedTasks } from "./public-steps.js";
+import { retrospectiveClaims } from "../data/review-owners.js";
 import { briefs } from "../data/briefs.js";
 import { initialBoard } from "./coverage.js";
 import { validateCheck } from "./check.js";
@@ -60,12 +61,27 @@ const curated = new Map(
 );
 
 export async function openReviews(many, paper, group = null) {
-  return many(
+  const entries = await many(
     `SELECT id,created,report FROM open_reviews
     WHERE paper=$1 OR curated=$2 ORDER BY created DESC,id`,
     paper,
     group,
   );
+  const claimed = entries.filter(({id,report}) =>
+    retrospectiveClaims.has(id) && !report.github && !report.reviewer);
+  if (claimed.length) {
+    const profiles = await many(
+      `SELECT id AS profile_id,github_id::text,github_login FROM contributors
+       WHERE listed AND github_login IS NOT NULL AND id = ANY($1::uuid[])`,
+      claimed.map(entry => retrospectiveClaims.get(entry.id).member),
+    );
+    for (const entry of claimed) {
+      const claim = retrospectiveClaims.get(entry.id);
+      entry.claimedBy = profiles.find(profile =>
+        profile.profile_id === claim.member && profile.github_id === claim.github);
+    }
+  }
+  return entries;
 }
 
 // Called within the network transaction. Serialize first publication and

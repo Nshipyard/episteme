@@ -69,7 +69,7 @@ export function publicReviewList(p, el, copyButton) {
   panel.append(list);
   function display(start) {
     list.replaceChildren();
-    for (const { id, created, report } of entries.slice(
+    for (const { id, created, report, claimedBy } of entries.slice(
       start,
       start + pageSize,
     )) {
@@ -86,7 +86,12 @@ export function publicReviewList(p, el, copyButton) {
       date.dateTime = created;
       const by = el("div", undefined, "reviewBy");
       const models = [...new Set(report.results.map((r) => r.model))];
-      by.append(reviewerByline(report), el("span", models.join(", ")), date);
+      if (claimedBy) {
+        by.append(githubAvatar(claimedBy), el("small", "Claimed after publication"));
+      } else {
+        by.append(reviewerByline(report));
+      }
+      by.append(el("span", models.join(", ")), date);
       const permalink = el("a", "Review link");
       permalink.href = "#" + item.id;
       by.append(permalink);

@@ -13,3 +13,10 @@ const owners = new Map([
   ["c56660632aa9b0df608fd63d2a5fcf8d2fbfb5bd6660ee899b84d73d396b84d5", "ee76d7a9-1767-4118-b3c0-8d287e3c11c2"],
 ]);
 export const reviewOwner = (r) => r.member || owners.get(r.id);
+
+// Retrospective claims on anonymous reports. Pin both account IDs so a
+// subsequent GitHub account change cannot transfer the byline.
+export const retrospectiveClaims = new Map([
+  ["a7b59de1-62f6-4de8-b6f7-92c5cc7eadf4", {member:"ee76d7a9-1767-4118-b3c0-8d287e3c11c2", github:"812376"}],
+  ["0ca3696c-54b0-4111-ac44-484f3f1fbd6b", {member:"ee76d7a9-1767-4118-b3c0-8d287e3c11c2", github:"812376"}],
+]);
