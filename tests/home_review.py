@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         pick.locator("summary").click()
         expect(pick.locator("pre")).to_be_visible()
         assert prompt == pick.locator("pre").text_content()
-        assert "--review-step riemann/2/" in prompt and "wait for my answer" in prompt
+        assert "current model" in prompt and "connector.mjs" not in prompt and "wait for my answer" in prompt
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         papers = page.locator("#homePicks").evaluate("e=>JSON.parse(e.textContent)")
         pick.get_by_text("Read step 3 →").click()
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             updates[paper["group"]] = [dict(pin=s["agentPin"], checks=[], inProgress=2) for s in paper["steps"]]
         updates["spectral"][2]["inProgress"] = 0
         page.reload()
-        expect(pick.locator("pre")).to_contain_text("--review-step spectral/2/")
+        expect(pick.locator("pre")).to_contain_text(papers[1]["steps"][2]["agentPin"])
         updates["spectral"][2]["inProgress"] = 2
         page.reload()
         expect(pick.locator("a")).to_have_attribute("href", "/search/")

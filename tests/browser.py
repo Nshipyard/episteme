@@ -51,9 +51,9 @@ with sync_playwright() as p:
   page.context.grant_permissions(['clipboard-read','clipboard-write'])
   def checkcopy(route):
    path='/first-pass.txt' if route=='/submit/' else route+'agent.txt'
-   line='Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com'+path+' and return the public link.'
+   line='Review it yourself using this chat’s current model. Do not run a connector, launch another model, or use external model APIs. Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com'+path+' and return the public link.'
    if route=='/submit/':
-    line='Review this public paper using https://episteme.nshipyard.com/first-pass.txt. Publish your original findings permanently on its Episteme page and send me the link.'
+    line='Review it yourself using this chat’s current model. Do not run a connector, launch another model, or use external model APIs. Review this public paper using https://episteme.nshipyard.com/first-pass.txt. Publish your original findings permanently on its Episteme page and send me the link.'
    expect(page.locator('#agentLine')).to_have_text(line)
    page.click('#copyAgent')
    expect(page.locator('#copyAgent')).to_have_text('Copied')
@@ -142,7 +142,7 @@ with sync_playwright() as p:
    bar.locator('summary').click()
    bar.get_by_role('button',name='Copy public review prompt').click()
    expect(bar.locator('button')).to_have_text('Copied')
-   assert page.evaluate('navigator.clipboard.readText()')=='Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com'+route+'agent.txt and return the public link.'
+   assert page.evaluate('navigator.clipboard.readText()')=='Review it yourself using this chat’s current model. Do not run a connector, launch another model, or use external model APIs. Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com'+route+'agent.txt and return the public link.'
   checktask('/tasks/gain-1/')
   page.locator('#proof-step-3').get_by_text('Write a review →',exact=True).click()
   expect(page.locator('#reply')).to_be_visible()
@@ -244,7 +244,7 @@ with sync_playwright() as p:
   go('/claims/sqrt/v/1/spans/step/')
   page.locator('.questionPrompt button').click()
   expect(page.locator('.questionPrompt button')).to_have_text('Copied')
-  assert page.evaluate('navigator.clipboard.readText()')=='Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com/tasks/sqrt-1/agent.txt and return the public link.'
+  assert page.evaluate('navigator.clipboard.readText()')=='Review it yourself using this chat’s current model. Do not run a connector, launch another model, or use external model APIs. Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com/tasks/sqrt-1/agent.txt and return the public link.'
   page.locator('.claimActions a[href="#response"]').click()
   expect(page.locator('#reply')).to_be_visible()
   go('/search/?status=counterexample')

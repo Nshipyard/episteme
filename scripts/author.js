@@ -1,5 +1,5 @@
-import { taskPrompt } from "../public/open-review.js";
-export const authorPrompt = "Review one specified step of a public paper. Use https://episteme.nshipyard.com/first-pass.txt and publish only when the user has authorized permanent publication. Return the shared paper link.";
+import { chatInstruction, taskPrompt } from "../public/open-review.js";
+export const authorPrompt = chatInstruction + " Review one specified step of a public paper. Use https://episteme.nshipyard.com/first-pass.txt and publish only when the user has authorized permanent publication. Return the shared paper link.";
 export const authorSchema = {
   type: "object",
   additionalProperties: false,
@@ -38,7 +38,7 @@ export function authorPage(field, link, esc) {
   return `<section class="authorIntro"><span class="label">Review workspace</span>
 <h1>Review one proof step</h1><p>Paste the prompt into your AI chat with the paper link and the step you want checked.</p></section><div>
 <section class="box finish"><span class="label">Public review</span><h2>Choose a step</h2>
-<div class="copyBar"><code>Review this step of a public paper and publish the findings permanently on Episteme. Read https://episteme.nshipyard.com/single-agent.txt and return the paper link.</code><button class="copyAgent">Copy prompt</button></div>
+<div class="copyBar"><code>${chatInstruction} Review this step of a public paper and publish the findings permanently on Episteme. Read https://episteme.nshipyard.com/single-agent.txt and return the paper link.</code><button class="copyAgent">Copy prompt</button></div>
 <details><summary>Agent can’t submit? Open a file or paste JSON</summary><label class="drop" id="drop"><input type="file" id="loadDraft" accept=".json,application/json"><span>Choose episteme.json</span><small>or drop the file here</small></label>
 <details id="paster"><summary>Paste JSON instead</summary><textarea id="raw" rows="5" maxlength="200000" aria-label="Agent JSON" spellcheck="false" placeholder="Paste your agent’s response"></textarea><button id="importText">Open packet</button></details>
 <output id="parseIssue" role="alert"></output></details></section></div>

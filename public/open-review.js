@@ -1,9 +1,12 @@
-export const publicPrompt =
+export const chatInstruction = "Review it yourself using this chat’s current model. Do not run a connector, launch another model, or use external model APIs.";
+
+export const publicPrompt = chatInstruction +
+  " " +
   "Review this public paper using https://episteme.nshipyard.com/first-pass.txt. Publish your original findings permanently on its Episteme page and send me the link.";
 
 export function taskPrompt(id) {
   return (
-    "Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com/tasks/" +
+    chatInstruction + " Review this step and publish the report permanently on Episteme. Follow https://episteme.nshipyard.com/tasks/" +
     id +
     "/agent.txt and return the public link."
   );

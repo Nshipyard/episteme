@@ -61,7 +61,7 @@ with sync_playwright() as pw:
         copy.click()
         prompt = page.evaluate("navigator.clipboard.readText()")
         assert prompt == start.locator("pre").text_content() == page.locator(".stepPrompt pre").first.text_content()
-        assert "--review-step bsd/0/" + step["agentPin"] in prompt and "wait for my answer" in prompt
+        assert "current model" in prompt and "connector.mjs" not in prompt and "wait for my answer" in prompt
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         start.locator("summary").click()
         start.get_by_role("link", name="Read the proof step").click()

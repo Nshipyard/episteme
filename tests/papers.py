@@ -125,7 +125,7 @@ with sync_playwright() as p:
    copy.click()
    prompt=page.evaluate('navigator.clipboard.readText()')
    assert prompt==page.locator('#proof-step-3 .stepPrompt pre').first.text_content()
-   assert '--review-step '+key+'/2/' in prompt and 'Why this step' not in prompt
+   assert 'current model' in prompt and 'Why this step' not in prompt
    start.get_by_text('Read step 3 →').click()
    expect(page.locator('#proof-step-3 h2')).to_be_focused()
    start.get_by_text(f'View all {n} steps').click()
@@ -190,8 +190,8 @@ with sync_playwright() as p:
   run.click()
   public_prompt=page.evaluate('navigator.clipboard.readText()')
   pins=page.evaluate("JSON.parse(document.querySelector('#briefData').textContent).steps.map(s=>s.agentPin)")
-  assert '--review-step spectral/2/'+pins[2] in public_prompt
-  assert '--approve-step' in public_prompt and 'wait for my answer' in public_prompt
+  assert pins[2] in public_prompt
+  assert 'connector.mjs' not in public_prompt and 'wait for my answer' in public_prompt
   assert 'without posting' not in public_prompt
   curated[:]=[dict(pin=pin,checks=[]) for pin in pins]
   status=page.locator('[aria-controls="proof-step-3"] .stepStatus')
@@ -212,7 +212,7 @@ with sync_playwright() as p:
   page.evaluate("window.dispatchEvent(new Event('focus'))")
   expect(start.locator('.cueLine')).to_contain_text('Step 4 of 4')
   expect(action).to_have_count(0)
-  expect(start.locator('pre')).to_contain_text('--review-step spectral/3/'+pins[3])
+  expect(start.locator('pre')).to_contain_text(pins[3])
   expect(page.locator('.indexHeading a')).to_have_attribute('href','#proof-step-4')
   expect(chosen).to_be_visible()
   for item in curated: item['inProgress']=2-len(item['checks'])
