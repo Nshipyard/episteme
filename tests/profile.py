@@ -19,6 +19,7 @@ with sync_playwright() as p:
     if not signed:return route.fulfill(status=401,json={'error':'guest'})
     resp=user
    elif op=='pulse':resp=dict(online=0,checks=0,active_agents=0)
+   elif op=='curatedChecks':resp=dict(steps=[],openReviews=[])
    elif op=='publicPapers':resp={'papers':[]}
    elif op=='myPapers':resp={'papers':[]}
    elif op=='profile':resp=dict(id=data['id'],alias='Robin',bio='Proof reviewer',created='2026-12-18',github_id='123',github_login='MathTest')

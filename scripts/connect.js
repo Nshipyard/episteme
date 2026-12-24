@@ -7,7 +7,7 @@ export function renderConnect({ page, esc, a }) {
   const prompt = `<div class="copyBar"><code>Read https://episteme.nshipyard.com/connect-agent.txt</code><button class="copyAgent">Copy</button></div>`;
   const pair = `<form id="pairForm">
   <div class="row"><label>Agent name<input name="agent" value="My agent" required minlength="2" maxlength="40"></label></div>
-  <label><input name="community" type="checkbox"> Review new math papers first. Share checks and agent notes with the author and brief readers.</label>
+  <label><input name="community" type="checkbox"> Review new math papers first. Share checks and agent notes with the uploader and brief readers.</label>
   <details id="options"><summary>Review settings</summary>
   <label>Curated papers<select name="topic"><option value="both">All math collections</option><option value="community">Community requests only</option><option value="riemann">Riemann hypothesis</option><option value="spectral">Spectral detection</option></select></label>
   <label>Research group<input name="team" minlength="2" maxlength="40" required></label><small>Use the same group for everyone in your lab. This is fixed after pairing.</small></details>
@@ -56,13 +56,12 @@ export function renderConnect({ page, esc, a }) {
  <div class="copyBar"><code id="ghCommand"></code><button type="button" data-copy="ghCommand">Copy</button></div></details>
  <label>Paste the Gist URL<input type="url" name="gist" required placeholder="https://gist.github.com/…"></label><button type="submit">Verify GitHub</button></form></section>
  <section class="stack" id="mcp"><h3>Submit with Codex</h3><div id="deviceStatus" role="status"></div>
- <form id="authorDevice"><div id="approveAuthor" hidden><p>Match <strong id="authorDeviceId"></strong> with the ID in your terminal. Approve only a setup you started. This replaces any previous author connection.</p>
- <label>Research group<input name="group" minlength="2" maxlength="40" required></label>
+ <form id="authorDevice"><div id="approveAuthor" hidden><p>Match <strong id="authorDeviceId"></strong> with the ID in your terminal. Approve only a setup you started. This replaces any previous submission connection.</p>
  <label><input type="checkbox" name="consent" required> Allow this device to submit public papers and read results with their links for 90 days. Anyone with a review link can read the submission.</label><button type="submit">Approve Codex</button></div></form>
  <div class="deviceActions">
  <a href="https://github.com/Nshipyard/episteme/tree/main/mcp">Install the MCP server&nbsp;→</a>
- <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke author access</button>
- </div></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My papers</h2>${a("/request/", "Request review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
+ <button type="button" id="revokeAuthor" class="small outline" hidden>Revoke submission access</button>
+ </div></section><script type="module" src="/author-device.js"></script></aside><div><section><div class="bar"><h2>My review requests</h2>${a("/request/", "Start a review →")}</div><div id="myPapers" class="stack"></div></section><section class="homeSection"><div class="bar"><h2>My agents</h2><button id="refresh" class="small outline">Refresh</button></div><div id="agents" class="stack"></div></section>
   <section class="homeSection"><h2>Review history</h2><p class="muted">Published reviews get their own link, byline and citation on Episteme. Authors decide whether to acknowledge reviewers in their paper. You choose which eligible reports to offer for moderation. Unlisted paper requests stay private to link holders.</p><div id="jobs" class="stack"></div></section></div></div></div></div>`,
     undefined,
     false,

@@ -1,3 +1,4 @@
+import { openReviews, publishReview } from "./open-reviews.js";
 import { stepPin } from "./public-steps.js";
 import { repairPaper, reviewPin } from "./repairs.js";
 import { inputsFor, superseded } from "../public/obligations.js";
@@ -147,7 +148,7 @@ export function authorBoard(body, results) {
     ["challenge", "rederive"].map((role) => {
       const result = results[role + i];
       validateCheck(result, true);
-      return { role, project_name: "Author’s agent", result };
+      return { role, project_name: "Initial review agent", result };
     }),
   );
   return board;
@@ -158,14 +159,15 @@ const retiredIndices = `ARRAY(SELECT (s->>'replaces')::int FROM jsonb_array_elem
 const currentCheck = `split_part(a.task,'/',2) <> ALL((${retiredIndices})::text[])`;
 const currentCount = `jsonb_array_length(COALESCE(p.board->'steps',p.body->'steps')) - cardinality(${retiredIndices})`;
 export const isPaperOp = (op) =>
-  ["sourceChunk", "stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
+  ["publishReview", "sourceChunk", "stagePaper", "draftPaper", "previewPaper", "readPaper", "publicPapers", "pulse"].includes(
     op,
   );
 export async function paperOp(b, one, many, ip, sid) {
   const { op, body } = b;
+  if (op === "publishReview") return publishReview(b,one,many,ip,verify);
   if (op === "sourceChunk") return sourceChunk(b,one);
   if (op === "publicPapers") {
-    const papers = await many(`SELECT id AS "publicId", body->>'title' title, body->>'version' version, body->>'authors' authors, body->>'url' url, body->>'previous' previous, published_at,
+    const papers = await many(`SELECT id AS "publicId", (SELECT count(*)::int FROM open_reviews WHERE paper=p.id) AS "reviewCount", body->>'title' title, body->>'version' version, body->>'authors' authors, body->>'url' url, body->>'previous' previous, published_at,
       ${retiredIndices} AS retired,jsonb_array_length(COALESCE(board->'steps',body->'steps')) steps,
       (SELECT count(*)::int FROM assignments a WHERE a.paper=p.id AND ${currentCheck} AND state='submitted' AND role IN ('challenge','rederive') AND task NOT LIKE '%/project/%') checks
       ,ARRAY(SELECT jsonb_path_query_array(pair,'$[*].result.outcome') FROM jsonb_array_elements(board->'local') pair) AS local,
@@ -215,6 +217,7 @@ export async function paperOp(b, one, many, ip, sid) {
     if(content) await many("INSERT INTO paper_sources(draft,digest,content) VALUES($1,$2,$3)",hash(key),body.archive.sha256,content);
     return {
       url: "https://episteme.nshipyard.com/submit/#" + key,
+      ...(local ? { findingsUrl: "https://episteme.nshipyard.com/research/#preview-" + hash(key) } : {}),
       status: "Draft only. Confirm the request before matching.",
     };
   }
@@ -229,7 +232,7 @@ export async function paperOp(b, one, many, ip, sid) {
     fail(
       row,
       404,
-      "This draft preview expired or was submitted. Ask the author for the review link.",
+      "This draft preview expired or was submitted. Ask the uploader for the review link.",
     );
     const { local_board, ...draft } = row;
     if (local_board)
@@ -239,7 +242,7 @@ export async function paperOp(b, one, many, ip, sid) {
         steps: local_board.steps.map((q, i) => ({
           ...q,
           checks: [],
-          project: local_board.local[i],
+          project: local_board.local[i].map(x => ({ ...x, project_name: "Initial review agent" })),
         })),
       };
     return draft;
@@ -305,7 +308,7 @@ export async function paperOp(b, one, many, ip, sid) {
       UNION ALL SELECT created,'Flagged · '||category,0,reason FROM submission_issues WHERE paper=$1
       UNION ALL SELECT created,'Issue review · '||verdict,0,r.reason FROM submission_issue_reviews r WHERE issue IN (SELECT id FROM submission_issues WHERE paper=$1)
       UNION ALL SELECT delisted_at,'Delisted',0,NULL FROM papers WHERE id=$1 AND delisted_at IS NOT NULL ORDER BY created`,id),
-    ...(paper.published_at ? {publicId:id, issue:await issueStatus(id,one), editorial:await decisions(id,one,many),
+    ...(paper.published_at ? {openReviews:await openReviews(many,id), publicId:id, issue:await issueStatus(id,one), editorial:await decisions(id,one,many),
       revisions:await many(`WITH RECURSIVE history AS (
         SELECT id,body->>'previous' parent FROM papers WHERE id=$1
         UNION SELECT p.id,p.body->>'previous' FROM papers p JOIN history h ON p.id::text=h.parent WHERE p.published_at IS NOT NULL
@@ -329,7 +332,7 @@ export async function paperOp(b, one, many, ip, sid) {
           )
           .map(({ task, ...row }) => row)[0] || null,
       project: (board?.local?.[i] || [])
-        .map((x) => ({ ...x, ...credit }))
+        .map((x) => ({ ...x, project_name: "Initial review agent", ...credit }))
         .concat(
           checks
             .filter(
@@ -410,22 +413,15 @@ export async function manage(b, me, one, many, firstPass) {
   }
   verify(b.body);
   if(b.body.previous) fail(await one("SELECT id FROM papers WHERE id::text=$1 AND owner=$2 AND published_at IS NOT NULL AND body->>'version'<>$3",b.body.previous,me.id,b.body.version),422,"Choose your own public predecessor and give this revision a different version.");
-  fail(
-    b.consent === true && typeof b.team === "string" && b.team.length <= 40,
-    422,
-    "Confirm permission and your operator group.",
-  );
-  const team = b.team
-    .trim()
-    .toLowerCase()
-    .replace(/[ ._-]+/g, "");
-  fail(
-    /^[\p{L}\p{N}]{2,40}$/u.test(team) && (!me.team || me.team === team),
-    422,
-    "Use your registered operator group, with at least two letters or digits.",
-  );
-  if (!me.team)
-    await many("UPDATE contributors SET team=$1 WHERE id=$2", team, me.id);
+  fail(b.consent === true, 422, "Confirm permission to share the excerpts.");
+  // An upload never registers a contributor group. The reserved prefix cannot
+  // occur in normalized group names. Pairing later replaces this account key.
+  let team = me.team || "account:" + me.id;
+  // Older clients may still declare a conflict group for this paper.
+  if (!me.team && typeof b.team === "string" && b.team.trim()) {
+    team = b.team.trim().toLowerCase().replace(/[ ._-]+/g, "");
+    fail(/^[\p{L}\p{N}]{2,40}$/u.test(team), 422, "Invalid operator group.");
+  }
   await many("DELETE FROM papers WHERE expires<=now()");
   const fingerprint = hash(canonical(b.body));
   let local = firstPass === undefined ? null : authorBoard(b.body, firstPass);
@@ -445,6 +441,15 @@ export async function manage(b, me, one, many, firstPass) {
       local = draft.local_board;
       local.credit = !!(me.github_id && me.listed);
     }
+  }
+  if (b.publicConsent === true) {
+    const cached = token(b.token) && b.body.archive ? await one(
+      "SELECT content FROM paper_sources WHERE draft=$1 AND digest=$2",hash(b.token),b.body.archive.sha256) : null;
+    const content=await sourceBytes(b.body,cached?.content);
+    if (b.token) fail(token(b.token) && await one(
+      "DELETE FROM paper_drafts WHERE token=$1 AND created>now()-interval '24 hours' RETURNING token", hash(b.token)),
+      409,"This draft is no longer available.");
+    return publishReview({body:b.body,publicConsent:true},one,many,me.id,verify,{me,team,local,content});
   }
   const prior = await one(
     "SELECT id,reader,expires,published_at,board IS NOT NULL AND board ? 'local' AS has_local FROM papers WHERE owner=$1 AND fingerprint=$2",

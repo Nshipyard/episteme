@@ -2,7 +2,6 @@ const form = document.querySelector("#authorDevice");
 const output = document.querySelector("#deviceStatus");
 const revoke = document.querySelector("#revokeAuthor");
 const approve = document.querySelector("#approveAuthor");
-const group = form.elements.group;
 const storage = "episteme.author.request";
 if (/^#mcp=[a-f0-9]{64}$/.test(location.hash))
   sessionStorage.setItem(
@@ -55,8 +54,6 @@ async function init() {
         0,
         12,
       );
-      group.value = data.team || "";
-      group.readOnly = !!data.team;
       approve.hidden = false;
     }
     document.querySelector("#mcp").scrollIntoView({ block: "center" });
@@ -67,7 +64,6 @@ form.onsubmit = async (e) => {
   try {
     const data = await request("approve", {
       digest,
-      team: group.value,
       consent: form.elements.consent.checked,
     });
     sessionStorage.removeItem(storage);

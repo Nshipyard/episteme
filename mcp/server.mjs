@@ -99,20 +99,20 @@ export function createServer(call = post) {
   }
   tool(
     "connection_status",
-    "Check author access without claiming review work or revealing credentials.",
+    "Check submission access without claiming review work or revealing credentials.",
     {},
     () => call({ op: "status" }),
   );
   tool(
     "submit_paper",
-    "Submit a user-authorized public paper for unlisted review at a cost of one review credit. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Use a pinned GitHub file or versioned arXiv PDF up to 16 MiB. For PDFs and sources over 512 KiB supply sourceText, theorem and omissions. Set version to the commit or arXiv revision. Use sourceSha256 to require a specific file. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
+    "Start or join the permanent public review of a paper. Confirm the user authorized publishing the submitted content. For recognized Left to Solve GitHub Lean links the URL alone resolves the pinned revision and credited result. Research the primary statement and credited result first. Supply a readable title, authors, exact version and claim explaining how the submitted theorem relates to the original question. Never label a variant as the original without a reduction. Use a pinned GitHub file or versioned arXiv PDF up to 16 MiB. For PDFs and sources over 512 KiB supply sourceText, theorem and omissions. Set version to the commit or arXiv revision. Use sourceSha256 to require a specific file. Alternatively use only prepared_id for an existing local Codex first pass. Return review_url intact including its fragment. Never claim upload proves correctness.",
     {
       consent: z
         .literal(true)
         .describe(
-          "Only if the user explicitly requested submission of this public work.",
+          "Only if the user explicitly authorized permanent publication of these materials and findings.",
         ),
-      authors: z.string().trim().min(1).max(2000).optional(),
+      authors: z.string().trim().min(1).max(2000).optional().describe("Copy the source byline in order. Never infer authorship from the uploader or repository owner."),
       title: z.string().trim().min(1).max(240).optional(),
       url: z.string().url().optional(),
       version: z.string().trim().min(1).max(140).optional(),
@@ -203,7 +203,7 @@ export function createServer(call = post) {
       if (args.sourceSha256 && args.sourceSha256 !== body.archive?.sha256)
         fail("Source digest changed.");
       checkDraft(body);
-      return call({ op: "submit", consent, body, firstPass });
+      return call({ op: "submit", consent, publicConsent:true, body, firstPass });
     },
     false,
   );

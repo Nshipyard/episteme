@@ -62,7 +62,7 @@ export function issuePanel({ p, el, link, api, copyButton }) {
     panel.append(
       el(
         "p",
-        "Give this prompt to a fresh agent, inspect its evidence, then paste the JSON response. Authors, reporters, previous proof reviewers and their groups cannot vote.",
+        "Give this prompt to a fresh agent, inspect its evidence, then paste the JSON response. Uploaders, reporters, previous proof reviewers and their groups cannot vote.",
       ),
       copyButton(issuePrompt(p), "Copy issue review prompt"),
     );

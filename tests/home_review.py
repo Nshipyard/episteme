@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         expect(pick.locator("h3")).to_have_text("The Riemann hypothesis")
         page.evaluate("document.fonts.ready")
         copy = pick.get_by_role("button", name="Copy prompt for your agent")
-        expect(page.locator(".mission h1")).to_have_text("Get a second opinion on your proof.")
+        expect(page.locator(".mission h1")).to_have_text("Review a mathematical proof.")
         expect(page.locator(".movement #startRequest")).to_be_visible()
         expect(page.locator("#featured #homePick")).to_be_visible()
         page.locator("#featured").evaluate("e=>e.scrollIntoView()")

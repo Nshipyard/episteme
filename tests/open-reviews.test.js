@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import pg from "pg";
+import fs from "node:fs";
+import { randomBytes } from "node:crypto";
+import { network } from "../server/network.js";
+import { sourceKey } from "../server/open-reviews.js";
+import { briefs } from "../data/briefs.js";
+
+const url =
+  "https://github.com/sample/math/blob/" + "a".repeat(40) + "/proof.pdf";
+const step = {
+  location: "Lemma 1",
+  question: "Does the bound hold?",
+  assumptions: "Real x",
+  argument: "Square the difference",
+  importance: "Used in the conclusion",
+};
+const body = {
+  title: "Example",
+  authors: "Source Author",
+  url,
+  version: "v1",
+  claim: "A bound",
+  steps: [step],
+};
+const result = {
+  model: "Example agent",
+  method: "Algebra",
+  reasoning: "A real square is nonnegative.",
+  outcome: "supported",
+  limits: "Only lemma 1",
+  exposure: "fresh",
+};
+const submission = {
+  op: "publishReview",
+  body,
+  publicConsent: true,
+  results: [result],
+};
+test("work identity uses source and revision, never the review text", () => {
+  assert.equal(
+    sourceKey(body),
+    sourceKey({
+      url:
+        url
+          .replace("github.com", "raw.githubusercontent.com")
+          .replace("/blob", "") + "#L4",
+      version: "abc",
+    }),
+  );
+  assert.equal(
+    sourceKey({ url: "https://arxiv.org/abs/1234.12345v1" }),
+    sourceKey({ url: "https://arxiv.org/pdf/1234.12345v1.pdf" }),
+  );
+  assert.notEqual(
+    sourceKey(body),
+    sourceKey({ ...body, url: url.replace("proof", "other") }),
+  );
+});
+test(
+  "public reports converge by source, keep separate evidence, and respect private records",
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const schema = "open_" + randomBytes(8).toString("hex");
+    const db = new pg.Pool({
+      connectionString: process.env.TEST_DATABASE_URL,
+      options: "-c search_path=" + schema,
+    });
+    await db.query("CREATE SCHEMA " + schema);
+    t.after(async () => {
+      await db.query("DROP SCHEMA " + schema + " CASCADE");
+      await db.end();
+    });
+    for (const f of ["links", "network"])
+      await db.query(fs.readFileSync("server/" + f + ".sql", "utf8"));
+    const run = (b, auth = {}) => network(db, b, auth);
+    // Simulate simultaneous first reads on the previous production schema.
+    await db.query(
+      "DROP TABLE open_reviews; ALTER TABLE papers DROP COLUMN public_source_key",
+    );
+    await Promise.all([
+      run({ op: "publicPapers" }),
+      run({ op: "publicPapers" }),
+    ]);
+    const auth = await run(
+      { op: "signup", alias: "Reader" },
+      { issuer: "Reader", proof: "Reader" },
+    );
+    const privatePaper = await run(
+      { op: "requestPaper", consent: true, body },
+      auth,
+    );
+    await assert.rejects(run({ ...submission, publicConsent: false }), {
+      status: 403,
+    });
+    await assert.rejects(run({ ...submission, results: [] }), { status: 422 });
+    await assert.rejects(
+      run({
+        ...submission,
+        body: { ...body, url: "https://github.com/sample/math" },
+      }),
+      { status: 422 },
+    );
+    const second = {
+      ...submission,
+      body: { ...body, claim: "Different scope", url: url + "#page=2" },
+      results: [
+        { ...result, outcome: "uncertain", reasoning: "Domain unclear." },
+      ],
+    };
+    const [a, b, retry] = await Promise.all([
+      run(submission),
+      run(second),
+      run(submission),
+    ]);
+    assert.equal(a.url, b.url);
+    assert.equal(a.reviewId, retry.reviewId);
+    assert.notEqual(a.reviewId, b.reviewId);
+    assert.notEqual(a.publicId, privatePaper.id);
+    const page = await run({ op: "readPaper", publicId: a.publicId });
+    assert.equal(page.openReviews.length, 2);
+    assert.equal(page.body.authors, body.authors);
+    assert.deepEqual(page.steps[0].checks, []);
+    assert.equal(page.reader, undefined);
+    assert.ok(!JSON.stringify(page).includes(privatePaper.reader));
+    assert.equal((await run({ op: "publicPapers" })).papers.length, 1);
+    assert.equal(
+      (await run({ op: "readPaper", token: privatePaper.reader })).published_at,
+      null,
+    );
+    const signed = await run(
+      { op: "requestPaper", body, consent: true, publicConsent: true },
+      auth,
+    );
+    assert.equal(signed.publicId, a.publicId);
+    assert.equal(signed.reused, true);
+    const other = await run(
+      {
+        op: "requestPaper",
+        body: { ...body, url: "https://example.org/work.pdf" },
+        consent: true,
+        publicConsent: true,
+      },
+      auth,
+    );
+    const manual = await run({ op: "readPaper", publicId: other.publicId });
+    assert.equal(manual.expires, null);
+    assert.deepEqual(manual.openReviews, []);
+    const next = await run({
+      ...submission,
+      body: { ...body, url: url.replace("a".repeat(40), "b".repeat(40)) },
+    });
+    assert.notEqual(next.url, a.url);
+    const known = await run({
+      ...submission,
+      body: {
+        ...body,
+        url: briefs.spectral.url,
+        version: briefs.spectral.version,
+      },
+    });
+    assert.equal(known.group, "spectral");
+    assert.equal(
+      (await run({ op: "curatedChecks", group: "spectral" })).openReviews
+        .length,
+      1,
+    );
+    await db.query("UPDATE papers SET delisted_at=now() WHERE id=$1", [
+      a.publicId,
+    ]);
+    await assert.rejects(run(submission), { status: 409 });
+  },
+);

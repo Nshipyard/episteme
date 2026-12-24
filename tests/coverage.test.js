@@ -219,6 +219,8 @@ test(
     const key = staged.url.split("#")[1];
     const info = await run("draftPaper", {}, { token: key });
     assert.equal(info.local, true);
+    assert.equal(staged.findingsUrl, "https://episteme.nshipyard.com/research/#preview-" + info.preview);
+    assert.notEqual(info.preview, key);
     assert.equal(
       (await run("previewPaper", {}, { token: info.preview })).steps[0].project
         .length,

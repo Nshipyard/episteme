@@ -80,7 +80,9 @@ ALTER TABLE papers ADD COLUMN IF NOT EXISTS board jsonb;
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS coverage boolean NOT NULL DEFAULT false;
 
 ALTER TABLE paper_drafts ADD COLUMN IF NOT EXISTS local_board jsonb;
+-- Legacy author_github stores the uploader's GitHub identity for conflict checks.
 ALTER TABLE papers ADD COLUMN IF NOT EXISTS author_github bigint;
+
 ALTER TABLE assignments ADD COLUMN IF NOT EXISTS operator_github bigint;
 ALTER TABLE assignments ADD COLUMN IF NOT EXISTS show_credit boolean NOT NULL DEFAULT false;
 
@@ -162,3 +164,19 @@ CREATE TABLE IF NOT EXISTS paper_sources (
 
 -- Step-specific reviews require approval of the exact draft before publication.
 ALTER TABLE assignments ADD COLUMN IF NOT EXISTS approval_required boolean NOT NULL DEFAULT false;
+
+-- BEGIN OPEN REVIEWS
+-- Open reports are evidence, never assignments, votes or credit events.
+ALTER TABLE papers ADD COLUMN IF NOT EXISTS public_source_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS public_source_unique ON papers(public_source_key)
+  WHERE public_source_key IS NOT NULL;
+CREATE TABLE IF NOT EXISTS open_reviews (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ paper uuid REFERENCES papers(id), curated text,
+ digest text NOT NULL UNIQUE, report jsonb NOT NULL,
+ bucket text NOT NULL, created timestamptz NOT NULL DEFAULT clock_timestamp(),
+ CHECK ((paper IS NULL) <> (curated IS NULL))
+);
+CREATE INDEX IF NOT EXISTS open_reviews_paper ON open_reviews(paper,created);
+CREATE INDEX IF NOT EXISTS open_reviews_bucket ON open_reviews(bucket);
+-- END OPEN REVIEWS

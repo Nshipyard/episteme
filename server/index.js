@@ -49,6 +49,24 @@ if (cmd) {
       try {
         if (url.pathname === "/api/activity") return research(process.env.DATABASE_URL ? db : null,req,res);
         if (lab && url.pathname.startsWith("/live/")) return lab(req,res,url.pathname);
+        if (url.pathname === "/api/network" && req.method === "POST" && process.env.DATABASE_URL) {
+          if (req.headers.origin && req.headers.origin !== "http://" + req.headers.host)
+            return json(403,{error:"Use the local preview."});
+          if (!/^application\/json(;|$)/i.test(req.headers["content-type"] || ""))
+            return json(400,{error:"Use JSON."});
+          const chunks=[];
+          let bytes=0;
+          for await (const chunk of req) {
+            if ((bytes+=chunk.length)>1280*1024) return json(413,{error:"Request too large."});
+            chunks.push(chunk);
+          }
+          let body;
+          try { body=JSON.parse(Buffer.concat(chunks)); } catch { return json(400,{error:"Invalid JSON."}); }
+          if (!["publicPapers","publishReview","readPaper","curatedChecks","pulse","previewPaper"].includes(body?.op))
+            return json(401,{error:"Unavailable in local preview."});
+          const {network}=await import("./network.js");
+          return json(200,await network(db,body,{ip:req.socket.remoteAddress}));
+        }
         const isLink = url.pathname === "/api/intake";
         if (
           req.method === "POST" &&

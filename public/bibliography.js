@@ -28,12 +28,24 @@ export function bibliography(b) {
         .replace("github.com", "raw.githubusercontent.com")
         .replace("/blob/", "/")
     : b.pdf || (/\.pdf$/i.test(b.url) ? b.url : "");
+  const authors = people(spectral ? "Nshipyard" : model ? "" : b.authors);
+  // Older submissions put credit notes inside the name field.
+  for (const person of authors) {
+    if (person.orcid) continue;
+    const credit = person.name.match(/^(@[\w-]+), building on (@[\w-]+) and (@[\w-]+)$/);
+    const role = person.name.match(/^(.+?) \((Lean formalization|weighted Koszul proof|@[\w-]+)\)$/);
+    if (credit) {
+      person.name = credit[1];
+      person.buildsOn = credit.slice(2);
+    } else if (role) {
+      person.name = role[1];
+      person.role = role[2];
+    }
+  }
   return {
     spectral,
     pdf,
-    authors: people(
-      spectral ? "Nshipyard" : model ? "" : b.authors,
-    ),
+    authors,
     date: spectral ? "2026-12-17" : b.publicationDate,
     abstract:
       b.abstract ||

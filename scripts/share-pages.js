@@ -27,9 +27,9 @@ const pages = {
   "/people/episteme/": ["Team", "Richardson Dackam, founder and sole maintainer"],
   "/contributors/": ["Community", "Public review contributions"],
   "/authors/": ["Research", "Public works and credits"],
-  "/submit/": ["For authors", "Get feedback on your proof."],
-  "/request/": ["For authors", "Request a mathematical review."],
-  "/single/": ["For authors", "Request a private review."],
+  "/submit/": ["Review workspace", "Review a public paper."],
+  "/request/": ["Review workspace", "Start a paper review."],
+  "/single/": ["Review workspace", "Request a private review."],
 };
 export function pageCard(url, name, catalog) {
   const [, group, graph] =
@@ -73,7 +73,7 @@ export function pageCard(url, name, catalog) {
         ? "graph"
         : url === "/"
           ? undefined
-          : label === "Community" || label === "For authors"
+          : label === "Community" || label === "Review workspace"
             ? "orbit"
             : label === "Review standards" ||
                 label === "For developers" ||

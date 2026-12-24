@@ -67,7 +67,7 @@ for (const button of document.querySelectorAll(".copyAgent")) {
       clearTimeout(timer);
       button.textContent = "Copied";
       if (button.id === "copyAgent" && $("handoffStatus"))
-        $("handoffStatus").textContent = "Paste into your AI chat, then open the draft link it returns.";
+        $("handoffStatus").textContent = "Paste into your AI chat. Your agent will return the public review link.";
       timer = setTimeout(() => (button.textContent = original), 2200);
     } catch {
       const r = document.createRange();
@@ -253,7 +253,7 @@ async function loadPublicReviews() {
     row.dataset.outcomes=p.findings.join(" ");
     a.href="/research/p/"+p.publicId+"/";
     a.textContent=p.title;
-    meta.textContent=p.version+" · "+p.steps+" steps · "+p.checks+" of "+(2*p.steps)+" outside checks";
+    meta.textContent=p.version+(p.reviewCount ? " · "+p.reviewCount+" public review"+(p.reviewCount===1?"":"s") : "")+" · "+p.steps+" steps · "+p.checks+" of "+(2*p.steps)+" outside checks";
     row.append(cueNode("paper", "Paper"), a);
     if(authors.length){
       const line=document.createElement("p");

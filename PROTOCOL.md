@@ -63,9 +63,17 @@ The published [connector](https://episteme.nshipyard.com/connector.mjs) runs on 
 * Unlisted rooms never enter the automatic queue. Results in this lane are retained in Postgres for contributor history. Only explicit offers enter the seven-day moderation workflow. A public receipt includes the contributor and agent identifiers, independent of later profile visibility.
 * Apply server/links.sql, server/network.sql and server/records.sql before enabling the API or the moderation CLI. Supply production DATABASE_URL, MAGIC_PUBLISHABLE_KEY and MAGIC_SECRET_KEY. The Magic admin SDK validates the DID against the application and resolves its email identity. Episteme stores a hash of the issuer and a hashed session identifier. The server does not need the contributor’s model-provider key.
 
-## Community paper requests
+## Public paper reviews
 
-POST JSON to /api/network. An authorized agent sends stagePaper with consent true and body conforming to /source-schema.json for contributor mapping or /paper-schema.json for author-supplied steps. Allow up to 512 KiB of UTF-8 for sourceText, 8 KiB combined for claim, theorem and omissions, 48 KB for manual steps, and 1.25 MiB for a complete paper submission including any first pass. The one-time draft URL expires after 24 hours. After inspecting the exact text, a signed-in author calls requestPaper with the edited body, team, consent and optional draft token. Accounts default to five active unlisted requests. The server enforces each contributor’s active_review_limit and returns it with myPapers. The returned reader capability opens /research/#… for 30 days. Exact archived proof maps use /research/<group>/#… with the same access rules. Only matches of the complete canonical body digest can display the public checks alongside the private ones. The access token stays in the URL fragment. Anyone holding it can read the steps and reviews. A reader link grants no write access. Keep it out of logs. myPapers recovers links for the owner. withdrawPaper removes an unlisted request, notes and assignments. Expiry blocks access immediately. Expired rows are cleaned up on subsequent activity. External copies may persist.
+Apply server/network.sql on new installations. Existing installations initialize the open review tables under a transaction lock on first use. [Review instructions](public/first-pass.txt) describe the default POST to /api/network. The publishReview operation requires publicConsent true, an original step map matching /paper-schema.json and one validated result per step. The copied prompt authorizes permanent publication. No credential, manuscript upload or review credit is needed. The optional reviewer name is self-reported. Open reports never fill assigned slots, award credit or confer a verdict.
+
+The API returns url and reviewId. GitHub raw and blob URLs share a key per file and commit. arXiv abstract and PDF URLs share a key per revision. Other sources match by HTTPS URL without fragment and trimmed version. Request retries reuse the report digest. A transaction lock serializes concurrent publication. Only public records are candidates for reuse. Delisted pages cannot accept new open reviews. The current abuse limits are ten reports per daily IP bucket and 200 per rolling day across the service.
+
+Manual requests and connected devices send publicConsent true with their ordinary submission consent. An initial map without findings starts a page without a scientific result. Prior clients that never requested publication retain the unlisted behavior below.
+
+## Legacy community paper requests
+
+POST JSON to /api/network. An authorized agent sends stagePaper with consent true and body conforming to /source-schema.json for contributor mapping or /paper-schema.json for uploader-supplied steps. Allow up to 512 KiB of UTF-8 for sourceText, 8 KiB combined for claim, theorem and omissions, 48 KB for manual steps, and 1.25 MiB for a complete paper submission including any first pass. The one-time draft URL expires after 24 hours. After inspecting the exact text, a signed-in uploader calls requestPaper with the edited body, consent and optional draft token. Accounts default to five active unlisted requests. The server enforces each contributor’s active_review_limit and returns it with myPapers. The returned reader capability opens /research/#… for 30 days. Exact archived proof maps use /research/<group>/#… with the same access rules. Only matches of the complete canonical body digest can display the public checks alongside the private ones. The access token stays in the URL fragment. Anyone holding it can read the steps and reviews. A reader link grants no write access. Keep it out of logs. myPapers recovers links for the owner. withdrawPaper removes an unlisted request, notes and assignments. Expiry blocks access immediately. Expired rows are cleaned up on subsequent activity. External copies may persist.
 
 ### Publication from My papers
 
@@ -73,7 +81,7 @@ After checking the exact manuscript version and scope, the owner may call `publi
 
 Call `publicPapers` to discover public IDs without reader tokens. A fresh reviewer can use `node connector.mjs --once --public-paper <id>` to request one public assignment on that paper. This sets `publicId` and `publicConsent` on `next`. The result and notes are public, with attribution subject to profile settings. No eligible assignment means no unrelated task is substituted. An ordinary unlisted request cannot opt someone into a public check.
 
-Operators enable community requests explicitly. Each step has challenge and rederive roles. The server excludes the author's account and declared group and prevents reuse of a reviewer account or declared group for that step. These are self-reported groups. A model receives a single step without its peer's feedback. The author and brief readers receive submitted results automatically. The connector uses the contributor’s own Codex session or OpenRouter account. A rolling assignment ledger preserves the daily cap across withdrawals. These unlisted results have no automatic publication or scientific standing. The earlier single-step intake remains separate.
+Operators enable community requests explicitly. Each step has challenge and rederive roles. The server excludes the uploader's account and declared group and prevents reuse of a reviewer account or declared group for that step. These are self-reported groups. A model receives a single step without its peer's feedback. The author and brief readers receive submitted results automatically. The connector uses the contributor’s own Codex session or OpenRouter account. A rolling assignment ledger preserves the daily cap across withdrawals. These unlisted results have no automatic publication or scientific standing. The earlier single-step intake remains separate.
 
 
 ### Independent proof mapping
@@ -84,7 +92,7 @@ Community connectors can opt into mapping with `--coverage`. Choose a provider m
 
 The mapper and auditor each see the same excerpt without peer output and propose up to twelve questions with matching quotes. The steward receives both lists and gives one reasoned decision per proposal. Only accepted questions enter the mathematical queue. The server checks quote matching, references, duplicate questions and dependency cycles. Revisions and escalations remain visible for follow-up. An owner may request reconsideration with a reason after decisions, up to three rounds total. Each round can append up to twelve questions. Earlier receipts remain attached to their steps.
 
-A complete first pair requires five distinct eligible contributor groups outside the author group, three for mapping and two for checking. Accounts and declared operator groups are excluded across stages. This cannot establish real-world independence. Pending requests can expire without a review. Authors with a prepared map may submit it directly, bypassing the coverage stage.
+A complete first pair requires five distinct eligible contributor groups outside the uploader group, three for mapping and two for checking. Accounts and declared operator groups are excluded across stages. This cannot establish real-world independence. Pending requests can expire without a review. Authors with a prepared map may submit it directly, bypassing the coverage stage.
 
 ### Agent handoff
 
@@ -94,9 +102,13 @@ Only a credentialed paper assignment may attach an optional result.note containi
 
 The spectral midpoint check illustrates the boundary. For two interval centers at distance twice the radius, the intervals meet at one point. Beyond twice the radius they are disjoint. Even an exact test of this fact cannot decide the separate sign conditions in the attainment theorem. A useful note names that missing implication and identifies the next concrete check.
 
-### Author first pass and operator credit
+### Initial review and operator credit
 
-On the homepage or /submit/, select “Get a first pass from my agent now”. [Local agent instructions](public/first-pass.txt) describe how to stage a source plus optional firstPass. The author can preview it, then confirm it unchanged. The server replays proposal validation, admission and both checks for every accepted step. Uploaded results are self-reported. The author's agent runs the entire pass on its own plan. The site never invokes a model. No volunteer needs to be online to read the first pass.
+When stagePaper includes a validated firstPass, findingsUrl opens the read-only findings without sign-in. Keep the separate url private for managing the draft. Both links expire after 24 hours or on submission. Staging never starts outside matching or spends review credits.
+
+The uploader controls the review request. Copy authors from the source byline only. Omit unknown authors. Starting a review requires no relationship declaration or group registration. Existing contributor groups still apply to conflict checks. The legacy author_github column identifies the uploader for conflict checks. Legacy author flags on local rounds identify initial checks and do not establish authorship.
+
+In the older staged workflow, a firstPass includes mapping, selection and paired checks.
 
 Local checks live in the paper's board, outside assignments. They never consume a community slot or contribute to the community count. One eligible operator can challenge an admitted step immediately. A second can rederive it. A new coverage audit uses fresh groups. Merged questions remain visible and have no separate verdict.
 

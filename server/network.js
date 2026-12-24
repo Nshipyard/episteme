@@ -1,3 +1,4 @@
+import { ensureOpenReviews, openReviews } from "./open-reviews.js";
 import { curatedTasks, stepPin } from "./public-steps.js";
 import {humanReview,credits,recordReview,spotCheck} from "./credits.js";
 import { moderateSubmission } from "./submission-issues.js";
@@ -66,6 +67,8 @@ export async function network(pool, b, auth = {}) {
   const one = async (...args) => (await many(...args))[0];
   try {
     await many("BEGIN");
+    if (["publicPapers", "curatedChecks", "publishReview", "readPaper", "requestPaper"].includes(op))
+      await ensureOpenReviews(one,many);
     async function run() {
       if (op === "curatedChecks") {
         const tasks = curatedTasks(b.group);
@@ -79,7 +82,7 @@ export async function network(pool, b, auth = {}) {
              (a.state='submitted' OR (a.state='assigned' AND a.expires>now())) ORDER BY a.received`,
           tasks.map(t => t.id),
         );
-        return { steps: tasks.map(t => {
+        return { openReviews: await openReviews(many,null,b.group), steps: tasks.map(t => {
           const matching = rows.filter(r => r.task === t.id && r.digest === digest(t));
           // Outstanding drafts affect availability only. Never disclose their records.
           return {
@@ -557,12 +560,11 @@ export async function network(pool, b, auth = {}) {
           409,
           "Operator group is fixed after setup.",
         );
-        if (!me.team)
-          await many(
-            "UPDATE contributors SET team=$1 WHERE id=$2",
-            group,
-            me.id,
-          );
+        if (!me.team) {
+          await many("UPDATE contributors SET team=$1 WHERE id=$2", group, me.id);
+          await many("UPDATE papers SET team=$1 WHERE owner=$2 AND team=$3",
+            group, me.id, "account:" + me.id);
+        }
 
         check(
           label(b.name) &&

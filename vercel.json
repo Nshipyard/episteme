@@ -1,7 +1,7 @@
 {
   "framework": null,
   "crons": [{"path":"/api/compute","schedule":"0 6 * * *"}],
-  "functions": {"api/badge.js":{"includeFiles":"dist/badges/v1.json"},"api/404.js":{"includeFiles":"dist/404.html"},"api/record.js":{"includeFiles":"{dist/{public-reader,404}.html,public/mark.svg,node_modules/@fontsource/inter/files/inter-latin-500-normal.woff,node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff,node_modules/katex/dist/fonts/KaTeX_{Main,AMS}-Regular.woff}"}},
+  "functions": {"api/network.js":{"includeFiles":"server/network.sql"},"api/author.js":{"includeFiles":"server/network.sql"},"api/badge.js":{"includeFiles":"dist/badges/v1.json"},"api/404.js":{"includeFiles":"dist/404.html"},"api/record.js":{"includeFiles":"{dist/{public-reader,404}.html,public/mark.svg,node_modules/@fontsource/inter/files/inter-latin-500-normal.woff,node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff,node_modules/katex/dist/fonts/KaTeX_{Main,AMS}-Regular.woff}"}},
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [

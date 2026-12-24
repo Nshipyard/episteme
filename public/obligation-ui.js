@@ -28,7 +28,7 @@ function sourceLabel(step, coverage, demo) {
   switch (origin(step, coverage)) {
     case "Author":
       if (demo) return "Initial example";
-      return coverage[step.round - 1]?.author ? "From the submitter’s agent" : "From the submitter";
+      return coverage[step.round - 1]?.author ? "From the initial agent review" : "From the review brief";
     case "Mapper": return demo ? "Example mapper" : "Proposed by the mapper";
     case "Auditor": return demo ? "Example auditor" : "Proposed by the auditor";
     default: return "Proposed by both readers";

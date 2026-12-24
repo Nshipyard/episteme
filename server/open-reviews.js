@@ -1,0 +1,228 @@
+import { readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { hash, canonical } from "./archive.js";
+import { briefs } from "../data/briefs.js";
+import { initialBoard } from "./coverage.js";
+import { validateCheck } from "./check.js";
+
+// Upgrade an existing installation on its first review request. Run inside
+// the caller's transaction, before acquiring paper or contributor row locks.
+export async function ensureOpenReviews(one, many) {
+  const ready = async () =>
+    (await one("SELECT to_regclass('open_reviews') IS NOT NULL AS ready"))
+      .ready;
+  if (await ready()) return;
+  await many("SELECT pg_advisory_xact_lock(807319)");
+  if (await ready()) return;
+  const sql = readFileSync("server/network.sql", "utf8");
+  const migration = sql.match(
+    /-- BEGIN OPEN REVIEWS([\s\S]*?)-- END OPEN REVIEWS/,
+  );
+  if (!migration) throw Error("Missing review migration");
+  await many(migration[1]);
+}
+
+function requireValue(ok, message, status = 422) {
+  if (!ok) throw Object.assign(Error(message), { status });
+}
+
+// A GitHub commit or arXiv revision already pins the version. A page anchor
+// is a location within a work. Never use the title, uploader or findings as ID.
+export function sourceKey({ url, version }) {
+  const u = new URL(url);
+  u.hash = "";
+  const github = u.href.match(
+    /^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/]+\/[^/]+)\/(?:blob\/)?([a-f0-9]{40})\/(.+)$/i,
+  );
+  if (github)
+    return hash(
+      canonical([
+        "github",
+        github[1].toLowerCase(),
+        github[2].toLowerCase(),
+        github[3],
+      ]),
+    );
+  const arxiv = u.href.match(
+    /^https:\/\/arxiv\.org\/(?:pdf|abs)\/(\d{4}\.\d{4,5}v[1-9]\d*)(?:\.pdf)?$/,
+  );
+  if (arxiv) return hash("arxiv:" + arxiv[1]);
+  return hash(canonical([u.href, version.trim()]));
+}
+const curated = new Map(
+  Object.entries(briefs).map(([group, b]) => [sourceKey(b), group]),
+);
+
+export async function openReviews(many, paper, group = null) {
+  return many(
+    `SELECT id,created,report FROM open_reviews
+    WHERE paper=$1 OR curated=$2 ORDER BY created DESC,id`,
+    paper,
+    group,
+  );
+}
+
+// Called within the network transaction. Serialize first publication and
+// retries with legacy publication, including the initial legacy lookup.
+export async function publishReview(b, one, many, ip, verify, signed = null) {
+  requireValue(
+    b.publicConsent === true,
+    "Authorize permanent public publication of this review.",
+    403,
+  );
+  const { body, results, reviewer } = b;
+  verify(body);
+  requireValue(
+    signed || (!body.sourceText && !body.previous && !body.abstract),
+    "Send original review steps and a source link only.",
+  );
+  requireValue(
+    reviewer === undefined ||
+      (typeof reviewer === "string" &&
+        reviewer.trim() &&
+        reviewer.length <= 80),
+    "Check the public reviewer name.",
+  );
+  const url = new URL(body.url);
+  if (["github.com", "raw.githubusercontent.com"].includes(url.hostname))
+    requireValue(
+      /^\/[^/]+\/[^/]+\/(?:blob\/)?[a-f0-9]{40}\/.+/.test(url.pathname),
+      "Pin one GitHub file to a full commit.",
+    );
+  if (url.hostname === "arxiv.org")
+    requireValue(
+      /^\/(pdf|abs)\/\d{4}\.\d{4,5}v[1-9]\d*(\.pdf)?$/.test(url.pathname),
+      "Choose a versioned arXiv paper.",
+    );
+  if (!signed) {
+    requireValue(
+      Array.isArray(results) && results.length === body.steps.length,
+      "Supply one finding per step.",
+    );
+    for (const result of results)
+      validateCheck(result, false, result?.exposure === "informed");
+  }
+  const key = sourceKey(body),
+    group = curated.get(key);
+  const board = signed?.local;
+  const report = {
+    claim: body.claim,
+    steps: body.steps,
+    results: results || [],
+    reviewer: reviewer?.trim() || null,
+  };
+  if (board) {
+    report.steps = board.steps.flatMap((step, i) =>
+      board.local[i].map(() => step),
+    );
+    report.results = board.local.flat().map((check) => check.result);
+  }
+  const digest = hash(canonical([key, report]));
+  const bucket = hash(
+    "public-review:" + ip + ":" + new Date().toISOString().slice(0, 10),
+  );
+  await many("SELECT pg_advisory_xact_lock(807319)");
+  let paper;
+  if (!group) {
+    paper = await one(
+      "SELECT id,delisted_at FROM papers WHERE public_source_key=$1 FOR UPDATE",
+      key,
+    );
+    if (!paper) {
+      const legacy =
+        await many(`SELECT id,delisted_at,body->>'url' url,body->>'version' version FROM papers
+        WHERE published_at IS NOT NULL AND public_source_key IS NULL ORDER BY published_at,id`);
+      paper = legacy.find((row) => sourceKey(row) === key);
+      if (paper)
+        await many(
+          "UPDATE papers SET public_source_key=$1 WHERE id=$2",
+          key,
+          paper.id,
+        );
+    }
+    requireValue(!paper?.delisted_at, "This paper has been delisted.", 409);
+  }
+  const existing = await one(
+    "SELECT id FROM open_reviews WHERE digest=$1",
+    digest,
+  );
+  let created = false;
+  if (!existing) {
+    const counts = await one(
+      `SELECT count(*)::int total,count(*) FILTER(WHERE bucket=$1)::int used
+      FROM open_reviews WHERE created>=now()-interval '24 hours'`,
+      bucket,
+    );
+    requireValue(
+      counts.used < 10 && counts.total < 200,
+      "Public review limit reached. Try later.",
+      429,
+    );
+    if (!paper && !group) {
+      // Non-login custodian for public pages. No identity or review credit is
+      // inferred from a pasted prompt or an anonymous display name.
+      const custodian =
+        signed?.me ||
+        (await one(`INSERT INTO contributors(identity_hash) VALUES('public-library')
+        ON CONFLICT(identity_hash) DO UPDATE SET identity_hash=excluded.identity_hash RETURNING id`));
+      created = true;
+      const team = signed?.team || "system:library";
+      const fingerprint = hash(canonical(body));
+      requireValue(
+        !(await one(
+          "SELECT 1 FROM papers WHERE owner=$1 AND fingerprint=$2",
+          custodian.id,
+          fingerprint,
+        )),
+        "This exact submission already exists. Open it in My review requests to manage publication.",
+        409,
+      );
+      paper = await one(
+        `INSERT INTO papers(owner,team,body,fingerprint,reader,published_at,expires,public_source_key,board,author_github)
+        VALUES($1,$2,$3,$4,$5,now(),'infinity',$6,$7,$8) RETURNING id`,
+        custodian.id,
+        team,
+        body,
+        fingerprint,
+        randomBytes(32).toString("hex"),
+        key,
+        board
+          ? { ...board, local: undefined, credit: undefined }
+          : body.sourceText
+            ? initialBoard()
+            : null,
+        custodian.github_id || null,
+      );
+      if (signed?.content)
+        await many(
+          "INSERT INTO paper_sources(paper,digest,content) VALUES($1,$2,$3)",
+          paper.id,
+          body.archive.sha256,
+          signed.content,
+        );
+    }
+  }
+  const saved =
+    existing ||
+    (report.results.length
+      ? await one(
+          `INSERT INTO open_reviews(paper,curated,digest,report,bucket)
+    VALUES($1,$2,$3,$4,$5) RETURNING id`,
+          paper?.id,
+          group,
+          digest,
+          report,
+          bucket,
+        )
+      : null);
+  const path = group
+    ? "/research/" + group + "/"
+    : "/research/p/" + paper.id + "/";
+  return {
+    url: "https://episteme.nshipyard.com" + path,
+    publicId: paper?.id,
+    group,
+    reviewId: saved?.id,
+    reused: !!existing || (!created && !saved),
+  };
+}

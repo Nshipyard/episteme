@@ -23,6 +23,15 @@ export function recordHeader({
   authors.forEach((a, i) => {
     if (i) byline.append(", ");
     byline.append(link(authorPath(a), a.name));
+    if (a.role) byline.append(el("small", " (" + a.role + ")"));
+    if (a.buildsOn) {
+      const credit = el("small", "Building on work by ", "creditNote");
+      a.buildsOn.forEach((name, index) => {
+        if (index) credit.append(" and ");
+        credit.append(link("https://github.com/" + name.slice(1), name));
+      });
+      byline.append(credit);
+    }
     if (a.affiliation) byline.append(" (" + a.affiliation + ")");
     if (a.orcid)
       byline.append(" ", link("https://orcid.org/" + a.orcid, "ORCID ↗"));
@@ -31,14 +40,18 @@ export function recordHeader({
   if (authors.length || spectral) head.append(byline);
   const links = el("p", undefined, "paperSources");
   if (date) links.append(date + " · ");
-  if (start && pdf === body.url) {
+  if (pdf && pdf === body.url) {
     links.append(link(pdf, "Manuscript (PDF) ↗"));
   } else {
     links.append(link(body.url, "Original source ↗"));
     if (pdf && /^https:\/\//i.test(pdf))
       links.append(" · ", link(pdf, "Download manuscript (PDF) ↗"));
   }
-  head.append(links);
+  if (p.publicId && byline.parentNode) {
+    const source = el("div", undefined, "sourceLine");
+    source.append(byline,links);
+    head.append(source);
+  } else head.append(links);
   if (start) head.append(start);
   if (abstract) {
     const block = el("details", undefined, "paperScope");
@@ -124,9 +137,9 @@ ${reviewerUrl}`,
       row.append(" · Review published " + r.published_at.slice(0, 10));
     history.append(row);
   }
-  head.append(history);
+  if (!p.publicId) head.append(history);
   const reports = p.steps.flatMap((s) => s.publicReports || []);
-  const ai =
+  const ai = p.openReviews?.some(r => r.report.results.length) ||
     p.steps.some(
       (s) =>
         [...(s.checks || []), ...(s.recorded || []), ...(s.project || [])].some(
@@ -171,7 +184,11 @@ ${reviewerUrl}`,
           d.reason,
       ),
     );
-  head.append(status);
+  if (p.publicId) {
+    const info=el("details",undefined,"paperScope recordDetails");
+    info.append(el("summary","Paper details"),history,status);
+    (head.querySelector(".sourceLine") || head).append(info);
+  } else head.append(status);
   if (!p.publicId) return;
   status.addEventListener(
     "toggle",

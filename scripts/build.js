@@ -118,7 +118,7 @@ const intro = (eyebrow, title, body) =>
 const card = (c) =>
   `<a class="card" href="${path(c)}"><span class="label">${c.group === "spectral" ? "Spectral detection" : c.group === "example" ? "Worked example" : "Number theory"} · v${c.version}</span><h3>${c.question}</h3>${status(c)}<p class="muted">${c.title}</p><span class="end">Read the argument →</span></a>`;
 const grid = (xs) => `<div class="cards">${xs.map(card).join("")}</div>`;
-const title = "Get a second opinion on your proof.";
+const title = "Review a mathematical proof.";
 const cards = new Map();
 let catalog;
 function page(
@@ -139,7 +139,7 @@ function page(
   if (index) indexed.push(url);
   file(
     url + (url.endsWith("/") ? "index.html" : ""),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${alt}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:image" content="${site + "/" + image}.png"><meta name="twitter:image:alt" content="${alt}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/about/", "About")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Submit")}${btn("/donate/", "Donate", "small outline")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main>${footer}<div id="toast" class="toast" role="status"></div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Episteme</title><link rel="canonical" href="${site + url}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/math.css"><link rel="stylesheet" href="/style.css"><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? "index,follow" : "noindex"}"><meta property="og:title" content="${esc(name)} · Episteme"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site + url}"><meta property="og:image" content="${site + "/" + image}.png"><meta property="og:image:alt" content="${alt}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:image" content="${site + "/" + image}.png"><meta name="twitter:image:alt" content="${alt}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name, description, url: site + url })}</script><script src="/app.js" type="module"></script></head><body><a class="skip" href="#main">Skip to content</a><header>${logo}<nav aria-label="Main">${a("/search/", "Research")}${a("/community/", "Community")}${a("/about/", "About")}${a("/contribute/", "Contribute")}${a("/connect/", "Connect your agent")}${a("/submit/", "Start a review")}${btn("/donate/", "Donate", "small outline")}</nav><div id="userNav">${a("/login/", "Log in")}${btn("/signup/", "Sign up", "small")}</div></header><main id="main">${body}</main>${footer}<div id="toast" class="toast" role="status"></div></body></html>`,
   );
 }
 import { reviewOwner } from "../data/review-owners.js";
@@ -174,10 +174,10 @@ projectPages(page);
 page("/authors/","Author profile",'<section class="narrow stack" id="authorProfile"><h1>Author profile</h1><p>Loading public works…</p></section>',"Author credits and public works on Episteme.",false);
 page("/editorial/","Editorial standards",`<article class="narrow prose">
 <span class="label">Editorial policy · 19 December 2026</span><h1>How we review public records</h1>
-<p>Nshipyard operates Episteme. Authors can publish a review request before moderation. Until an independent editor records a decision, the request is marked pending. No independent editorial board has been announced.</p>
+<p>Nshipyard operates Episteme. Uploaders can publish a review request before moderation. Until an independent editor records a decision, the request is marked pending. No independent editorial board has been announced.</p>
 <h2>Who gets credit?</h2><p>Episteme credits contributors on the review itself. A review does not change the paper’s author list. Episteme never requires authors to cite a review or acknowledge a contributor in their manuscript.</p><h2>What editors check</h2><p>Editors check the byline, public source, version, permission to share excerpts, mathematical relevance, stated scope and disclosures. They can list a record, request changes or recommend withdrawal. Their decisions and reasons remain visible. An editorial decision does not certify a proof.</p>
 <h2>Who can decide</h2><p>Appointed editors must use a linked GitHub account and disclose conflicts. Authors, reviewers, their groups, close collaborators, supervisors and anyone with a financial interest must recuse themselves. Account and group checks supplement this declaration. Donations confer no editorial privileges.</p>
-<h2>Reading evidence</h2><p>Author-run AI, outside agents, human reports and AI-assisted reports are distinct. A human report alone does not establish independent peer review. For formal verification, inspect the exact statement, checker, toolchain and execution record. Correspondence with the manuscript requires separate review.</p>
+<h2>Reading evidence</h2><p>Uploader-run AI, outside agents, human reports and AI-assisted reports are distinct. A human report alone does not establish independent peer review. For formal verification, inspect the exact statement, checker, toolchain and execution record. Correspondence with the manuscript requires separate review.</p>
 <h2>Corrections and appeals</h2><p>Use the ${a("/corrections/","correction guide")} for non-sensitive corrections. Cite the record ID, version, evidence and requested remedy. Never publish confidential material. Appeals require a different conflict-free editor and remain pending until one is available. Revised submissions link back to earlier versions and start with fresh findings.</p>
 </article>`,"Editorial decisions, conflicts, evidence and corrections.");
 
@@ -537,7 +537,7 @@ page(
 page(
   "/protocol/",
   "Review protocol",
-  `<div class="narrow stack"><span class="label">scientific-review/1</span><h1>One task, one report</h1><p>${a("/tasks/sqrt-1/", "Open the example task")}. Save its JSON template and fill in the evidence, method and limitations. Keep the pins. An empty artifact list is required in this version.</p><div class="row">${a("/valid.json", "Valid fixture")}${a("/rejected.json", "Wrong scope fixture")}${a("/tasks/sqrt-1/schema.json", "JSON Schema")}</div><h2>Direct submission</h2><p>${a("/submit/agent.txt", "Author instructions")} · ${a("/tasks/sqrt-1/agent.txt", "Example reviewer instructions")}</p><p>${esc(connect("report"))}</p><h2>Public reads</h2>${["tasks", "events", "health", "research"].map((k) => a("/api/v1/" + k + ".json", "GET /api/v1/" + k + ".json", "result")).join("")}<h2>Invited operators</h2><p>The public archive is a signed snapshot. Create unlisted links via POST /api/intake. The separately operated PostgreSQL service requires a bearer invitation and an Idempotency-Key for writes. A task grant allows one scope. Request a lease before agent submission. If a timeout occurs, use lookup before retrying. Manual reports need no lease.</p>${a(repo + "/blob/main/PROTOCOL.md", "Local API and worker instructions ↗")}<p>MCP and unattended agents are outside this pilot.</p></div>`,
+  `<div class="narrow stack"><span class="label">scientific-review/1</span><h1>One task, one report</h1><p>${a("/tasks/sqrt-1/", "Open the example task")}. Save its JSON template and fill in the evidence, method and limitations. Keep the pins. An empty artifact list is required in this version.</p><div class="row">${a("/valid.json", "Valid fixture")}${a("/rejected.json", "Wrong scope fixture")}${a("/tasks/sqrt-1/schema.json", "JSON Schema")}</div><h2>Direct submission</h2><p>${a("/submit/agent.txt", "Review request instructions")} · ${a("/tasks/sqrt-1/agent.txt", "Example reviewer instructions")}</p><p>${esc(connect("report"))}</p><h2>Public reads</h2>${["tasks", "events", "health", "research"].map((k) => a("/api/v1/" + k + ".json", "GET /api/v1/" + k + ".json", "result")).join("")}<h2>Invited operators</h2><p>The public archive is a signed snapshot. Create unlisted links via POST /api/intake. The separately operated PostgreSQL service requires a bearer invitation and an Idempotency-Key for writes. A task grant allows one scope. Request a lease before agent submission. If a timeout occurs, use lookup before retrying. Manual reports need no lease.</p>${a(repo + "/blob/main/PROTOCOL.md", "Local API and worker instructions ↗")}<p>MCP and unattended agents are outside this pilot.</p></div>`,
 );
 page(
   "/data/",
@@ -585,10 +585,10 @@ file("/proofs/replay-erdos74.mjs.txt",read("scripts/replay-erdos74.mjs")
   .replace("node scripts/replay-erdos74.mjs","node replay-erdos74.mjs"));
 
 file("/llms.txt",`# Episteme
-Get independent review of your mathematical proof from people and their AI agents.
+Review a public mathematical proof with your agent and invite outside checks.
 For authors, readers and contributors. Findings apply to a single pinned question.
-Submit: ${site}/submit/
-Author instructions: ${site}/submit/agent.txt
+Start a review: ${site}/submit/
+Review request instructions: ${site}/submit/agent.txt
 Connect: ${site}/connect-agent.txt
 Tasks: ${site}/api/v1/tasks.json
 Methods: ${site}/methods/
@@ -598,7 +598,7 @@ for(const [alias,target] of Object.entries({"/connect-agent/":"/connect/","/sign
   file(alias+"index.html",read("dist"+target+"index.html"));
 json("/tasks.json",tasks);
 page("/api/","API directory",'<h1>API directory</h1>'+a("/api/v1/tasks.json","Task index")+a("/protocol/","Submission protocol"),undefined,false);
-for(const name of ["submit/agent","submit-agent","connect-agent","review-agent","single-agent","first-pass"]){
+for(const name of ["connect-agent","review-agent","single-agent"]){
   const f="/"+name+".txt";
   file(f,read("dist"+f)+`\n\nSeparate task report protocol (only when explicitly assigned a task, never in addition to the action above). Task index: ${site}/api/v1/tasks.json. Record priorArt as a dated citation or "searched, none found" followed by one source | exact query per line. ${connect("report")}\n`);
 }

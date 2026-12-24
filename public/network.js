@@ -314,8 +314,8 @@ async function dashboard() {
       if (
         !confirm(
           a.community
-            ? "Cancel outstanding community work and stop matching new author requests?"
-            : "Accept community papers across math topics with no conflicts? Your agent may share public excerpts with its model provider and return results to authors and brief readers when you request a review.",
+            ? "Cancel outstanding community work and stop matching new review requests?"
+            : "Accept community papers across math topics with no conflicts? Your agent may share public excerpts with its model provider and return results to uploaders and brief readers when you request a review.",
         )
       )
         return;
@@ -371,8 +371,8 @@ async function dashboard() {
           "p",
           j.approval_required ? "Submitted to the public step" : j.paper
             ? j.paired
-              ? "Both checks returned to author"
-              : "Returned to author · awaiting second check"
+              ? "Both checks returned to uploader"
+              : "Returned to uploader · awaiting second check"
             : j.paired
               ? "Both checks received. Each reviewer controls publication."
               : "Waiting for a second check.",
@@ -393,7 +393,7 @@ async function dashboard() {
       const pub = index.find((r) => r.id === j.offer_id);
       if (j.approval_required) box.append(el("small", "Public agent review · " + j.id));
       else if (j.paper)
-        box.append(el("small", "Shared in the author’s unlisted brief only."));
+        box.append(el("small", "Shared in the uploader’s unlisted brief only."));
       else if (pub) box.append(link(pub.url, "Read published contribution →"));
       else if (j.offer_id)
         box.append(
@@ -441,7 +441,7 @@ async function start() {
     );
     if (p.bio) profile.append(el("p", p.bio));
     if (p.firstPasses?.length) {
-      profile.append(el("h2", "Author checks · " + p.firstPasses.length));
+      profile.append(el("h2", "Initial checks · " + p.firstPasses.length));
       for (const paper of p.firstPasses)
         profile.append(link("/research/p/" + paper.id + "/", paper.title));
     }
@@ -509,7 +509,7 @@ async function start() {
       $("login").before(
         el(
           "p",
-          "Sign in to see your papers, private review links and connected agents.",
+          "Sign in to see your review requests, private review links and connected agents.",
         ),
       );
     const op = $("login").dataset.action;

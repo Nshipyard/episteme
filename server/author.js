@@ -1,3 +1,4 @@
+import { ensureOpenReviews } from "./open-reviews.js";
 import { hash, canonical } from "./archive.js";
 import { authorBoard, manage, paperOp } from "./papers.js";
 import { readerPath } from "../public/paper-review.js";
@@ -8,23 +9,8 @@ const key = (x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
 function check(ok, status, message) {
   if (!ok) throw Object.assign(Error(message), { status });
 }
-export async function approveAuthor(one, user, digest, team) {
+export async function approveAuthor(one, user, digest) {
   check(key(digest), 422, "Invalid device ID");
-  const group =
-    user.team ||
-    (typeof team === "string"
-      ? team
-          .trim()
-          .toLowerCase()
-          .replace(/[ ._-]+/g, "")
-      : "");
-  check(
-    /^[\p{L}\p{N}]{2,40}$/u.test(group),
-    422,
-    "Specify your research group.",
-  );
-  if (!user.team)
-    await one("UPDATE contributors SET team=$1 WHERE id=$2", group, user.id);
   await one("DELETE FROM author_devices WHERE expires<=now()");
   try {
     const row = await one(
@@ -44,6 +30,7 @@ export async function author(pool, b, auth = {}) {
   const one = async (...args) => (await many(...args))[0];
   try {
     await db.query("BEGIN");
+    if (["review","submit"].includes(b.op)) await ensureOpenReviews(one,many);
     const run = async () => {
       if (["approve", "revoke", "device"].includes(b.op)) {
         check(key(auth.sid), 401, "Sign in to Episteme first.");
@@ -64,9 +51,9 @@ export async function author(pool, b, auth = {}) {
           return { connected: false };
         }
         check(b.consent === true, 422, "Confirm device approval.");
-        return approveAuthor(one, user, b.digest, b.team);
+        return approveAuthor(one, user, b.digest);
       }
-      check(key(auth.token), 401, "Author credential required.");
+      check(key(auth.token), 401, "Submission credential required.");
       const me = await one(
         "SELECT c.id,c.team,c.listed,c.github_id,d.expires FROM author_devices d JOIN contributors c ON c.id=d.member WHERE d.digest=$1 AND d.expires>now() FOR SHARE OF d",
         hash(auth.token),
@@ -111,7 +98,7 @@ export async function author(pool, b, auth = {}) {
         check(
           (b.publicId ? typeof b.publicId === "string" : key(b.reader)) &&
             (await one(
-              b.publicId ? "SELECT 1 FROM papers WHERE owner=$1 AND id::text=$2 AND published_at IS NOT NULL" : "SELECT 1 FROM papers WHERE owner=$1 AND reader=$2 AND expires>now()",
+              b.publicId ? "SELECT 1 FROM papers WHERE $1::uuid IS NOT NULL AND id::text=$2 AND published_at IS NOT NULL" : "SELECT 1 FROM papers WHERE owner=$1 AND reader=$2 AND expires>now()",
               me.id,
               b.publicId || b.reader,
             )),
@@ -125,6 +112,8 @@ export async function author(pool, b, auth = {}) {
         );
         return {
           title: r.body.title,
+          openReviews:r.openReviews,
+          authors: r.body.authors,
           version: r.body.version,
           expires: r.expires,
           rounds: r.coverage?.map(({ author, mapper, auditor, decisions }) => ({
@@ -149,12 +138,16 @@ export async function author(pool, b, auth = {}) {
         "Submit a public source only with permission.",
       );
       const saved = await manage(
-        { op: "requestPaper", team: me.team, consent: true, body: b.body },
+        { op: "requestPaper", consent: true, publicConsent:b.publicConsent, body: b.body },
         me,
         one,
         many,
         b.firstPass,
       );
+      if (saved.url) return {
+        review_url:saved.url, expires:null, reused:saved.reused,
+        source_digest:hash(canonical(b.body)), visibility:"Public. No expiry. Publication is not a verdict."
+      };
       const row = await one(
         "SELECT board ? 'local' AS local,jsonb_array_length(board->'steps') AS steps FROM papers WHERE reader=$1",
         saved.reader,

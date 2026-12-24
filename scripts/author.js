@@ -54,7 +54,7 @@ export function promptBar(route, inline = false) {
   return `<div class="copyBar"><code ${inline ? "" : 'id="agentLine"'} tabindex="0">Read https://episteme.nshipyard.com${route}agent.txt</code><button class="copyAgent" ${inline ? "" : 'id="copyAgent"'} title="Copy the visible prompt" aria-live="polite">Copy</button></div>`;
 }
 export function authorPage(field, link, esc) {
-  return `<section class="authorIntro"><span class="label">Author workspace</span>
+  return `<section class="authorIntro"><span class="label">Review workspace</span>
 <h1>Invite a reviewer</h1><p>Share one proof step with people you choose. <a href="/submit/">Submit a paper for independent review →</a></p></section><div>
 <section class="box finish"><span class="label">Invitation only</span><h2>Just one step?</h2>
 <p>For a seven-day unlisted room outside the automatic queue, use the single-step prompt or prepare a packet below.</p>

@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     !req.body ||
     typeof req.body.op !== "string" ||
     Buffer.byteLength(JSON.stringify(req.body)) >
-      (["stagePaper","requestPaper"].includes(req.body.op) ? requestLimit : 65536)
+      (["stagePaper","requestPaper","publishReview"].includes(req.body.op) ? requestLimit : 65536)
   )
     return reply(400, {
       error: "JSON limit is 64 KiB, or 1.25 MiB for paper submissions.",
@@ -34,6 +34,7 @@ export default async function handler(req, res) {
   if (
     ![
       "stagePaper",
+      "publishReview",
       "publicPapers",
       "agentStatus",
       "next",

@@ -34,7 +34,6 @@ test(
     const approve = {
       op: "approve",
       digest: hash(token),
-      team: "Math",
       consent: true,
     };
     await assert.rejects(run(approve), { status: 401 });
@@ -94,6 +93,12 @@ test(
     await grant(100);
     await assert.rejects(grant(100), {code: "23505"});
     assert.equal((await run({op: "status"})).balance, balance + 100);
+    const publicWork = await run({...b, publicConsent:true, firstPass:attach.firstPass, body:{...body,url:"https://example.org/second"}});
+    const publicId = new URL(publicWork.review_url).pathname.split("/")[3];
+    const publicPage = await run({op:"review",publicId});
+    assert.equal(publicPage.openReviews.length,1);
+    assert.equal(publicPage.openReviews[0].report.results.length,2);
+    assert.equal(publicPage.expires,null);
     await run({ op: "revoke" }, { sid });
     await assert.rejects(run(b), { status: 401 });
   },

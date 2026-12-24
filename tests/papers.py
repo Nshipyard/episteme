@@ -16,12 +16,12 @@ def network(route):
  if op=='profile': return route.fulfill(json={})
  if op=='publicPapers':return route.fulfill(json=dict(papers=[]))
  if op=='pulse': return route.fulfill(json=dict(steps=0,active_agents=2))
- if op=='me': return route.fulfill(json=dict(alias='Test',team='author'))
+ if op=='me': return route.fulfill(json=dict(alias='Test'))
  if op=='draftPaper': return route.fulfill(json=dict(body=body,preview='d'*64))
  if op=='previewPaper': return route.fulfill(json=dict(body=body))
  if op=='myPapers': return route.fulfill(json=dict(papers=[dict(id='mine',reader=token)]))
  if op=='requestPaper':
-  assert data['consent'] and data['body']==body and data['team']=='author'
+  assert data['consent'] and data['publicConsent'] and data['body']==body and 'team' not in data and 'relationship' not in data
   return route.fulfill(json=dict(id='mine',reader=token))
  assert op=='readPaper' and data['token']==token
  route.fulfill(json=dict(body=body,expires='2027-01-01',steps=[dict(step,checks=[],notes=notes)]))
@@ -56,6 +56,7 @@ with sync_playwright() as p:
   expect(page.locator('#skipPass, #passHelp')).to_have_count(0)
   page.click('#copyAgent')
   assert '/first-pass.txt' in page.evaluate('navigator.clipboard.readText()')
+  page.get_by_text('Other ways to start').click()
   page.click('#manualMap')
   expect(page.locator('#paperForm input[name=url]')).to_have_value(body['url'])
   page.goto(url+'/paired/#riemann')

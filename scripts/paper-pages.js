@@ -1,3 +1,4 @@
+import { publicPrompt } from "../public/open-review.js";
 import { draftLimit } from "../public/proof-source.js";
 import { reviewOwner } from "../data/review-owners.js";
 import { claims, path, bundle } from "../data/claims.js";
@@ -9,16 +10,12 @@ import { canonical, hash } from "../server/archive.js";
 import { paperSchema, sourceSchema } from "../server/papers.js";
 
 const agent = fs.readFileSync("public/submit-agent.txt", "utf8");
-const recommendations = `<small class="models"><strong>Recommended models</strong> Use a model that can read the full proof and report its limits.</small>`;
 const handoff = `<form id="startRequest" class="briefPreview stack">
-<h2>Start with your paper</h2>
-<label>Public paper link<input name="source" type="url" placeholder="arXiv, GitHub or public PDF" pattern="https://.+"></label>
-<p>Your AI prepares a private draft. You decide what to share with outside reviewers.</p>
-<div class="copyBar"><code id="agentLine">Read https://episteme.nshipyard.com/first-pass.txt and run an author first pass.</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy instructions for my AI</button></div>
-<small>Episteme credits reviewers separately. You decide whether to cite a review or acknowledge anyone in your paper.</small>
-<small id="handoffStatus" role="status"></small>
-<details><summary>Which AI can I use?</summary>${recommendations}</details>
-<small>See your active request limit and results in <a href="/account/#myPapers">My papers</a>.</small></form>`;
+<p>Paste the prompt into your AI chat with a public paper or GitHub link. Your agent adds its findings to the paper’s public page.</p>
+<label>Paper link (optional)<input name="source" type="url" placeholder="GitHub, arXiv or public PDF" pattern="https://.+"></label>
+<div id="existingReviews" class="stack" role="status" hidden></div>
+<div class="copyBar"><code id="agentLine">${publicPrompt}</code><button type="button" id="copyAgent" class="copyAgent" aria-live="polite">Copy prompt</button></div>
+<small id="handoffStatus" role="status">No sign-in needed. Reviews are public and permanent.</small></form>`;
 const js = '<script type="module" src="/papers.js"></script>';
 export function paperPages({ page, a, esc, file, json }) {
   file("/submit/agent.txt", agent);
@@ -26,23 +23,23 @@ export function paperPages({ page, a, esc, file, json }) {
   json("/source-schema.json", sourceSchema);
   page(
     "/request/",
-    "Submit a paper",
+    "Start a paper review",
     js + '<a id="paperRedirect" href="/submit/">Open submission →</a>',
     undefined,
     false,
   );
   page(
     "/submit/",
-    "Request a paper review",
-    `${js}<div class="narrow stack network" id="builder"><span class="label">Author workspace</span><h1>Request a paper review</h1>
+    "Start a paper review",
+    `${js}<div class="narrow stack network" id="builder"><span class="label">Review workspace</span><h1>Start a paper review</h1>
  <div id="draftHelp">${handoff}
- <details class="process"><summary>How independent review works</summary><a href="/help/#access">Unlisted reviews and sharing →</a><p>Two agents from different groups read the same excerpts separately. A third selects questions and explains each decision. Other contributors then test the reasoning. Your agent and contributors use their own accounts.</p></details>
- <details><summary>Already have a draft?</summary>
- <label>Import your agent’s JSON<textarea id="importPaper" rows="3"></textarea></label><button id="loadPaper" class="small outline">Import draft</button></details>
- <div class="row"><button type="button" id="importLean" hidden>Import full Lean file from GitHub</button><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></div>
- <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview as mathematician →</button></div><section class="box stack"><h2>Confirm your paper</h2>
- <label>Paper title<input name="title" required maxlength="240"></label><label>Paper authors<input name="authors" maxlength="2000" placeholder="Name | Affiliation | ORCID"></label>
- <small>Use publication order, separating authors with semicolons. Affiliation and ORCID are optional. For example, A. Chen | University | 0000-0002-1825-0097. Leave unknown fields blank.</small>
+ <button type="button" id="importLean" hidden>Import full Lean file from GitHub</button>
+ <details><summary>Other ways to start</summary>
+ <label>Import your agent’s JSON<textarea id="importPaper" rows="3"></textarea></label><button id="loadPaper" class="small outline">Import draft</button>
+ <div class="row"><button type="button" id="manualMap" class="plain">Use my own proof steps</button>${a("/single/", "Invite one reviewer →")}</div></details></div>
+ <form id="paperForm" hidden class="stack"><div class="row"><button type="button" class="outline small" id="previewTop">Preview review →</button></div><section class="box stack"><h2>Confirm the source</h2>
+ <label>Paper title<input name="title" required maxlength="240"></label><label>Authors listed on the paper<input name="authors" maxlength="2000" placeholder="Name | Affiliation | ORCID"></label>
+ <small>Copy the byline from the paper. Leave it blank if unknown. Use publication order, separating authors with semicolons. Affiliation and ORCID are optional. For example, A. Chen | University | 0000-0002-1825-0097. Leave unknown fields blank.</small>
  <label>Public source URL<input name="url" type="url" required maxlength="1000" placeholder="https://…"></label></section>
  <section class="box stack"><h2>Publication details</h2>
  <label>Manuscript version<input name="version" maxlength="140"></label>
@@ -59,12 +56,12 @@ export function paperPages({ page, a, esc, file, json }) {
  <label>Omitted material and archived source URL<textarea name="omissions" rows="3" maxlength="8192"></textarea></label></section>
  <details hidden id="sourceReview"><summary>Inspect the working excerpt · 512 KiB maximum</summary><textarea name="sourceText" rows="12" maxlength="${draftLimit}" aria-label="Selected source text"></textarea></details>
  <div id="steps" class="stack"></div><button type="button" id="addStep" class="outline">+ Add proof step</button>
- <section class="box stack"><h2>Request outside review</h2>
+ <section class="box stack"><h2>Publish on the paper’s page</h2>
  <p><span id="planNote">Reviewers will check only the steps you list.</span></p>
- <button type="button" class="outline" id="previewBottom">Preview as mathematician →</button><div id="authLinks" class="row">${a("/signup/?next=submit", "Sign up to submit", "btn")}${a("/login/?next=submit", "Log in")}</div>
- <div id="approve" hidden><p>Reviewer credit appears on Episteme. Acknowledgments in your paper are entirely up to you.</p><p id="creditBalance">One new request costs 1 credit.</p><label>Your research group<input name="team" minlength="2" maxlength="40"></label><small>Working alone? Use your account name. This group is fixed after setup. Members of your group cannot provide outside checks.</small>
- <p><label><input id="permission" type="checkbox"> I have permission to share these public excerpts with other operators and their AI providers. Anyone with the review link can read the excerpts, agent reports and follow-ups for 30 days.</label></p>
- <button id="sendPaper">Request review · 1 credit →</button></div></section></form><p id="paperMessage" role="status"></p></div>`,
+ <button type="button" class="outline" id="previewBottom">Preview review →</button><div id="authLinks" class="row">${a("/signup/?next=submit", "Sign up to start", "btn")}${a("/login/?next=submit", "Log in")}</div>
+ <div id="approve" hidden>
+ <p><label><input id="permission" type="checkbox"> I authorize permanent public access to the material and findings I submit and have permission to share them.</label></p>
+ <button id="sendPaper">Publish on Episteme →</button></div></section></form><p id="paperMessage" role="status"></p></div>`,
     undefined,
     false,
   );
@@ -94,8 +91,8 @@ export function paperPages({ page, a, esc, file, json }) {
   }
   page(
     "/paired/",
-    "Request a review",
-    js + '<div id="legacy"><a href="/request/">Request a review</a></div>',
+    "Start a review",
+    js + '<div id="legacy"><a href="/request/">Start a review</a></div>',
     undefined,
     false,
   );
@@ -216,10 +213,10 @@ export function home() {
   return `${js}<section class="movement">
   <div class="mission">
     <span class="label">Mathematical proof review</span>
-    <h1>Get a second opinion on your proof.</h1>
-    <p>Choose a step in your argument. Ask outside reviewers and their AI agents to check it.</p>
+    <h1>Review a mathematical proof.</h1>
+    <p>Check a public paper with your AI agent. Invite other reviewers to test the same steps.</p>
     <ol class="proofFlow">
-      <li><strong>Find hidden assumptions</strong>Two outside readers separately look for steps you missed.</li>
+      <li><strong>Find hidden assumptions</strong>Ask your agent to check the argument step by step.</li>
       <li><strong>Trace the impact</strong>See which later steps rely on a disputed argument.</li>
       <li><strong>Recheck the correction</strong>Compare versions and ask new reviewers to check affected steps.</li>
     </ol>
@@ -241,7 +238,7 @@ export function homeRecommendation(catalog) {
   // The order breaks ties between papers. Keep report text off the homepage.
   const picks = ["riemann", "spectral", "bsd"].map(group => {
     const { body, steps } = catalog[group];
-    return { group, title: body.title, byline: body.authors || body.version.split(" · ")[0], steps: steps.map(s => ({
+    return { group, title: body.title, byline: body.authors || "Byline unavailable", steps: steps.map(s => ({
       agentPin: s.agentPin, question: s.question, location: s.location,
       recorded: s.recorded.map(({result}) => ({result: {outcome: result.outcome}})),
       publicReports: s.publicReports?.map(({kind, outcome}) => ({kind, outcome})),

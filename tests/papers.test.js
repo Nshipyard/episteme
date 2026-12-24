@@ -29,7 +29,7 @@ test(
     const user = (alias) =>
       run("signup", { issuer: alias, proof: alias }, { alias });
     const owner = await user("Author");
-    const req = { body, consent: true, team: "Author" };
+    const req = { body, consent: true };
     await assert.rejects(run("stagePaper", {}, { body }), { status: 422 });
     await assert.rejects(run("requestPaper", {}, req), { status: 401 });
     const token = (await run("stagePaper", { ip: "test" }, req)).url.split(
@@ -54,6 +54,9 @@ test(
       status: 404,
     });
     assert.equal((await run("requestPaper", owner, req)).reader, reader);
+    const review = await run("readPaper", {}, { token: reader });
+    assert.equal((await run("me", owner)).team, null);
+    assert.equal(review.body.authors, body.authors);
     async function pair(account, name, team = name, community = true) {
       const me = await run("me", account);
       await db.query(

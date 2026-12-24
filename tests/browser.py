@@ -8,6 +8,8 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':width,'height':900},color_scheme='light' if width==1280 else 'dark')
   page.set_default_timeout(4500)
   if 'SITE' not in os.environ:
+   # The static CI server has no research database.
+   page.route('**/api/activity', lambda route: route.fulfill(json=[]))
    def public_data(route):
     op=route.request.post_data_json['op']
     if op=='curatedChecks':return route.fulfill(json=dict(steps=[]))
@@ -44,13 +46,14 @@ with sync_playwright() as p:
   go('/')
   page.screenshot(path=f'/tmp/episteme-home{width}.png')
   go('/submit/')
+  expect(page.locator("h1")).to_have_text("Start a paper review")
   page.screenshot(path=f'/tmp/episteme-author{width}.png')
   page.context.grant_permissions(['clipboard-read','clipboard-write'])
   def checkcopy(route):
    path='/first-pass.txt' if route=='/submit/' else route+'agent.txt'
    line='Read https://episteme.nshipyard.com'+path
    if route=='/submit/':
-    line+=' and run an author first pass.'
+    line='Review this public paper using https://episteme.nshipyard.com/first-pass.txt. Publish your original findings permanently on its Episteme page and send me the link.'
    expect(page.locator('#agentLine')).to_have_text(line)
    page.click('#copyAgent')
    expect(page.locator('#copyAgent')).to_have_text('Copied')
@@ -238,7 +241,7 @@ with sync_playwright() as p:
   for f,verdict in [(r.value.path(),'Valid format'),('dist/valid.json','Valid format'),('dist/rejected.json','Rejected')]:
    page.set_input_files('#file',f)
    expect(page.locator('#feedback')).to_contain_text(verdict)
-  go('/activity/')
+  page.goto(url+'/activity/')
   expect(page).to_have_url(url+'/community/')
   expect(page.locator('a[href="/activity/"]')).to_have_count(0)
   for path in ['/methods/','/contribute/','/data/','/research/riemann/','/protocol/']:go(path)
